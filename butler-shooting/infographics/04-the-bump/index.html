@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Bump</title>
+<!-- section.js lets this page run inside the 6:11 p.m. spine (assembly/CONTRACT.md); opened alone it is missing or does nothing -->
+<script src="../../section.js"></script>
+<script>window.Spine = window.Spine || { embedded: false, sound: false, register() {}, done() {} }; if (Spine.embedded) document.documentElement.dataset.theme = 'light';</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* a copy of the piece's shared tokens (assembly/tokens.css), for when this page is opened on its own; inside the spine the linked file below wins */
+:root {
+  --paper: #f7f5f0; --paper-2: #ffffff; --ink-on-paper: #121212; --dim-on-paper: #5f5d58; --rule-on-paper: #e2e1dc; --shot: #e2432a;
+  --font-head: "Libre Franklin", "Franklin Gothic Medium", "Helvetica Neue", Arial, sans-serif;
+  --font-text: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-clock: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --fs-h2: clamp(24px, 2.6vw, 36px); --fs-caption: clamp(18px, 2.2vw, 30px); --fs-text: clamp(18px, 1.35vw, 21px); --fs-label: clamp(12px, 1.05vw, 14px); --fs-small: 12px;
+}
+</style>
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+/* One narrow reading column; three charts, each with one job: the evening of July 13 minute by minute,
+   the first day after three events side by side, a and a ranked comparison at any number of hours. */
+:root {
+  /* paper ground and the shared names from tokens.css; Trump's series in ink, the other events in greys (red belongs to the bullet) */
+  --bg: var(--paper); --ink: var(--ink-on-paper); --ink-2: var(--dim-on-paper); --ink-3: var(--dim-on-paper); --rule: var(--rule-on-paper); --grid: #ecebe6;
+  --trump: var(--ink-on-paper); --ctx: #a3a19a; --ctx-strong: #77756f; --hi: rgba(18, 18, 18, .06); --btn: #121212; --btn-ink: #ffffff; --tip: var(--paper-2);
+  --font-body: var(--font-text);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161616; --ink: #f0efec; --ink-2: #c3c2b9; --ink-3: #9b9a93; --rule: #34332f; --grid: #2a2927;
+    --trump: #f0efec; --ctx: #77766f; --ctx-strong: #a9a8a1; --hi: rgba(240, 239, 236, .08); --btn: #f0efec; --btn-ink: #161616; --tip: #232322;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161616; --ink: #f0efec; --ink-2: #c3c2b9; --ink-3: #9b9a93; --rule: #34332f; --grid: #2a2927;
+  --trump: #f0efec; --ctx: #77766f; --ctx-strong: #a9a8a1; --hi: rgba(240, 239, 236, .08); --btn: #f0efec; --btn-ink: #161616; --tip: #232322;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: var(--fs-text); line-height: 1.55; margin: 0; }
+.wrap { max-width: 760px; margin: 0 auto; padding-inline: 16px; padding-block: 36px 64px; }
+.kicker { font-family: var(--font-head); font-size: var(--fs-label); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 10px; }
+h1 { font-family: var(--font-head); font-weight: 700; font-size: var(--fs-h2); line-height: 1.15; letter-spacing: -.015em; margin: 0 0 14px; text-wrap: balance; }
+.dek { font-size: var(--fs-text); color: var(--ink-2); margin: 0 0 30px; }
+h2 { font-family: var(--font-head); font-weight: 700; font-size: calc(var(--fs-h2) * .8); line-height: 1.2; margin: 46px 0 8px; text-wrap: balance; }
+p { margin: 0 0 16px; }
+figure { margin: 22px 0 8px; }
+.ctitle { font-family: var(--font-head); font-weight: 700; font-size: 21px; line-height: 1.3; margin: 0 0 3px; }
+.csub { font-family: var(--font-head); font-size: 16px; color: var(--ink-2); margin: 0 0 6px; line-height: 1.4; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+.src { font-family: var(--font-head); font-size: var(--fs-small); color: var(--ink-3); margin-top: 6px; }
+svg text { font-family: var(--font-head); }
+.axis text { fill: var(--ink-2); font-size: 15px; }
+.axis line, .axis path { stroke: var(--rule); }
+.grid line { stroke: var(--grid); stroke-width: .8; }
+.evline { stroke: var(--ink-3); stroke-width: .9; stroke-dasharray: 3 3; }
+.evlab { fill: var(--ink-2); font-size: 13px; font-weight: 600; }
+.note { fill: var(--ink); font-size: 14px; }
+.note-sub { fill: var(--ink-2); font-size: 13px; }
+.conn { stroke: var(--ink-3); stroke-width: .8; fill: none; }
+.tip { position: absolute; pointer-events: none; background: var(--tip); border: 1px solid var(--rule); border-radius: 4px; padding: 7px 10px; font-family: var(--font-head); font-size: 15px; line-height: 1.35; color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap; display: none; z-index: 2; }
+.tip b { font-size: 15px; }
+.tip .row { display: flex; gap: 8px; align-items: center; }
+.tip i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; }
+.hero { display: flex; gap: 26px; flex-wrap: wrap; font-family: var(--font-head); margin: 4px 0 4px; align-items: flex-end; }
+.hero .big { font-size: 44px; font-weight: 800; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; color: var(--trump); }
+.hero .lab { font-size: 16px; color: var(--ink-2); margin-top: 4px; }
+.hero .mid { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-family: var(--font-head); margin: 8px 0 4px; }
+button { font-family: var(--font-head); font-size: 15px; font-weight: 700; border-radius: 3px; padding: 7px 12px; cursor: pointer; border: 1.5px solid var(--btn); background: transparent; color: var(--ink); }
+button.on { background: var(--btn); color: var(--btn-ink); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--trump); outline-offset: 2px; }
+.slider { display: flex; align-items: center; gap: 12px; font-family: var(--font-head); font-size: 15px; color: var(--ink-2); margin: 10px 0 2px; }
+.slider input { flex: 1; accent-color: var(--trump); }
+.slider b { color: var(--ink); font-size: 16px; min-width: 7.5em; font-variant-numeric: tabular-nums; }
+.readout { font-family: var(--font-head); font-size: 15px; color: var(--ink-2); min-height: 2.6em; margin: 6px 0 0; }
+.notes { margin-top: 44px; border-top: 1px solid var(--rule); padding-top: 14px; font-size: 16px; color: var(--ink-2); }
+.notes summary { font-family: var(--font-head); font-size: 16px; font-weight: 700; color: var(--ink); cursor: pointer; padding: 4px 0; }
+.notes[open] summary { margin-bottom: 10px; }
+.notes p { margin: 0 0 12px; }
+.notes a { color: inherit; }
+#dayClock { font-family: var(--font-clock); font-weight: 600; }
+/* inside the spine (assembly/CONTRACT.md): clear of the spine's sound switch in the top right corner */
+.in-spine .wrap { padding-top: 64px; }
+.in-spine .src, .in-spine .notes { display: none; } /* the spine's sources panel carries these (CONTRACT.md section 3) */
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <h1 data-c="title"></h1>
+  <figure>
+    <div class="hero">
+      <div><div class="big" id="dayBig">59.5%</div><div class="lab" data-c="heroChance"></div></div>
+      <div><div class="mid" id="dayChg">±0 points</div><div class="lab" data-c="heroSince"></div></div>
+      <div><div class="mid" id="dayClock">6:11 p.m.</div><div class="lab" id="dayClockLab">July 13, Eastern time</div></div>
+    </div>
+    <div class="controls"><button id="replay" data-c="replay"></button></div>
+    <div class="chart" id="c1"></div>
+    <p class="src" data-c="src1"></p>
+  </figure>
+  <p data-c="evening"></p>
+  <p data-c="market"></p>
+
+  <h2 data-c="compareHead"></h2>
+  <p data-c="compare"></p>
+  <figure>
+    <p class="ctitle" data-c="chart2Title"></p>
+    <p class="csub" data-c="chart2Sub"></p>
+    <div class="controls" id="alignBtns"></div>
+    <div class="chart" id="c2"></div>
+    <p class="src" data-c="src2"></p>
+  </figure>
+  <p data-c="debate"></p>
+
+  <p data-c="fade"></p>
+
+  <p data-c="polls"></p>
+
+  <details class="notes">
+    <summary data-c="notesTitle"></summary>
+    <p data-c="notes1"></p>
+    <p data-c="notes2"></p>
+    <p data-c="notes3"></p>
+  </details>
+</div>
+
+<script>
+// Every line of text on this page, in one place for the copy deck and Sam (placeholder until Sam rewrites it).
+// Every price comes from data.json, which prep.py builds from the election-effect analysis's Polymarket series.
+const CONTENT = {
+  title: "The shooting gave Trump his biggest jump in the betting odds all summer, and within a week it was mostly gone",
+  market: "On Polymarket, the largest betting market on the 2024 election, a contract that paid a dollar if Trump won sold for what traders thought that outcome was worth, so a price of 59.5 cents meant a 59.5 percent chance. Because the price moves within minutes of news, it isolates one event better than any poll.",
+  evening: "All day before the rally, traders gave Trump a 59.5 percent chance. For 25 minutes after the first shot, while nobody knew if he was alive, the price barely moved. Then it climbed. Drag across the chart, or replay the evening.",
+  heroChance: "Trump's chance of winning, by Polymarket's price",
+  heroSince: "since the first shot",
+  replay: "Replay the evening",
+  src1: "Price of \"Trump wins\" on Polymarket, noon July 13 to noon July 14, Eastern time. We smoothed it over about 15 minutes to remove half-cent jumps between buying and selling prices, stopping at the shot so the line does not rise early.",
+  compareHead: "Compared with the debate and Biden's exit",
+  compare: "Two other events that summer moved the market within hours. On June 27, President Biden stumbled through his debate with Trump; on July 21, he quit the race.",
+  chart2Title: "The debate gave Trump a spike that faded by morning; Butler, a jump that lasted the next day",
+  chart2Sub: "Change in Trump's chance of winning, in percentage points, from the moment each event began",
+  src2: "Polymarket, smoothed over about 15 minutes, with the smoothing stopped at each event. Event start: debate 9 p.m. June 27; first shot 6:11 p.m. July 13; Biden's announcement 1:46 p.m. July 21, all Eastern time.",
+  debate: "The debate's effect was a flash. Within an hour, traders raised Trump's chance about 7 points, and some trades put him 8.5 points up. By the end of the debate they had given most of it back; by morning he was 1 point up. Most of what Biden lost went to other possible Democratic nominees, not to Trump. Butler was different: Trump rose 7 points within the hour, kept rising until about 11 p.m., and was still 9 points up 24 hours later. Biden's withdrawal cost Trump about 3 points in five hours, probably because traders expected Vice President Kamala Harris to run a stronger race.",
+  fade: "Butler's bump did not last. Trump peaked at 71.5 percent on July 16, during the Republican convention. Then reports spread that Biden would quit, and on the evening of July 18, hours before Trump's acceptance speech, his chance fell to 60.5 percent, a point above where it began. News of Biden's exit swamped the gain; the price cannot show whether sympathy also faded. Before the shooting, a typical five-hour move was less than a point; Butler's was more than ten times that.",
+  polls: "Polls tell a smaller story. Six national firms that polled before and after the shooting found, on average, no change in Trump's lead. Swing-state polls showed him gaining about a point, too little to separate from sampling error or from the Republican convention two days later. Butler bought Trump about a point for about a week; then Biden quit and changed the race.",
+  notesTitle: "Methodology",
+  notes1: "Prices come from Polymarket's public history for \"Presidential Election Winner 2024,\" a market on which traders wagered about $3.7 billion. Around the debate, the shooting and Biden's withdrawal we used minute-by-minute prices, which agree with the ten-minute prices at every moment we quote.",
+  notes2: "In 2024 Polymarket ran offshore and took bets in cryptocurrency, so its traders did not resemble American voters, and later that year a few huge bettors moved its prices. A price records what traders believed, not why. That they waited for news that Trump was alive is our inference. Turning the 10-point move into votes needs an assumption. We assumed traders saw Trump's final margin as uncertain by about 3.5 points either way; then lifting his chance from 59.5 to 69.5 percent amounts to expecting him to win by about 1 point more, or 0.7 to 1.4 points if that uncertainty is 2.5 to 5 points.",
+  notes3: "Poll figures compare each firm's last poll after the June 27 debate with its first after the shooting.",
+  // the charts' own words
+  dayClockLab: day => `${day}, Eastern time`,
+  firstShot: 'First shot, 6:11 p.m.',
+  climb: "+10 points in 5 hours",
+  wait: '25 minutes of waiting, then the climb',
+  ticks: ['Noon', '3 p.m.', '6 p.m.', '9 p.m.', 'Midnight', '3 a.m.', '6 a.m.', '9 a.m.'],
+  before: 'before',
+  dayTip: (day, t, pct, chg) => `${day}, ${t}<br><b>${pct}%</b>${chg ? ' · ' + chg + ' since the shot' : ''}`,
+  events: { debate: 'Debate', butler: 'Butler', exit: 'Biden exits' },
+  showDebate: 'Show the debate', showExit: "Show Biden's exit", hideDebate: 'Hide the debate', hideExit: "Hide Biden's exit",
+  eventTick: 'Event', hoursTick: (d, narrow) => d + (narrow ? 'h' : ' hours'),
+  debateSpike: 'The debate spike',
+  alignTip: h => `${h < 0 ? Math.abs(h).toFixed(1) + ' hours before' : h.toFixed(1) + ' hours after'} the event`,
+};
+document.querySelectorAll('[data-c]').forEach(el => { el.innerHTML = CONTENT[el.dataset.c]; });
+</script>
+<div class="tip" id="tip"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+(async function () {
+const D = await (await fetch('data.json')).json();
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const tip = document.getElementById('tip');
+const fmtPts = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(Math.abs(v) % 1 ? 1 : 0) + (Math.abs(v) === 1 ? ' pt' : ' pts');
+const fmtPoints = v => fmtPts(v).replace(/ pts?$/, Math.abs(v) === 1 ? ' point' : ' points'); // spelled out where there is room
+const upDown = v => (v >= 0 ? 'up ' : 'down ') + fmtPoints(v).slice(1);
+const ETOFF = -4 * 3600;
+function clockFromMin(m) { // minutes after the shot -> Eastern clock time
+  const d = new Date((D.shot_utc + m * 60 + ETOFF) * 1000);
+  let h = d.getUTCHours(), mi = d.getUTCMinutes(); const ap = h >= 12 ? 'p.m.' : 'a.m.'; h = h % 12 || 12;
+  return { t: `${h}:${String(mi).padStart(2, '0')} ${ap}`, day: d.getUTCDate() === 13 ? 'July 13' : 'July 14' };
+}
+function showTip(html, x, y, host) {
+  tip.innerHTML = html; tip.style.display = 'block';
+  const r = host.getBoundingClientRect(), w = tip.offsetWidth;
+  let left = r.left + window.scrollX + x + 14; if (left + w > window.scrollX + document.documentElement.clientWidth - 8) left = r.left + window.scrollX + x - w - 14;
+  tip.style.left = left + 'px'; tip.style.top = (r.top + window.scrollY + y - 10) + 'px';
+}
+const hideTip = () => tip.style.display = 'none';
+const width = el => Math.max(300, el.clientWidth);
+
+// ---------- 1. the evening, minute by minute ----------
+const day = D.day; let dayCursor = null, replayT = null;
+function drawDay() {
+  const host = document.getElementById('c1'); host.innerHTML = '';
+  const W = width(host), H = Math.round(Math.min(360, Math.max(260, W * .5))), m = { l: 40, r: 14, t: 30, b: 28 };
+  const x = d3.scaleLinear().domain([day[0][0], day[day.length - 1][0]]).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([56, 75]).range([H - m.b, m.t]);
+  const svg = d3.select(host).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  svg.append('g').attr('class', 'grid').selectAll('line').data([58, 62, 66, 70]).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+  svg.append('g').attr('class', 'axis').selectAll('text').data([58, 62, 66, 70]).join('text').attr('x', m.l - 6).attr('y', d => y(d) + 4).attr('text-anchor', 'end').text(d => d + '%');
+  const ticks = [-371, -191, -11, 169, 349, 529, 709, 889].map((v, i) => [v, CONTENT.ticks[i]]).filter(([v]) => x(v) > m.l + 10 && x(v) < W - m.r - 20);
+  svg.append('g').attr('class', 'axis').selectAll('text').data(W < 520 ? ticks.filter((_, i) => i % 2) : ticks).join('text').attr('x', d => x(d[0])).attr('y', H - 8).attr('text-anchor', 'middle').text(d => d[1]);
+  svg.append('line').attr('class', 'evline').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t - 8).attr('y2', H - m.b);
+  svg.append('text').attr('class', 'evlab').attr('x', x(0) - 5).attr('y', m.t - 14).attr('text-anchor', 'end').text(CONTENT.firstShot);
+  // the line, revealed up to the replay cursor
+  const shown = replayT == null ? day : day.filter(d => d[0] <= replayT);
+  svg.append('path').datum(shown).attr('fill', 'none').attr('stroke', css('--trump')).attr('stroke-width', 2).attr('stroke-linejoin', 'round')
+    .attr('d', d3.line().x(d => x(d[0])).y(d => y(d[1])).curve(d3.curveMonotoneX));
+  // callouts: the wait, then the climb (minutes after the shot: the climb begins at 25, 69.5% at 300)
+  if (replayT == null || replayT >= 300) {
+    const cx = x(300), cy = y(71);
+    svg.append('path').attr('class', 'conn').attr('d', `M${cx},${cy - 4} L${cx},${cy - 22}`);
+    svg.append('text').attr('class', 'note').attr('x', cx).attr('y', cy - 27).attr('text-anchor', 'middle').attr('font-weight', 700).text(CONTENT.climb);
+  }
+  if ((replayT == null || replayT >= 25) && W >= 420) {
+    const cx = x(25), cy = y(59.5);
+    svg.append('path').attr('class', 'conn').attr('d', `M${cx},${cy + 5} L${cx + 30},${cy + 40}`);
+    svg.append('text').attr('class', 'note-sub').attr('x', cx + 34).attr('y', cy + 44).text(CONTENT.wait);
+  }
+  const cur = svg.append('g').style('display', 'none');
+  cur.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', css('--ink-3')).attr('stroke-width', .8);
+  cur.append('circle').attr('r', 4.5).attr('fill', css('--trump')).attr('stroke', css('--bg')).attr('stroke-width', 2);
+  function setCursor(mins) {
+    const i = Math.max(0, Math.min(day.length - 1, d3.bisector(d => d[0]).left(day, mins))); const d = day[i];
+    cur.style('display', null); cur.select('line').attr('x1', x(d[0])).attr('x2', x(d[0])); cur.select('circle').attr('cx', x(d[0])).attr('cy', y(d[1]));
+    const c = clockFromMin(d[0]);
+    document.getElementById('dayBig').textContent = d[1].toFixed(1) + '%';
+    document.getElementById('dayChg').textContent = d[0] < 0 ? CONTENT.before : fmtPoints(Math.round((d[1] - 59.5) * 10) / 10);
+    document.getElementById('dayClock').textContent = c.t; document.getElementById('dayClockLab').textContent = CONTENT.dayClockLab(c.day);
+    return d;
+  }
+  // at rest the readout quotes the trade price five hours after the shot, the figure the article uses
+  const rest = () => { setCursor(300); document.getElementById('dayBig').textContent = D.marks.plus5h + '%'; document.getElementById('dayChg').textContent = fmtPoints(D.marks.plus5h - D.marks.shot); };
+  dayCursor = setCursor;
+  if (replayT == null) rest(); else setCursor(replayT);
+  svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r).attr('height', H).attr('fill', 'transparent')
+    .on('pointermove', e => { if (replayT != null) return; const [px, py] = d3.pointer(e); const d = setCursor(x.invert(px)); const c = clockFromMin(d[0]);
+      showTip(CONTENT.dayTip(c.day, c.t, d[1].toFixed(1), d[0] >= 0 ? fmtPts(Math.round((d[1] - 59.5) * 10) / 10) : ''), x(d[0]), y(d[1]), host); })
+    .on('pointerleave', () => { hideTip(); if (replayT == null) rest(); });
+}
+document.getElementById('replay').onclick = () => {
+  const start = -30, end = 330, dur = 9000, t0 = performance.now();
+  const step = now => { const f = Math.min(1, (now - t0) / dur); replayT = start + (end - start) * f; drawDay(); if (f < 1) requestAnimationFrame(step); else { replayT = null; drawDay(); } };
+  requestAnimationFrame(step);
+};
+
+// ---------- 2. three events lined up ----------
+const AL = ['debate', 'butler', 'exit'].map(k => ({ k, name: CONTENT.events[k] }));
+let alignOn = new Set(['debate', 'butler', 'exit']);
+const btns = document.getElementById('alignBtns');
+AL.filter(a => a.k !== 'butler').forEach(a => { const b = document.createElement('button'); const label = () => alignOn.has(a.k) ? (a.k === 'exit' ? CONTENT.hideExit : CONTENT.hideDebate) : (a.k === 'exit' ? CONTENT.showExit : CONTENT.showDebate); b.textContent = label(); b.className = 'on'; b.setAttribute('aria-pressed', 'true');
+  b.onclick = () => { if (alignOn.has(a.k)) alignOn.delete(a.k); else alignOn.add(a.k); b.classList.toggle('on', alignOn.has(a.k)); b.setAttribute('aria-pressed', alignOn.has(a.k)); b.textContent = label(); drawAligned(); }; btns.appendChild(b); });
+function drawAligned() {
+  const host = document.getElementById('c2'); host.innerHTML = '';
+  const W = width(host), H = Math.round(Math.min(380, Math.max(280, W * .52))), m = { l: 46, r: W < 520 ? 72 : 90, t: 16, b: 30 };
+  const x = d3.scaleLinear().domain([-3, 30]).range([m.l, W - m.r]), y = d3.scaleLinear().domain([-6, 14]).range([H - m.b, m.t]);
+  const svg = d3.select(host).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  svg.append('g').attr('class', 'grid').selectAll('line').data([-4, 4, 8, 12]).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', css('--ink-3')).attr('stroke-width', .9);
+  svg.append('g').attr('class', 'axis').selectAll('text').data([-4, 0, 4, 8, 12]).join('text').attr('x', m.l - 6).attr('y', d => y(d) + 4).attr('text-anchor', 'end').text(d => d === 0 ? '0' : fmtPts(d));
+  svg.append('g').attr('class', 'axis').selectAll('text').data([0, 6, 12, 18, 24, 30]).join('text').attr('x', x).attr('y', H - 9).attr('text-anchor', 'middle').text(d => d === 0 ? CONTENT.eventTick : CONTENT.hoursTick(d, W < 520));
+  svg.append('line').attr('class', 'evline').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b);
+  const line = d3.line().x(d => x(d[0])).y(d => y(d[1])).curve(d3.curveMonotoneX);
+  const ends = [];
+  AL.forEach(a => {
+    if (!alignOn.has(a.k)) return;
+    const pts = D.aligned[a.k].pts, col = a.k === 'butler' ? css('--trump') : a.k === 'debate' ? css('--ctx-strong') : css('--ctx');
+    svg.append('path').datum(pts).attr('fill', 'none').attr('stroke', col).attr('stroke-width', a.k === 'butler' ? 2.4 : 1.6).attr('stroke-dasharray', a.k === 'exit' ? '5 3' : null).attr('d', line);
+    const last = pts[pts.length - 1]; ends.push({ name: a.name, y: y(last[1]), v: last[1], col, k: a.k });
+  });
+  ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16;
+  ends.forEach(e => svg.append('text').attr('x', W - m.r + 6).attr('y', e.y + 4).attr('font-size', 14).attr('font-weight', e.k === 'butler' ? 700 : 600).attr('fill', e.k === 'butler' ? css('--trump') : css('--ink-2')).text(e.name));
+  if (alignOn.has('debate') && W >= 420) {
+    const px = x(1.07), py = y(6.5), ly = y(4.6);
+    svg.append('path').attr('class', 'conn').attr('d', `M${px + 3},${py + 4} L${x(2.6)},${ly - 4}`);
+    svg.append('text').attr('class', 'note-sub').attr('x', x(2.7)).attr('y', ly + 4).text(CONTENT.debateSpike);
+  }
+  const cur = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', css('--ink-3')).attr('stroke-width', .8).style('display', 'none');
+  const dots = svg.append('g');
+  svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r).attr('height', H).attr('fill', 'transparent')
+    .on('pointermove', e => {
+      const [px] = d3.pointer(e), h = x.invert(px); cur.style('display', null).attr('x1', x(h)).attr('x2', x(h)); dots.selectAll('*').remove();
+      let html = `<div>${CONTENT.alignTip(h)}</div>`;
+      AL.forEach(a => { if (!alignOn.has(a.k)) return; const pts = D.aligned[a.k].pts, i = Math.max(0, d3.bisector(d => d[0]).right(pts, h) - 1), v = pts[i][1];
+        const col = a.k === 'butler' ? css('--trump') : a.k === 'debate' ? css('--ctx-strong') : css('--ctx');
+        dots.append('circle').attr('cx', x(h)).attr('cy', y(v)).attr('r', 4).attr('fill', col).attr('stroke', css('--bg')).attr('stroke-width', 2);
+        html += `<div class="row"><i style="background:${col}"></i>${a.name}: <b>${fmtPts(v)}</b></div>`; });
+      showTip(html, px, m.t + 20, host);
+    })
+    .on('pointerleave', () => { hideTip(); cur.style('display', 'none'); dots.selectAll('*').remove(); });
+}
+
+const drawAll = () => { drawDay(); drawAligned(); };
+drawAll();
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 120); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+new MutationObserver(drawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+Spine.register({ kind: 'scroll' }); // inside the spine the reader scrolls through the page; it has no sound
+})();
+</script>
+</body>
+</html>

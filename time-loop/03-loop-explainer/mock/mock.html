@@ -1,0 +1,91 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../assembly/tokens.css">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700;800;900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:var(--night);color:var(--ink-on-night)}
+#stage{position:fixed;inset:0;overflow:hidden}
+svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{position:absolute;left:50%;transform:translateX(-50%);bottom:7vh;width:min(560px,86vw);font:400 var(--fs-caption)/1.3 var(--font-text);text-align:left;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.cap b{font-weight:500;color:var(--shot-on-night)}
+.lab{font:600 13px var(--font-head);letter-spacing:.12em;text-transform:uppercase;fill:var(--dim-on-night)}
+.lab.big{font-size:15px}
+.clock{font:600 22px var(--font-clock);fill:var(--led)}
+.counter{position:absolute;top:28px;left:28px;font:600 var(--fs-label) var(--font-clock);letter-spacing:.08em;color:var(--dim-on-night)}
+.counter span{display:block;font-size:clamp(28px,4vw,52px);color:var(--ink-on-night)}
+.scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(11,13,16,.92) 0,rgba(11,13,16,.6) 30%,rgba(11,13,16,0) 55%)}
+.photo{position:absolute;inset:0;background-size:cover;background-position:58% 30%}
+.stamp{position:absolute;top:28px;left:28px;font:600 clamp(28px,4vw,52px) var(--font-clock);color:var(--ink-on-night)}
+.stamp small{display:block;font:600 13px var(--font-head);letter-spacing:.12em;color:var(--dim-on-night)}
+#grid{position:absolute;inset:0;display:grid;gap:2px}
+#grid div{background:url(tile-grey.jpg) center/cover;opacity:.55}
+#grid div.win{background-image:url(tile.jpg);opacity:1;outline:2px solid var(--shot-on-night);outline-offset:1px;z-index:2}
+#log{position:absolute;left:50%;transform:translate(-50%,-50%);top:44%;width:min(760px,90vw);font:500 clamp(14px,1.4vw,19px)/1.0 var(--font-clock)}
+#log .row{display:grid;grid-template-columns:5.5em 1fr auto;gap:1em;padding:.55em 0;border-bottom:1px solid var(--rule-on-night);color:var(--dim-on-night)}
+#log .row .out{color:var(--ink-on-night)}
+#log .row.win{color:var(--shot-on-night);border-bottom-color:var(--shot-on-night)}
+#log .row.win .out{color:var(--shot-on-night)}
+</style></head><body><div id="stage"></div>
+<script>
+const P=new URLSearchParams(location.search),C=P.get('c'),B=+P.get('b');
+const W=innerWidth,H=innerHeight,phone=W<600,S=document.getElementById('stage');
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+let svg;
+function cap(html){const d=document.createElement('div');d.className='cap';d.innerHTML=html;S.appendChild(d)}
+// numbers quoted from results/RESULTS.md and speech_luck.json "quoted"
+if(C==='A'){
+  svg=el('svg',{viewBox:`0 0 ${W} ${H}`},S);
+  const R=phone?W*0.34:Math.min(H*0.28,W*0.2), cx=W/2, cy=phone?H*0.40:H*0.40;
+  if(B===1){
+    const ang=d=>[cx+R*Math.sin(d*Math.PI/180),cy-R*Math.cos(d*Math.PI/180)];
+    el('circle',{cx,cy,r:R,fill:'none',stroke:'#b4afa4','stroke-width':5,'stroke-opacity':.9});
+    // arrowheads show the direction of travel, clockwise
+    for(const d of [90,270]){const [x,y]=ang(d);const s=d===90?1:-1;el('path',{d:`M${x-8},${y-9*s} L${x},${y+3*s} L${x+8},${y-9*s}`,fill:'none',stroke:'#b4afa4','stroke-width':3})}
+    const [tx,ty]=ang(0);
+    el('rect',{x:tx-46,y:ty-23,width:92,height:46,rx:4,fill:'#0b0d10',stroke:'#2a2c30'});
+    const t=el('text',{x:tx,y:ty+8,'text-anchor':'middle',class:'clock'});t.textContent='6:00';
+    const l1=el('text',{x:tx,y:ty-36,'text-anchor':'middle',class:'lab'});l1.textContent='July 13, every morning';
+    const [sx,sy]=ang(183);
+    // the exit: a red hairline leaves the ring at the shot, on the tangent, and runs off the left edge
+    el('line',{x1:sx,y1:sy,x2:-10,y2:sy+(sx+10)*0.05,stroke:'#f0583c','stroke-width':2});
+    el('circle',{cx:sx,cy:sy,r:7,fill:'#f0583c'});
+    const l2=el('text',{x:sx,y:sy+30,'text-anchor':'middle',class:'lab big'});l2.textContent='6:11 p.m., the shot';l2.style.fill='#f3efe6';
+    const l4=el('text',{x:16,y:sy-12,class:'lab big'});l4.textContent='July 14';l4.style.fill='#f0583c';
+    const [bx,by]=ang(250);
+    const lx=phone?cx-R*0.62:bx-18, an=phone?'start':'end';
+    const l3=el('text',{x:lx,y:phone?by-40:by-10,'text-anchor':an,class:'lab'});
+    ['Missed','Killed','Grazed his scalp'].forEach((s,i)=>{const ts=el('tspan',{x:lx,dy:i?18:0},l3);ts.textContent=s});
+    cap('Every shot but one sends him back to 6 a.m. Only a bullet that touches <b>nothing but his ear</b> lets him out, about once in 990 tries.');
+  } else {
+    const ry=R*0.28, top=cy-H*0.17, bot=cy+H*0.17;
+    for(let i=0;i<690;i++){const y=bot-(bot-top)*i/689;el('ellipse',{cx,cy:y,rx:R,ry,fill:'none',stroke:'#b4afa4','stroke-opacity':i===689?0.95:0.05,'stroke-width':i===689?3:1})}
+    const sy=top+ry, sx=cx;
+    el('line',{x1:sx,y1:sy,x2:-10,y2:sy+12,stroke:'#f0583c','stroke-width':2});
+    el('circle',{cx:sx,cy:sy,r:6,fill:'#f0583c'});
+    const l4=el('text',{x:16,y:phone?sy+36:sy-12,class:'lab big'});l4.textContent='July 14';l4.style.fill='#f0583c';
+    const dxl=phone?cx:cx+R+14, anc=phone?'middle':'start';const l5=el('text',{x:dxl,y:phone?bot+ry+24:bot+ry*0.3,'text-anchor':anc,class:'lab'});l5.textContent='Day 1';
+    const l6=el('text',{x:dxl,y:phone?top-ry-12:top+4,'text-anchor':anc,class:'lab'});l6.textContent='Day 690';l6.style.fill='#f3efe6';
+    cap('At one in 990, he would need about <b>690 days</b> for an even chance of getting out.');
+  }
+}
+if(C==='B'){
+  if(B===1){const p=document.createElement('div');p.className='photo';p.style.backgroundImage='url(head-turned-grey.jpg)';if(phone)p.style.backgroundPosition='66% 30%';S.appendChild(p);
+    S.insertAdjacentHTML('beforeend','<div class="scrim"></div><div class="stamp"><small>JULY 13, 2024</small>DAY 1</div>');
+    cap('The shooter fires. The bullet misses, and Trump wakes up on July 13 again.');}
+  else{const g=document.createElement('div');g.id='grid';const cols=phone?15:30,rows=46/(phone?1:2);
+    g.style.gridTemplateColumns=`repeat(${cols},1fr)`;g.style.gridTemplateRows=`repeat(${690/cols},1fr)`;
+    for(let i=0;i<690;i++){const d=document.createElement('div');if(i===(phone?690-15*30-8:690-30*9-12))d.className='win';g.appendChild(d)}
+    S.appendChild(g);S.insertAdjacentHTML('beforeend','<div class="scrim"></div>');cap('About <b>690 July 13ths</b> for an even chance of the one shot that only nicks his ear.');
+    const c=document.querySelector('.cap');}
+}
+if(C==='C'){
+  const out=['Missed','Missed','Killed','Missed','Missed','Killed','Missed','Grazed his scalp','Missed','Killed','Missed','Missed','Missed','Killed','Missed','Missed','Killed','Missed'];
+  const log=document.createElement('div');log.id='log';
+  if(B===1){out.slice(0,phone?9:10).forEach((o,i)=>log.insertAdjacentHTML('beforeend',`<div class="row" style="opacity:${1-i*0.07}"><span>DAY ${i+1}</span><span>${phone?'Butler':'6:00 › Butler › 6:11 p.m.'}</span><span class="out">${o} ↺</span></div>`));
+    S.appendChild(log);cap('He keeps a diary of the same day. Most entries read the same.');}
+  else{const days=[684,685,686,687,688,689];days.forEach((d,i)=>log.insertAdjacentHTML('beforeend',`<div class="row" style="opacity:${.35+i*0.08};font-size:${(phone?10:13)+i}px"><span>DAY ${d}</span><span>${phone?'Butler':'6:00 › Butler › 6:11 p.m.'}</span><span class="out">${out[i]} ↺</span></div>`));
+    log.insertAdjacentHTML('beforeend',`<div class="row win" style="font-size:${phone?18:26}px;padding:.8em 0"><span>DAY 690</span><span>${phone?'Butler':'6:00 › Butler › 6:11 p.m.'}</span><span class="out">His ear →</span></div>`);
+    S.appendChild(log);cap('By day 690, it is a coin flip whether he has found the one shot that only nicks his ear.');}
+}
+</script></body></html>

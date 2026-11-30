@@ -1,0 +1,43 @@
+{
+ "what": "Shot-spread model. Each simulated engagement draws a shooter skill, a shared aim error and a range; then each shot lands at aim + bias + Gaussian scatter. Angles are minutes of angle (1 MOA = 4.04 cm at 139 m). The target plane is perpendicular to the line of fire: x = shooter's right, y = up.",
+ "priors": {
+  "sigma_shot1_moa": {
+   "median": 3.2,
+   "log_sd": 0.35
+  },
+  "followup_mult": {
+   "median": 1.5,
+   "log_sd": 0.25
+  },
+  "vert_over_horiz": [
+   1.0,
+   1.25
+  ],
+  "bias_x_moa": {
+   "mean": 0.0,
+   "sd": 2.0
+  },
+  "bias_y_moa": {
+   "mean": 0.5,
+   "sd": 2.5
+  }
+ },
+ "range_m": [
+  139.0,
+  139.0
+ ],
+ "sampling": [
+  "sigma = median * exp(N(0, log_sd)) from sigma_shot1_moa",
+  "ratio = U(vert_over_horiz); sx = sigma / sqrt(ratio); sy = sigma * sqrt(ratio)",
+  "bias_x ~ N(bias_x_moa), bias_y ~ N(bias_y_moa)",
+  "range ~ U(range_m)",
+  "shot = aim + bias + N(0, sx|sy) [times followup_mult for quick follow-up shots]"
+ ],
+ "aim_point": "Head aim = centre of the skull's bounding box.",
+ "sources": {
+  "Burcham 2018 (ARL-TR-8594)": "M4 + red-dot, 200 m pop-ups: 3.2 MOA per axis",
+  "Tikuisis 2007 (DRDC TR 2006-258)": "125 m pop-ups: random 3.1 MOA plus a systematic offset about as large",
+  "Norway SOF 2022 / Von Wahlde": "vertical scatter 1.0-1.25x horizontal",
+  "notes": "/mnt/project-files/butler-shooting/benchmark-accuracy-notes.md"
+ }
+}

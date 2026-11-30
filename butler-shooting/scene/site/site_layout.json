@@ -1,0 +1,656 @@
+{
+ "frame": {
+  "description": "Local ENU tangent frame. East/North metres from origin; heights NAVD88 metres (USGS 3DEP lidar, PA_WesternPA_2_2019, collected 2019-2020). Horizontal positions are in the lidar frame; Google/Esri imagery (incl. Maxar 2024-07-28) sits ~2.0 m north and ~1.0 m west of lidar here, and all figure-derived positions were shifted by (+1.0 E, -2.0 N) to the lidar frame.",
+  "origin_latlon": [
+   40.857,
+   -79.971
+  ],
+  "metres_per_deg_lon": 84196.3,
+  "metres_per_deg_lat": 110574.0
+ },
+ "ground": {
+  "podium_ground_m": 407.21,
+  "crowd_profile_along_290deg": {
+   "0": 407.21,
+   "20": 407.43,
+   "32": 407.65,
+   "50": 408.4,
+   "75": 409.34,
+   "100": 409.32,
+   "125": 408.9
+  },
+  "agr_bldg_ground_south_side_m": 406.7,
+  "barn_ground_m": 407.3,
+  "water_tower_ground_m": 401.8,
+  "source": "USGS 3DEP lidar DTM (class 2) 0.5 m raster; EPQS 1 m DEM agrees within 0.1 m",
+  "confidence": "high"
+ },
+ "features": [
+  {
+   "name": "podium (Trump position)",
+   "enu_m": [
+    [
+     -3.5,
+     1.1
+    ]
+   ],
+   "latlon": [
+    [
+     40.8570099,
+     -79.9710419
+    ]
+   ],
+   "source": "House Task Force Final Report Fig. 8 (drone inlay, \"TRUMP\" pin), georeferenced by me",
+   "confidence": "medium (+/-3-4 m)",
+   "notes": "Pin tip position. Distance to Crooks ridge position 139 m (152 yd) agrees with HTF 150 yd / OIG 155 yd."
+  },
+  {
+   "name": "stage facing direction",
+   "enu_m": [],
+   "latlon": [],
+   "source": "USSS p26 symbol long-axis 20.8 deg; USSS p17 symbol ~23 deg; barn west gables 20.3 deg; Fig 8 centre bleacher front 18-20 deg",
+   "confidence": "medium-high",
+   "notes": "Stage front faces 290.5 deg true (+/-3 deg), i.e. WNW, parallel to barn 14-16 west gable walls.",
+   "facing_bearing_deg": 290.5,
+   "facing_uncertainty_deg": 3
+  },
+  {
+   "name": "stage platform (red rectangle in drone inlay)",
+   "enu_m": [
+    [
+     -4.2,
+     1.6
+    ],
+    [
+     2.0,
+     1.7
+    ],
+    [
+     2.1,
+     -4.1
+    ],
+    [
+     -4.1,
+     -4.2
+    ]
+   ],
+   "latlon": [
+    [
+     40.8570146,
+     -79.9710499
+    ],
+    [
+     40.8570155,
+     -79.9709762
+    ],
+    [
+     40.856963,
+     -79.9709751
+    ],
+    [
+     40.8569621,
+     -79.9710487
+    ]
+   ],
+   "source": "HTF Fig. 8 inlay, my reading",
+   "confidence": "low",
+   "notes": "~6 x 6 m object immediately SE of TRUMP pin; probably the speaking platform; deck height NOT established from any source."
+  },
+  {
+   "name": "USSS stage symbol (HSGAC interim p.23 \"S\")",
+   "enu_m": [
+    [
+     19.5,
+     -7.3
+    ],
+    [
+     -1.6,
+     0.7
+    ],
+    [
+     10.9,
+     33.7
+    ],
+    [
+     32.0,
+     25.8
+    ]
+   ],
+   "latlon": [
+    [
+     40.8569344,
+     -79.9707688
+    ],
+    [
+     40.8570059,
+     -79.9710193
+    ],
+    [
+     40.8573047,
+     -79.9708703
+    ],
+    [
+     40.8572332,
+     -79.9706197
+    ]
+   ],
+   "source": "HSGAC interim report p.23 (PDF p26) USSS/local sniper positions map, SIFT-registered to Google tiles (94 inliers)",
+   "confidence": "symbol position medium, size not physical",
+   "notes": "35.3 x 22.5 m schematic box; long axis 20.8 deg. Probably encloses stage+north bleacher area, sits ~15 m north of the drone-derived podium."
+  },
+  {
+   "name": "north bleacher (\"right\" bleacher from Trump; Comperatore)",
+   "enu_m": [
+    [
+     6.4,
+     24.2
+    ],
+    [
+     11.0,
+     25.4
+    ],
+    [
+     15.8,
+     12.2
+    ],
+    [
+     8.5,
+     9.1
+    ]
+   ],
+   "latlon": [
+    [
+     40.857219,
+     -79.9709243
+    ],
+    [
+     40.8572293,
+     -79.9708697
+    ],
+    [
+     40.8571107,
+     -79.9708122
+    ],
+    [
+     40.8570821,
+     -79.9708994
+    ]
+   ],
+   "source": "HTF Fig. 8 inlay",
+   "confidence": "low-medium (+/-3 m; inlay is an oblique drone photo)",
+   "notes": "~5-8 m x 14-15 m; Comperatore pin at its NW corner. Row count/height not measurable from available imagery."
+  },
+  {
+   "name": "centre/east bleacher (behind podium)",
+   "enu_m": [
+    [
+     7.8,
+     1.9
+    ],
+    [
+     18.0,
+     -0.5
+    ],
+    [
+     15.2,
+     -13.9
+    ],
+    [
+     3.7,
+     -11.1
+    ]
+   ],
+   "latlon": [
+    [
+     40.8570176,
+     -79.9709073
+    ],
+    [
+     40.8569953,
+     -79.9707862
+    ],
+    [
+     40.8568743,
+     -79.9708195
+    ],
+    [
+     40.8569,
+     -79.9709564
+    ]
+   ],
+   "source": "HTF Fig. 8 inlay",
+   "confidence": "low-medium",
+   "notes": "~11 x 13.7 m; front edge bearing ~18 deg (faces ~290 deg)."
+  },
+  {
+   "name": "south bleacher (surviving victims Dutch/Copenhaver)",
+   "enu_m": [
+    [
+     -9.8,
+     -15.9
+    ],
+    [
+     0.7,
+     -13.7
+    ],
+    [
+     2.8,
+     -21.6
+    ],
+    [
+     -7.7,
+     -24.7
+    ]
+   ],
+   "latlon": [
+    [
+     40.8568562,
+     -79.9711169
+    ],
+    [
+     40.8568757,
+     -79.9709919
+    ],
+    [
+     40.8568044,
+     -79.9709668
+    ],
+    [
+     40.8567766,
+     -79.9710916
+    ]
+   ],
+   "source": "HTF Fig. 8 inlay (partly hidden by labels)",
+   "confidence": "low",
+   "notes": "~9-11 m x 8-9 m"
+  },
+  {
+   "name": "press/camera riser candidate (blue-tarped structure)",
+   "enu_m": [
+    [
+     -33.2,
+     6.6
+    ],
+    [
+     -37.4,
+     8.0
+    ],
+    [
+     -34.6,
+     16.6
+    ],
+    [
+     -30.4,
+     15.3
+    ]
+   ],
+   "latlon": [
+    [
+     40.8570597,
+     -79.9713943
+    ],
+    [
+     40.8570721,
+     -79.9714445
+    ],
+    [
+     40.8571503,
+     -79.9714112
+    ],
+    [
+     40.857138,
+     -79.9713611
+    ]
+   ],
+   "source": "HTF Fig. 8 inlay, colour segmentation; identification as press riser is MY INFERENCE",
+   "confidence": "low",
+   "notes": "9.1 x 4.4 m, long axis 18 deg; centre 32 m from podium at bearing 289 deg (directly on stage axis). Height unknown."
+  },
+  {
+   "name": "jumbo screen trailer behind right (north) bleacher",
+   "enu_m": [
+    [
+     11.2,
+     25.4
+    ],
+    [
+     18.7,
+     14.9
+    ]
+   ],
+   "latlon": [
+    [
+     40.8572293,
+     -79.9708666
+    ],
+    [
+     40.857135,
+     -79.9707783
+    ]
+   ],
+   "source": "FBI trajectory finding quoted in HTF report p.144-145 + black object in Fig. 8 inlay",
+   "confidence": "low",
+   "notes": "Two corners of a ~7 x 10 m dark object behind north bleacher."
+  },
+  {
+   "name": "second screen trailer candidate (south)",
+   "enu_m": [
+    [
+     -7.1,
+     -21.4
+    ],
+    [
+     2.8,
+     -24.5
+    ],
+    [
+     1.6,
+     -27.8
+    ],
+    [
+     -8.4,
+     -24.7
+    ]
+   ],
+   "latlon": [
+    [
+     40.8568065,
+     -79.9710844
+    ],
+    [
+     40.8567782,
+     -79.9709663
+    ],
+    [
+     40.8567482,
+     -79.9709813
+    ],
+    [
+     40.8567765,
+     -79.9710994
+    ]
+   ],
+   "source": "Fig. 8 inlay dark object south of south bleacher; MY INFERENCE",
+   "confidence": "very low",
+   "notes": ""
+  },
+  {
+   "name": "crane with US flag",
+   "enu_m": [
+    [
+     25.0,
+     -10.7
+    ]
+   ],
+   "latlon": [
+    [
+     40.8569033,
+     -79.9707026
+    ]
+   ],
+   "source": "Fig. 8 inlay flag position (flag drapes on ground/tent in post-event photo)",
+   "confidence": "low",
+   "notes": "Crane base/boom near barn 15/16 west side; see crane_boom_line in fig8_features.json"
+  },
+  {
+   "name": "AGR building where Crooks lay (FBI/HTF \"Building 6\"; Beaver ESU \"1\")",
+   "enu_m": [
+    [
+     9.6,
+     119.0
+    ],
+    [
+     53.9,
+     121.0
+    ],
+    [
+     53.9,
+     145.5
+    ],
+    [
+     9.6,
+     145.5
+    ]
+   ],
+   "latlon": [
+    [
+     40.8580762,
+     -79.970886
+    ],
+    [
+     40.8580943,
+     -79.9703598
+    ],
+    [
+     40.8583159,
+     -79.9703598
+    ],
+    [
+     40.8583159,
+     -79.970886
+    ]
+   ],
+   "source": "USGS lidar profiles + imagery outline",
+   "confidence": "high (+/-0.5 m)",
+   "notes": "~44-46 m E-W x ~25 m N-S, gable ridge E-W at n=133; eaves 3.8-3.9 m, ridge 4.9 m above ground (406.8) => ridge 411.7 m NAVD88; rise 1.05 m (=3.5 ft).",
+   "eave_height_m": 3.85,
+   "ridge_height_m": 4.9,
+   "ridge_north_m": 133.0
+  },
+  {
+   "name": "Crooks firing position (prone at ridge)",
+   "enu_m": [
+    [
+     41.5,
+     133.0
+    ]
+   ],
+   "latlon": [
+    [
+     40.8582028,
+     -79.9705071
+    ]
+   ],
+   "source": "Fig. 6 HTF \"Suspect down\" marker (43.2,136.0) and HSGAC p26 \"C\" (42.3,134.7), snapped to lidar ridge; HTF: \"self-supported prone position at the ridge/peak\"",
+   "confidence": "medium (+/-2-3 m)",
+   "notes": "Muzzle height est. 0.2-0.3 m above ridge => ~412.0 m NAVD88 (~4.8 m above podium ground)."
+  },
+  {
+   "name": "Hercules 2 (USSS CS, north barn 16 west end)",
+   "enu_m": [
+    [
+     55.8,
+     7.4
+    ]
+   ],
+   "latlon": [
+    [
+     40.8570669,
+     -79.9703371
+    ]
+   ],
+   "source": "HSGAC p26 H2 marker; Fig. 8 pin at (51.5,11.1)",
+   "confidence": "medium (+/-5 m)",
+   "notes": "Barn 16 ridge 6.6 m, eaves ~3.6 m above 407.3"
+  },
+  {
+   "name": "Hercules 1 (USSS CS, south barn 14 west end)",
+   "enu_m": [
+    [
+     39.2,
+     -35.5
+    ]
+   ],
+   "latlon": [
+    [
+     40.8566789,
+     -79.9705341
+    ]
+   ],
+   "source": "HSGAC p26 H1 marker; Fig. 8 pin at (37.9,-30.3)",
+   "confidence": "medium (+/-5 m)",
+   "notes": "Barn 14 ridge 5.9 m, eaves ~3.1 m. Marker->Crooks 168 m vs HTF 195 yd (178 m)."
+  },
+  {
+   "name": "barn 16 (north) roof footprint",
+   "enu_m": [
+    [
+     80.2,
+     -14.5
+    ],
+    [
+     42.3,
+     -0.2
+    ],
+    [
+     52.6,
+     26.0
+    ],
+    [
+     89.9,
+     12.1
+    ]
+   ],
+   "latlon": [
+    [
+     40.8568687,
+     -79.970047
+    ],
+    [
+     40.8569984,
+     -79.9704971
+    ],
+    [
+     40.857235,
+     -79.9703751
+    ],
+    [
+     40.8571091,
+     -79.9699326
+    ]
+   ],
+   "source": "USGS lidar",
+   "confidence": "high",
+   "notes": "ridge ~6.6 m AGL (incl. ridge vent); long axis 110.7 deg"
+  },
+  {
+   "name": "barn 15 (middle, grey) roof footprint",
+   "enu_m": [
+    [
+     73.2,
+     -30.5
+    ],
+    [
+     37.8,
+     -17.9
+    ],
+    [
+     43.6,
+     -1.9
+    ],
+    [
+     79.0,
+     -14.5
+    ]
+   ],
+   "latlon": [
+    [
+     40.8567238,
+     -79.9701309
+    ],
+    [
+     40.8568382,
+     -79.9705505
+    ],
+    [
+     40.8569832,
+     -79.9704819
+    ],
+    [
+     40.8568687,
+     -79.9700623
+    ]
+   ],
+   "source": "USGS lidar",
+   "confidence": "high",
+   "notes": "ridge ~5.1 m AGL"
+  },
+  {
+   "name": "barn 14 (south) roof footprint",
+   "enu_m": [
+    [
+     59.0,
+     -54.6
+    ],
+    [
+     27.6,
+     -42.8
+    ],
+    [
+     36.6,
+     -20.0
+    ],
+    [
+     68.0,
+     -31.8
+    ]
+   ],
+   "latlon": [
+    [
+     40.8565063,
+     -79.9702988
+    ],
+    [
+     40.8566132,
+     -79.9706726
+    ],
+    [
+     40.8568192,
+     -79.9705658
+    ],
+    [
+     40.8567123,
+     -79.970192
+    ]
+   ],
+   "source": "USGS lidar",
+   "confidence": "high",
+   "notes": "ridge ~5.9 m AGL"
+  },
+  {
+   "name": "water tower tank centre",
+   "enu_m": [
+    [
+     171.8,
+     185.9
+    ]
+   ],
+   "latlon": [
+    [
+     40.858681,
+     -79.96896
+    ]
+   ],
+   "source": "USGS lidar points >30 m AGL",
+   "confidence": "high",
+   "notes": "Tank radius ~6.8 m, tank spans ~30-41.3 m above ground 401.8 => top 443.1 m NAVD88. OSM node is 8 m east of lidar centre."
+  }
+ ],
+ "distances": {
+  "podium_to_crooks_m": 139.4,
+  "podium_to_crooks_bearing_deg": 18.8,
+  "podium_to_press_riser_candidate_m": 32.2,
+  "official": {
+   "HTF_report": "150 yards (Crooks to Trump); USSS counter-sniper bullet travelled 195 yards; SWAT shot 114 yds per HTF graphic",
+   "DHS_OIG_per_news": "155 yards (unobstructed line of sight to stage) / AP: 157 yards; OIG PDF not retrieved (403)",
+   "FBI_Wray": "~400 ft",
+   "NBC": "~148 yards"
+  }
+ },
+ "imagery": {
+  "maxar_2024_07_28": "Esri Wayback release 34007 (2025-02-27), GeoEye-1 2024-07-28, 0.46 m: stage/bleachers already removed, tents present",
+  "esri_current": "WorldView-2 2025-08-01 (fair week); new permanent barn built over stage site",
+  "aerial_photos_2024_07_13": "Wikimedia Commons \"Butler Farm Show Airport Trump Rally 2024 01-08\" (CC0, from light aircraft ~1500 ft AGL, 18:01 and 18:36 EDT); only 01 downloaded (distant oblique), others rate-limited",
+  "NYT_drone": "NYT flew drone 2024-07-16 and built 3D model (not accessible)"
+ }
+}

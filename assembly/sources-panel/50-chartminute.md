@@ -1,0 +1,5 @@
+## The chart minute
+Methodology:
+We measured Trump's head angle from the camera, on a riser 32 metres in front of the stage. Sampling five times a second, face-reading software read his head in about four frames of five; checked by hand, it was typically within 9 degrees. Any error in the camera's position shifts every reading equally, so it cannot create the difference between the chart minute and the rest of the speech. Gaps are frames the software could not read, mostly cutaways and fast turns.
+When he faced past the rifle, the camera saw mostly the back of his head, the hardest view to read; we checked those frames by eye against our 3D head, and they hold. We placed the screen from the House task force's drone photograph and a wide shot from the broadcast. It is good to about 3 metres, the least certain input here.
+The ear-only chances come from our 3D simulation of one shot at his head from the shooter's roof, assuming his head was level. The quotations come from a machine transcript.

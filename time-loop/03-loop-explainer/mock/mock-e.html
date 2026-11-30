@@ -1,0 +1,72 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../assembly/tokens.css">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700;800;900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:var(--night);color:var(--ink-on-night)}
+#stage{position:fixed;inset:0;overflow:hidden}
+svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{position:absolute;left:50%;transform:translateX(-50%);bottom:6vh;width:min(560px,86vw);font:400 var(--fs-caption)/1.3 var(--font-text)}
+.lab{font:600 13px var(--font-head);letter-spacing:.12em;text-transform:uppercase;fill:var(--dim-on-night)}
+.lab.ink{fill:var(--ink-on-night)}
+.panel{position:absolute;border:3px solid var(--ink-on-night);background:#000 center/cover no-repeat;box-shadow:0 0 0 6px var(--night)}
+</style></head><body><div id="stage"></div>
+<script>
+// Concept E: the rest of us run straight; Trump's line rises in vertical coils, and a manga panel shows the power-up after each.
+// Lap counts drawn are symbolic; the caption carries the quoted figure (about 690, RESULTS.md).
+const P=new URLSearchParams(location.search),B=+P.get('b')||1;
+const W=innerWidth,H=innerHeight,phone=W<600,S=document.getElementById('stage');
+const NS='http://www.w3.org/2000/svg';
+const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);S.appendChild(svg);
+function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e}
+function txt(x,y,s,cls,anchor){const t=el('text',{x,y,class:'lab '+(cls||''),'text-anchor':anchor||'start'});t.textContent=s;return t}
+function cap(h){const d=document.createElement('div');d.className='cap';d.innerHTML=h;S.appendChild(d)}
+function panel(src,x,y,w,h){const d=document.createElement('div');d.className='panel';Object.assign(d.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',backgroundImage:`url(../panels/${src})`});S.appendChild(d)}
+function seg(x1,y1,x2,y2,w){el('line',{x1,y1,x2,y2,stroke:'#f3efe6','stroke-width':w,'stroke-linecap':'round'})}
+// a vertical coil: a spring seen slightly from above, rising straight up from (x,y)
+function coil(x,y,laps,r,rise,w0,w1){const N=laps*48;let px=x,py=y;
+  for(let i=1;i<=N;i++){const th=i/48*2*Math.PI;
+    const cx=x+r*Math.sin(th), cy=y-rise*th/(2*Math.PI)-r*0.28*(1-Math.cos(th));
+    el('line',{x1:px,y1:py,x2:cx,y2:cy,stroke:'#f3efe6','stroke-width':w0+(w1-w0)*i/N,'stroke-linecap':'round','stroke-opacity':.92});px=cx;py=cy}
+  return [x,py];}
+const usY=phone?H*0.62:H*0.7, gap=16;
+el('line',{x1:0,y1:usY,x2:W,y2:usY,stroke:'#b4afa4','stroke-width':2,'stroke-opacity':.6});
+if(B===1){ // Butler alone: the coil climbs, the panel shows what came out
+  const k=phone?W*0.32:W*0.3, top=phone?H*0.2:H*0.18;
+  let y=usY-gap; seg(0,y,k,y,2);
+  const [ex,ey]=coil(k,y,phone?16:22,phone?26:38,(y-top)/(phone?16:22),2,7);
+  seg(ex,ey,W,ey,7);
+  el('line',{x1:k,y1:usY-6,x2:k,y2:usY+6,stroke:'#b4afa4','stroke-width':2});
+  txt(k,usY+28,'July 13, 2024','','middle');
+  txt(16,usY+(phone?56:28),'The rest of us');
+  txt(16,usY-gap-12,'Trump','ink');
+  const pw=phone?W*0.52:Math.min(W*0.3,H*0.5), ph=pw*0.96;
+  panel('power-3.jpg',phone?W-pw-16:k+W*0.12,ey+(phone?24:30),pw,ph);
+  cap('The rest of us lived July 13 once. He lived it about 690 times, and came out of the loop stronger.');
+} else if(B===2){ // three loops, each lifting him higher, each with its panel
+  const ks=phone?[0.1,0.33,0.56]:[0.15,0.35,0.55], laps=[6,10,16], tops=phone?[0.52,0.4,0.24]:[0.58,0.44,0.24];
+  const labels=['?','?','July 13, 2024'];
+  let x=0,y=usY-gap,w=2;
+  ks.forEach((f,i)=>{const k=W*f;seg(x,y,k,y,w);
+    const top=H*tops[i];const [ex,ey]=coil(k,y,laps[i],phone?12:22,(y-top)/laps[i],w,w+2.2);
+    el('line',{x1:k,y1:usY-6,x2:k,y2:usY+6,stroke:'#b4afa4','stroke-width':2});txt(k,usY+28,labels[i],'','middle');
+    const pw=phone?W*0.2:Math.min(W*0.15,H*0.25);
+    let py=ey-pw*1.05-(phone?6:14); if(py<16) py=ey+(phone?10:22); panel(`power-${i+1}.jpg`,k+(phone?6:30),py,pw,pw);
+    x=ex;y=ey;w+=2.2});
+  const endX=W*(phone?0.9:0.8); seg(x,y,endX,y,w); end(endX,y,w,phone);
+  const pw=phone?W*0.2:Math.min(W*0.15,H*0.25);
+  
+  txt(16,usY+(phone?56:28),'The rest of us');
+  cap('Every loop ends the same way. He comes out more powerful, until he is President of the United States.');
+} else { // the end: the most powerful person in the world
+  const endX=phone?W*0.5:W*0.62, y=phone?H*0.2:H*0.2;
+  // his line arrives from the left at full height and thickness, ending in a mark
+  seg(0,y,endX,y,9); end(endX,y,9);
+  txt(16,usY+(phone?56:28),'The rest of us'); txt(16,phone?y+30:y-16,'Trump','ink');
+  const pw=Math.min(phone?W*0.62:W*0.3,usY-y-90);
+  panel('power-4.jpg',phone?W/2-pw/2:endX-pw-40,y+40,pw,pw);
+  cap('Where the loops lead: President of the United States, the most powerful person in the world.');
+}
+function end(x,y,w,below){el('circle',{cx:x,cy:y,r:w*1.4+4,fill:'#f3efe6'});
+  if(below) txt(W-12,y+w+24,'President','ink','end'); else if(phone) txt(W-12,y-w-16,'President of the United States','ink','end'); else txt(x,y-w-16,'President of the United States','ink','middle');}
+</script></body></html>

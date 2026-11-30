@@ -1,0 +1,493 @@
+<title>Butler, 6:11 p.m.</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* a copy of the piece's shared tokens (assembly/tokens.css), used when this page is opened on its own; inside the piece the linked file below wins */
+:root { --night: #0b0d10; --night-2: #16181c; --ink-on-night: #f3efe6; --dim-on-night: #b4afa4; --rule-on-night: rgba(243, 239, 230, .24); --shot: #e2432a; --shot-on-night: #f0583c;
+  --font-head: "Libre Franklin", "Franklin Gothic Medium", "Helvetica Neue", Arial, sans-serif; --font-text: "Newsreader", Georgia, "Times New Roman", serif; --font-clock: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --fs-caption: clamp(28px, 3.9vw, 54px); --fs-label: clamp(12px, 1.05vw, 14px); --ease: cubic-bezier(.2, .8, .2, 1); --t-fade: .6s; }
+</style>
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+/* One full-screen 16:9 stage: the broadcast, then the model seen through the same camera, then the pull-back.
+   Everything on screen is driven by one clock, so captions, labels and the camera never drift apart. Single dark, film-like look. */
+:root { color-scheme: dark; }   /* night ground; every colour, face and size comes from the shared tokens */
+html, body { height: 100%; }
+body { background: var(--night); color: var(--ink-on-night); font-family: var(--font-text); overflow: hidden; }
+#stage { position: fixed; inset: 0; display: grid; place-items: center; }
+#frame { position: absolute; inset: 0; overflow: hidden; background: #000; }   /* fills the screen at any shape; view() decides which part of the 16:9 picture it shows */
+#frame canvas, #frame .layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+#frame video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: fill; }
+#world { opacity: 0; }
+#zoom { position: absolute; inset: 0; transform-origin: 50% 1%; }   /* enlarged during the broadcast so the network's banner falls below the frame */
+.layer { pointer-events: none; }
+.lbl { position: absolute; transform: translate(-50%, -100%); font-family: var(--font-head); font-weight: 600; font-size: clamp(15px, 1.55vw, 21px); letter-spacing: .02em; line-height: 1.15; color: var(--ink-on-night); text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 12px rgba(0,0,0,.55); white-space: nowrap; opacity: 0; padding-bottom: 9px; text-align: center; will-change: transform, opacity; }
+.lbl::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 1px; height: 8px; background: currentColor; }
+.lbl small { display: block; font-weight: 500; color: var(--dim-on-night); font-size: max(13px, .8em); }
+.lbl .t { display: inline-block; background: rgba(11,13,16,.6); padding: .2em .5em .25em; border-radius: 2px; }   /* a scrim, so no label sits bare on the crowd */
+.lbl.shot { color: var(--shot-on-night); }
+.lbl.gap { font-size: clamp(15px, 1.8vw, 24px); }
+.lbl.right { padding: 0 0 0 30px; text-align: left; }
+.lbl.right::after { left: 0; bottom: auto; top: 50%; width: 24px; height: 1px; }
+.lbl.big { font-size: clamp(16px, 2.2vw, 30px); font-weight: 700; }
+#cap { position: absolute; left: 0; right: 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+#cap.top { top: 0; padding-top: 6.5%; padding-bottom: 5%; background: linear-gradient(to bottom, rgba(0,0,0,.62), rgba(0,0,0,0)); }
+#cap.low { bottom: 0; padding-top: max(12%, 140px); padding-bottom: calc(46px + env(safe-area-inset-bottom, 0px));   /* clear of the scrub bar */ background: linear-gradient(to top, rgba(0,0,0,.86), rgba(0,0,0,.62) 50%, rgba(0,0,0,0)); padding-left: max(16px, 5%); }
+#cap p { margin: 0; max-width: 28ch; text-align: left; font-family: var(--font-text); font-weight: 500; font-size: var(--fs-caption); line-height: 1.3; text-wrap: balance; opacity: 0; text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 18px rgba(0,0,0,.6); }   /* no box: the line sits on the picture, in a narrow left column (declutter, 2026-10-17) */
+#clock, #credit { display: none !important; }   /* Sam 2026-10-16: no text at the top; the captions carry the story */
+#clock { position: absolute; z-index: 2; top: 3%; left: max(16px, 2.5%); font-family: var(--font-head); font-weight: 700; font-size: clamp(15px, 1.4vw, 18px); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-on-night); text-shadow: 0 1px 3px #000; }
+#clock span { font-family: var(--font-clock); font-weight: 600; letter-spacing: 0; color: var(--shot-on-night); font-variant-numeric: tabular-nums; }
+#credit { position: absolute; z-index: 2; top: calc(3% + 1.9em); left: max(16px, 2.5%); max-width: calc(100% - 32px); font-family: var(--font-head); font-weight: 500; font-size: 15px; line-height: 1.3; color: var(--ink-on-night); background: rgba(11,13,16,.6); padding: .2em .55em .25em; border-radius: 2px; transition: opacity var(--t-fade) var(--ease); }   /* the footage and the model are each credited while they are on screen */
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+#replay { position: absolute; z-index: 3; right: max(16px, 2.5%); top: 3%; pointer-events: auto; font-family: var(--font-head); font-weight: 700; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-on-night); background: rgba(11,13,16,.6); border: 1px solid var(--rule-on-night); border-radius: 2px; padding: .5em .9em; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .6s ease; }
+#replay.on { opacity: 1; visibility: visible; }
+/* review scrubber: drag to any moment; the play button runs on from there */
+#scrub { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 6px max(16px, 2.5%); background: linear-gradient(transparent, rgba(11,13,16,.75)); font-family: var(--font-head); font-size: 12px; color: var(--ink-on-night); opacity: 0; transition: opacity .4s; }   /* hidden until the pointer moves or the screen is tapped */
+#scrub:hover, #scrub:focus-within, #scrub.held, #scrub.awake { opacity: 1; }
+#scrub button { flex: none; width: 30px; height: 26px; border: 1px solid var(--rule-on-night); border-radius: 2px; background: rgba(11,13,16,.6); color: var(--ink-on-night); cursor: pointer; font-size: 12px; }
+#scrub input { flex: 1; min-width: 0; accent-color: var(--shot-on-night); }
+#scrub .hand { flex: none; display: flex; gap: 4px; align-items: center; color: var(--dim-on-night); }
+#scrub .hand button { width: auto; padding: 0 8px; }
+#scrub .hand button[aria-pressed="true"] { background: var(--ink-on-night); color: #111; }
+#trace { pointer-events: none; opacity: 0; object-fit: cover; }
+#sTime { flex: none; width: 5.5em; text-align: right; font-family: var(--font-clock); font-variant-numeric: tabular-nums; }
+#replay:focus-visible { outline: 2px solid var(--shot-on-night); outline-offset: 2px; }
+#note { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding-block: 12%; padding-left: max(16px, calc((100% - 44ch) / 2)); padding-right: max(16px, calc((100% - 44ch) / 2)); font-family: var(--font-head); font-weight: 500; font-size: 16px; line-height: 1.5; color: var(--ink-on-night); background: rgb(11,13,16); opacity: 0; transition: opacity 1.2s var(--ease); }   /* the sources, on a quiet end screen after the last frame (declutter) */
+#note b { display: block; font-weight: 700; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim-on-night); margin-bottom: .35em; }
+#note.on { opacity: 1; }
+#err { position: absolute; inset: auto 0 40% 0; text-align: center; font-family: var(--font-head); color: var(--dim-on-night); }
+#start[hidden] { display: none; }
+#start { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; align-content: center; gap: 14px; background: rgba(11,13,16,.72); text-align: center; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+#start button { font-family: var(--font-head); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+#soundOn { display: inline-flex; align-items: center; gap: .7em; font-size: clamp(16px, 2.2vw, 26px); color: var(--night); background: var(--ink-on-night); border: 0; border-radius: 999px; padding: .85em 1.6em; box-shadow: 0 0 0 0 rgba(243,239,230,.5); animation: pulse 2.2s ease-out infinite; }
+#soundOn svg { width: 1.2em; height: 1.2em; }
+#soundOff { font-size: 15px; color: var(--dim-on-night); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+#start p { margin: 0; font-family: var(--font-head); font-size: 15px; color: var(--dim-on-night); }
+#start button:focus-visible { outline: 2px solid var(--shot-on-night); outline-offset: 3px; }
+/* inside the piece: the piece asks about sound once at its top, and its own switch sits in the top right corner */
+.in-spine #start, .in-spine #credit, .in-spine #note { display: none !important; }   /* the piece credits its sources once, in its own panel at the end */
+.in-spine #replay { top: calc(3% + 46px); }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(243,239,230,.45); } 100% { box-shadow: 0 0 0 22px rgba(243,239,230,0); } }
+@media (prefers-reduced-motion: reduce) { #soundOn { animation: none; } }
+#loading { position: absolute; right: max(16px, 2.5%); bottom: calc(3% + 44px);   /* clear of the scrub bar */ font-family: var(--font-head); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim-on-night); opacity: .8; }
+</style>
+
+<div id="stage">
+  <div id="frame">
+    <div id="zoom">
+    <video id="vid" muted playsinline preload="auto" poster="poster.jpg"><source src="opening.webm" type="video/webm"><source src="opening.mp4" type="video/mp4"></video>
+    <audio id="mus" preload="auto" src="music.mp3"></audio>   <!-- under the model: Kevin MacLeod, "Interloper" (incompetech.com, CC BY 4.0), fades baked into the file -->
+    <canvas id="world"></canvas>
+    <canvas id="over"></canvas>
+    <img class="layer" id="trace" alt="">
+    <div class="layer" id="labels" hidden></div>   <!-- no map labels: each repeated the caption (declutter) -->
+    </div>
+    <div id="start" hidden>
+      <button id="soundOn" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="soundOnText"></span></button>
+      <p id="warn"></p>
+      <button id="soundOff" type="button"></button>
+    </div>
+    <div class="layer">
+      <div id="clock"></div>
+      <div id="credit"></div>
+      <div id="cap" class="top"><p id="capText"></p></div>
+      <div id="note"></div>
+      <div id="loading"></div>
+    </div>
+    <div class="layer" id="flash"></div>
+    <button id="replay" type="button"></button>
+    <div id="scrub"><button id="sPlay" type="button" aria-label="Pause">❚❚</button><input id="sBar" type="range" step="0.01" aria-label="Scrub through the opening"><span id="sTime"></span></div>
+    <div id="err" hidden></div>
+  </div>
+</div>
+
+<script src="../../section.js"></script>
+<script>window.Spine = window.Spine || { embedded: false, sound: false, register() {}, done() {} };   /* opened on its own, outside the piece */</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="grounds.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+// ---- every line of text on the page, in one place, for the copy deck and Sam's edits ----
+const CONTENT = {
+  clock: ['Butler, Pa. · July 13, 2024 · ', '6:11 p.m.'],
+  credit: { video: 'Video: Right Side Broadcasting Network', model: 'Our model of the show grounds' },
+  start: { on: 'Play with sound', warn: 'You will hear gunfire.', off: 'Play without sound' },
+  loading: 'Loading the model…', replay: 'Watch again',
+  // captions, keyed to the clock: negative times are during the broadcast (seconds before the freeze)
+  captions: [
+  [-7.0, 'On a roof to his right, a shooter aims at Trump’s head.', 'low'],
+  [-1.2, '6:11 p.m. The first bullet reaches him.', 'low'],
+  [4.6, '', 'low'],   /* cut (Sam's copy pass, 2026-10-17) */
+  [8.0, 'The shooter lay on a factory roof 139 meters to Trump’s right.', 'low'],
+  [15.0, 'The first bullet’s edge passed about 6 millimeters from his skull, and less than 1 millimeter from his scalp.', 'low'],
+  [21.0, 'For most of the speech he faced the crowd. The same bullet would have blown through his skull in a forward-facing position.', 'low'],   /* Sam's copy pass 2026-11-06: the 27.0 line folded in */
+  /* 27.0 cut (Sam 2026-11-06): the 21.0 line holds to 33.0 */
+  [33.0, '', 'low']   /* RET0: the flight back and the broadcast carry no caption */
+],
+  labels: {
+    ear: 'Through the top of his right ear', trump: 'Donald Trump', camera: 'The camera<small>on the press riser</small>',
+    north: 'North bleacher<small>Corey Comperatore was killed here</small>', south: 'South bleacher<small>Two spectators were badly wounded here</small>',
+    chart: 'Chart screen', crooks: 'The shooter<small>on a factory roof</small>', range: '139 meters',
+    gap: 'about 6 mm', hit: 'through the skull'
+  },
+  noteHead: 'Sources',
+  note: "Video: Right Side Broadcasting Network. We built the grounds from a 2019 U.S. Geological Survey lidar survey, aerial photographs taken July 28, 2024, and a drone photograph released by the House task force that investigated the shooting; the stage, bleachers and riser are sized by estimate. The bullet's path comes from our 3D model of Trump's head, which assumes he held it level. His body is a model by 3designer94 (RenderHub); his cap, which we recoloured and lettered, is “Baseball Cap” by vanart (Sketchfab, CC BY 4.0). The crowd are stand-in figures by Quaternius. We slowed the bullet's trail so you can follow it. Music: “Interloper” by Kevin MacLeod (incompetech.com), CC BY 4.0."
+};
+$('clock').innerHTML = CONTENT.clock[0] + '<span>' + CONTENT.clock[1] + '</span>'; $('soundOnText').textContent = CONTENT.start.on; $('warn').textContent = CONTENT.start.warn; $('soundOff').textContent = CONTENT.start.off;
+$('loading').textContent = CONTENT.loading; $('replay').textContent = CONTENT.replay; $('note').innerHTML = '<b>' + CONTENT.noteHead + '</b>' + CONTENT.note;
+const { G, V, ARRIVAL, M, CS, BROADCAST, EARPT, SHOT_A, SHOT_B, SHOT_EAR_FRAC, screenSize } = Grounds;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SMALL = Math.min(screen.width, screen.height) < 700;
+const IMPACT_T = 15.016;   // clip time of the impact frame (RSBN main frame 15039)
+const START = -7.39;   // the broadcast starts on "that's a little bit old, that chart", 7.4 s before the hit (Sam 2026-10-16)
+
+// ---- two renderers: the world drawn solid underneath, the annotations (head, bullet path, markers) drawn on top ----
+const vid = $('vid'), cWorld = $('world'), cOver = $('over');
+let rW, rO;
+try {
+  rW = new THREE.WebGLRenderer({ canvas: cWorld, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  rO = new THREE.WebGLRenderer({ canvas: cOver, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  rW.outputEncoding = rO.outputEncoding = THREE.sRGBEncoding; rW.shadowMap.enabled = true; rW.shadowMap.type = THREE.PCFSoftShadowMap;
+  rO.setClearColor(0x000000, 0); rO.localClippingEnabled = true;
+} catch (e) { rW = rO = null; $('err').hidden = false; $('err').textContent = 'This browser cannot show the 3D model, so only the video will play.'; }
+const world = new THREE.Scene(), over = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(BROADCAST.vfov, 16 / 9, 0.05, 6000);
+function setCam(pos, tgt, fov) { cam.position.copy(pos); cam.up.set(0, 1, 0); cam.lookAt(tgt); cam.fov = fov; cam.near = Math.min(4, Math.max(0.1, pos.distanceTo(tgt) * 0.02)); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
+
+// ---- the camera move: one continuous spline from the broadcast lens up and back to the gunman's roof ----
+// his face points at the rifle (rel 0): BACK is behind his head, RIGHT is his right
+const BACK = V(-Math.sin(G.rifleBearing * Math.PI / 180), 0, Math.cos(G.rifleBearing * Math.PI / 180)), RIGHT = V(BACK.z, 0, -BACK.x);
+// his head's own axes at the shot: HF where his face points, HR his right (the head frame's -x), from the turn in Grounds' setTurn
+const HTH = Math.PI - (G.rifleBearing - G.headRel) * Math.PI / 180, HF = V(Math.sin(HTH), 0, Math.cos(HTH)), HR = V(-Math.cos(HTH), 0, Math.sin(HTH));
+const lt = f => Math.log(Math.tan(f * Math.PI / 360)), unlt = x => 2 * Math.atan(Math.exp(x)) * 180 / Math.PI;
+const KEYS = [
+  { pos: BROADCAST.pos.clone(), tgt: BROADCAST.pos.clone().addScaledVector(BROADCAST.dir, 32.2), fov: BROADCAST.vfov },   // the broadcast's own view
+  { pos: BROADCAST.pos.clone().add(V(-0.6, 0.8, -0.2)), tgt: V(0, 2.4, 0), fov: 13 },                                      // the lens zooms out
+  { pos: V(-54, 15, -19), tgt: V(3, 2, -3), fov: 30 },                                                                      // up and back over the crowd
+  { pos: V(-92, 52, 30), tgt: V(16, 2, -56), fov: 42 },                                                                     // swing north to find the roof
+  { pos: V(-150, 122, 72), tgt: V(18, 0, -62), fov: 35 },                                                                   // the whole scene
+  { pos: V(-160, 116, 36), tgt: V(16, 0, -58), fov: 35 },                                                                    // a slow drift while it holds
+  { pos: ARRIVAL.clone().addScaledVector(BACK, 28).addScaledVector(RIGHT, 8).add(V(0, 10, 0)), tgt: ARRIVAL.clone(), fov: 30 },   // down toward the back of his head
+  { pos: ARRIVAL.clone().addScaledVector(BACK, 1.0).addScaledVector(RIGHT, 0.1).add(V(0, 0.17, 0)), tgt: ARRIVAL.clone().addScaledVector(BACK, -0.6).add(V(0, 0.02, 0)), fov: 30 },   // directly behind him
+  { pos: EARPT.clone().addScaledVector(HR, 0.7).addScaledVector(HF, -0.05).add(V(0, 0.1, 0)), tgt: EARPT.clone().addScaledVector(HF, 0.03), fov: 30 },   // sweeping round his right side
+  { pos: EARPT.clone().addScaledVector(HF, 0.42).addScaledVector(HR, 0.07).add(V(0, 0.04, 0)), tgt: EARPT.clone().addScaledVector(HF, 0.07).addScaledVector(HR, -0.04).add(V(0, 0.015, 0)), fov: 30 },   // in front of his face, close on the gap
+  { pos: ARRIVAL.clone().addScaledVector(HF, 0.85).addScaledVector(HR, 0.12).add(V(0, 0.12, 0)), tgt: ARRIVAL.clone().add(V(0, 0.02, 0)), fov: 32 }   // still in front of him, pulled back to watch his head turn toward the crowd
+];
+const cPos = new THREE.CatmullRomCurve3(KEYS.map(k => k.pos), false, 'centripetal');
+const cTgt = new THREE.CatmullRomCurve3(KEYS.map(k => k.tgt), false, 'centripetal');
+const cFov = new THREE.CatmullRomCurve3(KEYS.map((k, i) => V(lt(k.fov), i, 0)), false, 'catmullrom');
+function camAt(u, drift = 0) {   // drift: a slow turn around the final view while it holds, in degrees
+  const p = cPos.getPoint(u), t = cTgt.getPoint(u);
+  if (drift) p.sub(t).applyAxisAngle(V(0, 1, 0), drift * Math.PI / 180).add(t);
+  setCam(p, t, unlt(cFov.getPoint(u).x));
+}
+// when the camera reaches each key (clock seconds), joined by a monotone cubic so it never stops between keys
+const KT = [4.6, 11.9, 15.9, 20.3, 24.4, 27.8, 31.4, 34.8, 39.0, 41.2, 43.2, 46.6, 49.4], KU = [0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 9, 9, 10].map(k => k / 10);   // repeated keys are holds
+const KM = (() => { const n = KT.length, d = [], m = []; for (let i = 0; i < n - 1; i++) d.push((KU[i + 1] - KU[i]) / (KT[i + 1] - KT[i]));
+  m[0] = d[0] * 1.5; m[n - 1] = 0;   /* the pull-back is already moving at the cut */ for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 / (1 / d[i - 1] + 1 / d[i]); return m; })();
+function uAt(T) {
+  if (T <= KT[0]) return 0; if (T >= KT[KT.length - 1]) return 1;
+  let i = 0; while (T > KT[i + 1]) i++;
+  const h = KT[i + 1] - KT[i], s = (T - KT[i]) / h, s2 = s * s, s3 = s2 * s;
+  return (2 * s3 - 3 * s2 + 1) * KU[i] + (s3 - 2 * s2 + s) * h * KM[i] + (-2 * s3 + 3 * s2) * KU[i + 1] + (s3 - s2) * h * KM[i + 1];
+}
+
+// ---- labels pinned to 3D points; each shows during a window of the clock ----
+const LBL = [];
+function label(html, p, cls, win) { const el = document.createElement('div'); el.className = 'lbl ' + (cls || ''); el.innerHTML = '<span class="t">' + html + '</span>'; $('labels').appendChild(el); const o = { el, p: V(...p), win }; LBL.push(o); return o; }
+label(CONTENT.labels.ear, [EARPT.x, EARPT.y + 0.02, EARPT.z], 'shot right', [35.2, 38.6]);
+label(CONTENT.labels.trump, [0, 4.6, 0], '', [13.2, 29.4]);
+label(CONTENT.labels.camera, [-30.4, 4.6, -10.5], '', [17.6, 24.2]);
+label(CONTENT.labels.north, [13.9, 5.6, -16.6], '', [13.6, 17.6]);
+label(CONTENT.labels.south, [0, 6.2, 20.1], '', [13.8, 17.6]);
+label(CONTENT.labels.chart, [18.43, 10.2, -19.05], '', [14.0, 17.6]);
+label(CONTENT.labels.crooks, [M.x, M.y + 2.5, M.z], 'big', [18.6, 28.6]);
+label(CONTENT.labels.range, [M.x * 0.5, 7, M.z * 0.5], 'shot big', [19.2, 28.6]);
+
+// ---- captions, keyed to the clock: negative times are during the broadcast (seconds before the freeze) ----
+const CAPS = CONTENT.captions;
+const RET0 = 33.0, RET1 = 34.2;   /* Sam 2026-11-06: the flight back and the white-out now move fast */   // the flash back (Sam 2026-10-31): the camera flies back to the press riser from RET0, and at RET1 a white-out cuts to the live broadcast from the instant of the hit
+const AFTER = 2.8;   // seconds of the broadcast after the hit: he grabs his ear and drops behind the lectern, then the picture fades out (Sam 2026-11-06: it ran far too long)
+const FADE0 = 2.2;   // the fade to black starts once he is down
+const END_T = RET1 + AFTER;
+// the flyover runs faster than the scene was first timed: clock time T maps to the story time every camera key, label and marker is written in
+const FLY_OLD = [4.6, 11.9, 15.9, 20.3, 24.4, 27.8, 31.4, 34.8, 39.0, 43.2, 46.6, 49.4, 50.2], FLY_NEW = [4.6, 6.0, 7.2, 8.6, 10.2, 11.6, 13.4, 15.2, 17.2, 19.4, 21.0, 22.6, 23.4];   /* Sam 2026-10-29: the zooms took too long; the flyover now runs about twice as fast */
+// joined by a monotone cubic, so the camera speeds up and slows down smoothly instead of jumping between speeds
+const FLY_M = (() => { const n = FLY_NEW.length, d = [], m = []; for (let i = 0; i < n - 1; i++) d.push((FLY_OLD[i + 1] - FLY_OLD[i]) / (FLY_NEW[i + 1] - FLY_NEW[i]));
+  m[0] = 1; m[n - 1] = 1; for (let i = 1; i < n - 1; i++) m[i] = 2 / (1 / d[i - 1] + 1 / d[i]); return m; })();
+function story(T) {
+  if (T <= FLY_NEW[0]) return T; const n = FLY_NEW.length; if (T >= FLY_NEW[n - 1]) return T + FLY_OLD[n - 1] - FLY_NEW[n - 1];
+  let i = 0; while (T > FLY_NEW[i + 1]) i++;
+  const h = FLY_NEW[i + 1] - FLY_NEW[i], t = (T - FLY_NEW[i]) / h, t2 = t * t, t3 = t2 * t;
+  return (2 * t3 - 3 * t2 + 1) * FLY_OLD[i] + (t3 - 2 * t2 + t) * h * FLY_M[i] + (-2 * t3 + 3 * t2) * FLY_OLD[i + 1] + (t3 - t2) * h * FLY_M[i + 1];
+}
+const CHYRON = 0.19;   // the RSBN banner fills the bottom 16% of the frame; scaling by 1.19 from the top crops it out
+const TURN = 90, NOD = 10;   // the last beat turns his head to face the crowd (90 degrees short of the rifle) and raises his chin 10 degrees (RESULTS.md, "The real path at other head angles")
+
+// ---- helpers ----
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const win = (T, a, b, f = 0.6) => ss(a, a + f, T) * (1 - ss(b - f, b, T));
+const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+let O = null;   // built objects
+let curCap = -1;
+function captions(T) {
+  let i = -1; for (let k = 0; k < CAPS.length; k++) if (T >= CAPS[k][0]) i = k;
+  const p = $('capText');
+  if (i !== curCap) { curCap = i; p.textContent = i >= 0 ? CAPS[i][1] : ''; $('cap').className = i >= 0 ? CAPS[i][2] : 'top'; }
+  if (i < 0) { p.style.opacity = 0; return; }
+  const next = i + 1 < CAPS.length ? CAPS[i + 1][0] : 1e9;
+  p.style.opacity = (CAPS[i][1] ? 1 : 0) * ss(CAPS[i][0], CAPS[i][0] + 0.5, T) * (1 - ss(next - 0.35, next, T)) * (Spine.embedded ? 1 - ss(END_T + 0.5, END_T + 1.5, T) : 1);   /* inside the piece, the last frame holds without its caption */
+}
+
+// ---- the state of every element at clock time T (seconds after the freeze) ----
+function state(Tc) {
+  captions(Tc); const T = story(Tc);
+  const bk = ss(RET0, RET1 - 0.15, Tc), bq = ss(RET0, RET0 + 0.25, Tc), live = Tc >= RET1;   /* bq: skin, cap and hair snap back at once, so no half-faded face shows in flight */   // bk: how far the model has gone back to the frame of the hit; live: the broadcast is back on screen
+  applyView(T, bk);
+  const cr = T < SWAP ? CONTENT.credit.video : CONTENT.credit.model; if ($('credit').textContent !== cr) $('credit').textContent = cr; $('credit').style.opacity = Tc > END_T - 1 ? 0 : 1;
+  $('zoom').style.transform = `scale(${(T >= SWAP && !live ? 1 : 1 + CHYRON).toFixed(4)})`;   // the crop hides the RSBN banner; the model needs none
+  if (T < 0 || !O) { cWorld.style.opacity = 0; cOver.style.opacity = T < 0 ? 0 : 1; LBL.forEach(o => o.el.style.opacity = 0); return; }
+  // the freeze: a flash, the bullet's path streaks in to the ear, the see-through head fades in
+  $('flash').style.opacity = Math.max(0.55 * (1 - ss(0, 0.9, Tc)), HANDOFF === 'flash' ? ss(SWAP - 0.3, SWAP, Tc) * (1 - ss(SWAP, SWAP + 0.9, Tc)) : 0, ss(RET1 - 0.1, RET1, Tc) * (1 - ss(RET1, RET1 + 0.25, Tc)));   // clock time, so the white-out keeps its length however fast the camera moves   // the shot's flash, then (flash hand-off) a white-out that hides the cut
+  // Trump's own head and body come in with the model; the see-through head replaces his head only at the end, behind him
+  const xr = ss(39.2, 41.8, T) * (1 - bq); O.hd.userData.setOpacity(xr);   // his skin and cap give way to the skull while the camera sweeps round to his face
+  gapMarks(T, Tc); const tk = ss(47.2, 48.7, T) /* the turn back to the front takes 1.5 s (Sam 2026-10-29: it was too slow) */, turn = G.headRel + (TURN - G.headRel) * tk * (1 - bk); O.hd.userData.setTurn(turn, NOD * tk * (1 - bk)); O.body.userData.setTurn(turn, LIFT * Math.max(1 - ss(12, 20, T), bk) + NOD * tk * (1 - bk));   /* on the way back he turns to the chart again, chin up, as in the frame of the hit */
+  if (GAP.hit.visible && !GAP.at) { const n = O.hd.userData.skullNear(SHOT_A, SHOT_B); GAP.at = n.foot.clone().lerp(n.p, 0.5); GAP.hit.position.copy(GAP.at); hitLbl.p.copy(GAP.at); }
+  // the dissolve: the solid model replaces the broadcast in the same camera
+  const dis = HANDOFF === 'flash' ? (T >= SWAP ? 1 : 0) : ss(TR.modelIn[0], TR.modelIn[1], T); cWorld.style.opacity = live ? 0 : dis; FIGA = dis; trace(T); O.setFocus(dis); O.body.userData.setHead(dis * (1 - xr)); O.body.userData.setHair(1 - 0.85 * ss(31.6, 34.2, T) * (1 - bq));   // his hair thins to a veil behind him, so the struck ear shows
+  // everything but Trump is muted while the camera is close to him, then comes back as it pulls away
+  vid.volume = live ? 1 - ss(RET1 + FADE0, END_T, Tc) : 1;   /* the broadcast's sound fades with its picture (no effect on iPhones, which fix the volume) */
+  const mute = Math.max(ss(4.6, 7.4, T) * (1 - ss(12.5, 16.5, T)), ss(29.4, 32, T) * (1 - bq)) * 0.7;
+  cWorld.style.filter = mute > 0.01 ? `saturate(${(1 - 0.65 * mute).toFixed(3)}) brightness(${(1 - 0.22 * mute).toFixed(3)}) blur(${(3.2 * mute).toFixed(2)}px)` : 'none'; vid.style.opacity = live ? 1 - ss(RET1 + FADE0, END_T, Tc) : HANDOFF === 'trace' ? 1 - ss(TR.photoOut[0], TR.photoOut[1], T) : 1 - dis; vid.style.filter = HANDOFF === 'trace' ? `brightness(${(1 - 0.3 * ss(TR.draw[0], TR.draw[0] + 1, T)).toFixed(3)})` : 'none'; cOver.style.opacity = live ? 0 : HANDOFF === 'trace' ? dis : 1;
+  // the pull-back
+  const u = REDUCED ? KU[Math.max(0, KT.filter(k => k <= T).length - 1)] : uAt(T);
+  camAt(u);
+  if (bk > 0) {   // the flight back to the press riser, ending on the broadcast's own lens
+    const e = easeIO(bk), k0 = KEYS[0], fa = cam.fov, pa = cam.position.clone(), ta = cTgt.getPoint(u);
+    setCam(pa.lerp(k0.pos, e), ta.lerp(k0.tgt, e), unlt(lt(fa) + (lt(k0.fov) - lt(fa)) * e));
+  }
+  // markers that take over from the head and mark the gunman
+  const H = innerHeight;
+  const px = (o, p, n, a) => { o.visible = a > 0.01; o.material.opacity = a; o.scale.setScalar(screenSize(cam, p, n, H)); };
+  const headPx = 0.25 / screenSize(cam, ARRIVAL, 1, H);   /* his head's height on screen, in pixels */
+  px(O.pinTrump, ARRIVAL, 7, 0); px(O.pinCrooks, M, 7, 0);   /* no marker dots: the bullet's red path marks both ends (declutter) */   /* the dot waits until he is small enough that it marks him rather than covers his face */
+  O.shot.userData.near = 0.3; O.shot.visible = T > 22.0; O.shot.userData.update(cam, H, 2.4, 0.00285, ss(22.0, 25.0, T)); O.shot.userData.mat.opacity = 1 - ss(RET0, RET0 + 0.3, Tc);   /* the path fades on the way back, so the cut lands on the plain frame */   /* drawn over the wide view of the grounds, once the labels are gone it is what shows where the shooter was */   // never thinner than the bullet itself (5.7 mm)
+  O.counter.visible = false; O.pinCS.visible = false;
+  // a slowed-down tracer runs from the muzzle to the ear, over and over, once the whole scene is in view
+  if (T > 22.6 && T < 27.6) { const k = ((T - 22.6) % 2.4) / 1.3; O.tracer.visible = k < 1; const pos = SHOT_A.clone().lerp(EARPT, easeIO(clamp(k))); O.tracer.position.copy(pos); O.tracer.scale.setScalar(screenSize(cam, pos, 5, H)); O.tracer.material.opacity = 1 - ss(0.85, 1, k); }
+  else if (T > 31.0 && T < 32.8) { const k = (T - 31.0) / 1.4; O.tracer.visible = k < 1; const pos = SHOT_A.clone().lerp(EARPT, k * k); O.tracer.position.copy(pos); O.tracer.scale.setScalar(screenSize(cam, pos, 6, H)); O.tracer.material.opacity = 1 - ss(0.9, 1, k); }   // one last pass, arriving at the ear
+  else if (T > 54.4 && T < 56.0 && GAP && GAP.at) { const k = (T - 54.4) / 1.4; O.tracer.visible = k < 1; const pos = SHOT_A.clone().lerp(GAP.at, k * k); O.tracer.position.copy(pos); O.tracer.scale.setScalar(screenSize(cam, pos, 6, H)); O.tracer.material.opacity = 1 - ss(0.9, 1, k); }   // the same bullet, arriving at the turned head
+  else O.tracer.visible = false;
+  // labels
+  const fw = $('frame').clientWidth, fh = $('frame').clientHeight, v = V();
+  for (const o of LBL) {
+    const a = win(T, o.win[0], o.win[1]); o.el.style.opacity = a; if (a < 0.01) continue;
+    v.copy(o.p).project(cam); const on = v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02;
+    o.el.style.visibility = on ? 'visible' : 'hidden'; o.el.style.transform = `translate(${((v.x + 1) / 2 * fw).toFixed(1)}px, ${((1 - v.y) / 2 * fh).toFixed(1)}px) ${o.el.classList.contains('right') ? 'translate(18px, -50%)' : 'translate(-50%, -100%)'}`;
+  }
+  $('note').classList.toggle('on', Tc > END_T + 1.5); $('replay').classList.toggle('on', Tc > END_T - 1);   /* the sources wait until the last frame has held */
+}
+
+const LIFT = 10;   // his chin was raised about 10 degrees in the broadcast frame; the model matches it at the cut and levels off, out of sight, during the flyover (the simulation's head is level)
+const SWAP = 4.6;   // flash hand-off: the cut from the frozen broadcast to the model, under a white flash, from the same camera
+// trace hand-off: white lines traced from the frozen broadcast frame itself (so they sit exactly on him) draw out from Trump,
+// the broadcast fades away and leaves only the lines, the model fades in under them from the same camera, then the lines go
+let HANDOFF = 'flash';
+const TR = { draw: [0.9, 3.3], photoOut: [3.6, 5.0], modelIn: [5.2, 6.6], linesOut: [6.8, 7.9], at: [0.545, 0.33] };
+function trace(T) {
+  const el = $('trace');
+  if (HANDOFF !== 'trace') { el.style.opacity = 0; return; }
+  const r = 150 * easeIO(ss(TR.draw[0], TR.draw[1], T)), a = 1 - ss(TR.linesOut[0], TR.linesOut[1], T);
+  el.style.opacity = r > 0 ? a : 0; el.style.clipPath = `circle(${r.toFixed(1)}% at ${TR.at[0] * 100}% ${TR.at[1] * 100}%)`;
+}
+
+// ---- the gap to the skull, and the contact once the head has turned ----
+let GAP = null; const gapLbl = label(CONTENT.labels.gap, [0, 0, 0], 'gap right', [43.4, 46.6]), hitLbl = label(CONTENT.labels.hit, [0, 0, 0], 'shot right gap', [52.2, 99]);
+function gapMarks(T, Tc) {
+  if (!GAP) { const tick = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 8), new THREE.MeshBasicMaterial({ color: 0xf3efe6, transparent: true, depthTest: false }));
+    const hit = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: 0xfff3dc, transparent: true, depthTest: false })); tick.renderOrder = hit.renderOrder = 9; over.add(tick, hit);
+    O.hd.userData.setTurn(G.headRel, 0); const n = O.hd.userData.skullNear(SHOT_A, SHOT_B), dir = n.p.clone().sub(n.foot).normalize();
+    const a = n.foot.clone().addScaledVector(dir, 0.00285), len = a.distanceTo(n.p);   // from the bullet's edge to the bone
+    tick.position.copy(a).lerp(n.p, 0.5); tick.quaternion.setFromUnitVectors(V(0, 1, 0), dir); tick.scale.set(0.0005, len, 0.0005); gapLbl.p.copy(a).lerp(n.p, 0.5);
+    GAP = { tick, hit, at: null }; }
+  const g = win(T, 43.4, 46.6); GAP.tick.visible = g > 0.01; GAP.tick.material.opacity = g;
+  const h = ss(55.7, 56.1, T); GAP.hit.visible = h > 0.01 || (T > 50.2 && !GAP.at);   /* the bullet arrives under the last caption */
+  if (GAP.hit.visible) { if (GAP.at) GAP.hit.position.copy(GAP.at); GAP.hit.scale.setScalar(0.0055 * (1 + 0.2 * Math.sin(T * 6))); GAP.hit.material.opacity = 0.85 * h * (1 - ss(RET0, RET0 + 0.3, Tc)); }
+}
+
+// ---- filling the screen: the broadcast is a 16:9 picture, the screen can be any shape ----
+// The screen shows a window on that picture, k of its width, centred at cx across it (and halfway down).
+// Through the broadcast and the cut the window just covers the screen, cropping the sides of a tall phone screen around Trump.
+// As the camera pulls back, a tall screen opens up to show more above and below, and keeps that wider view to the end.
+const TRUMP_X = 0.52;   /* where his head is across the broadcast frame */
+function view(T, back = 0) {   // back: the flight back narrows a phone's window onto Trump again, as before the cut
+  const W = $('frame').clientWidth || innerWidth, H = $('frame').clientHeight || innerHeight, a = W / H;
+  const kc = Math.min(1, a / (16 / 9)), kw = Math.sqrt(kc), w = ss(4.6, 15.9, T);
+  const k = kc + (kw - kc) * w * (1 - back), cx = TRUMP_X + (0.5 - TRUMP_X) * ss(4.6, 15.9, T) * (1 - back);
+  const FW = W / k, FH = FW * 9 / 16, left = Math.min(0, Math.max(W - FW, W / 2 - cx * FW)), top = H / 2 - FH / 2;
+  return { W, H, FW, FH, left, top };
+}
+function applyView(T, back = 0) {
+  const v = view(T, back), st = vid.style;
+  st.width = v.FW.toFixed(1) + 'px'; st.height = v.FH.toFixed(1) + 'px'; st.transform = `translate(${v.left.toFixed(1)}px, ${v.top.toFixed(1)}px)`;
+  cam.setViewOffset(v.FW, v.FH, -v.left, -v.top, v.W, v.H);
+}
+
+// ---- rendering ----
+function resize() { if (!rW) return; const w = $('frame').clientWidth, h = $('frame').clientHeight, pr = Math.min(SMALL ? 1.5 : 2, devicePixelRatio || 1); [rW, rO].forEach(r => { r.setPixelRatio(pr); r.setSize(w, h, false); }); }
+addEventListener('resize', resize); resize();
+// ---- the line-drawing style: each canvas is rendered off screen and redrawn as light lines on black, found from steps in shade and in depth ----
+let STYLE = 'solid', FIGA = 1;
+const LINE_FS = `uniform sampler2D tCol, tDep; uniform vec2 px; uniform vec3 ink, ground; uniform float opaque, cn, cf, figA; varying vec2 vUv;
+  float dz(vec2 o) { float z = texture2D(tDep, vUv + o * px).x * 2.0 - 1.0; return log(2.0 * cn * cf / (cf + cn - z * (cf - cn))); }
+  vec2 la(vec2 o) { vec4 c = texture2D(tCol, vUv + o * px); return vec2(sqrt(dot(c.rgb, vec3(0.3, 0.59, 0.11))), c.a); }
+  void main() {
+    vec2 a = la(vec2(-1, 1)), b = la(vec2(0, 1)), c = la(vec2(1, 1)), d = la(vec2(-1, 0)), f = la(vec2(1, 0)), g = la(vec2(-1, -1)), h = la(vec2(0, -1)), i = la(vec2(1, -1));
+    vec2 gx = c + 2.0 * f + i - a - 2.0 * d - g, gy = a + 2.0 * b + c - g - 2.0 * h - i;
+    float A = dz(vec2(-1, 1)), B = dz(vec2(0, 1)), C = dz(vec2(1, 1)), D = dz(vec2(-1, 0)), F = dz(vec2(1, 0)), G = dz(vec2(-1, -1)), H = dz(vec2(0, -1)), I = dz(vec2(1, -1));
+    float dgx = C + 2.0 * F + I - A - 2.0 * D - G, dgy = A + 2.0 * B + C - G - 2.0 * H - I;
+    float e = max(smoothstep(0.16, 0.42, length(vec2(gx.x, gy.x))), smoothstep(0.06, 0.20, length(vec2(dgx, dgy))));
+    e = max(e, smoothstep(0.3, 0.9, length(vec2(gx.y, gy.y))));
+    if (opaque > 0.5) gl_FragColor = vec4(mix(ground, ink, e), 1.0); else { float cov = texture2D(tCol, vUv).a; gl_FragColor = vec4(mix(ground, ink, e), max(e, cov) * figA); }   // the figure is filled with the ground colour, so the lines behind him stop at his outline
+  }`;
+const LN = { cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
+function lineTarget(r, opaque) {
+  const sz = r.getDrawingBufferSize(new THREE.Vector2()), rt = new THREE.WebGLRenderTarget(sz.x, sz.y); rt.depthTexture = new THREE.DepthTexture(sz.x, sz.y); rt.depthTexture.type = THREE.UnsignedIntType;
+  const m = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: LINE_FS, transparent: !opaque, depthTest: false, depthWrite: false,
+    uniforms: { tCol: { value: rt.texture }, tDep: { value: rt.depthTexture }, px: { value: new THREE.Vector2(1 / sz.x, 1 / sz.y) }, ink: { value: new THREE.Color(0xf2ece0) }, ground: { value: new THREE.Color(0x0f1012) }, opaque: { value: opaque ? 1 : 0 }, cn: { value: 0.1 }, cf: { value: 2000 }, figA: { value: 1 } } });
+  const sc = new THREE.Scene(); sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m)); return { rt, m, sc, w: sz.x, h: sz.y };
+}
+function drawLines(r, scene, key, opaque, keep) {   // keep: objects drawn normally on top (the bullet's path, the markers, the see-through head)
+  const sz = r.getDrawingBufferSize(new THREE.Vector2()); if (!LN[key] || LN[key].w !== sz.x || LN[key].h !== sz.y) { if (LN[key]) LN[key].rt.dispose(); LN[key] = lineTarget(r, opaque); }
+  const L = LN[key], vis = keep ? keep.map(o => o.visible) : []; if (keep) keep.forEach(o => o.visible = false);
+  L.m.uniforms.cn.value = cam.near; L.m.uniforms.cf.value = cam.far; L.m.uniforms.figA.value = FIGA;
+  r.setRenderTarget(L.rt); r.setClearColor(0x000000, 0); r.clear(); r.render(scene, cam); r.setRenderTarget(null); r.clear(); r.render(L.sc, LN.cam);
+  if (keep) { const hide = scene.children.filter(o => !keep.includes(o) && o.visible); hide.forEach(o => o.visible = false); keep.forEach((o, i) => o.visible = vis[i]);
+    r.autoClear = false; r.render(scene, cam); r.autoClear = true; hide.forEach(o => o.visible = true); }
+  if (r === rO) r.setClearColor(0x000000, 0);
+}
+function draw() { if (!rW || !O) return;
+  if (STYLE === 'lines') { const hair = O.body.userData.hairMesh; hair.traverse(o => { if (o.isMesh && o.renderOrder === 4) o.userData.lv = o.visible, o.visible = false; });   // single strands only make speckle in lines
+    if (+cWorld.style.opacity > 0.001) drawLines(rW, world, 'w', true); drawLines(rO, over, 'o', false, over.children.filter(o => !o.userData.figure && !o.isLight)); hair.traverse(o => { if (o.isMesh && o.renderOrder === 4) o.visible = o.userData.lv; }); return; }
+  if (+cWorld.style.opacity > 0.001) rW.render(world, cam); rO.render(over, cam); }
+
+// ---- the clock: the broadcast drives it until the freeze, then real time ----
+let mode = 'video', t0 = 0, manual = null, stallAt = 0, lastVT = -1;
+function T_now(now) {
+  if (manual !== null) return manual;
+  if (mode === 'video') return vid.currentTime - IMPACT_T;
+  if (mode === 'back') return RET1 + vid.currentTime - IMPACT_T;
+  return (now - t0) / 1000;
+}
+function loop(now) {
+  if (manual === null && mode === 'video') {
+    const left = IMPACT_T - vid.currentTime;
+    if (left < 3 && !REDUCED) vid.playbackRate = Math.max(0.2, Math.min(1, left / 3));   // slow motion over the last three seconds
+    // if the video stalls for four seconds (a slow connection), skip ahead to the freeze
+    if (vid.currentTime !== lastVT) { lastVT = vid.currentTime; stallAt = now; } else if (now - stallAt > 4000 && O) left > 0 && (vid.currentTime = IMPACT_T, freeze(now));
+    if (left <= 0.035) freeze(now);
+  }
+  if (manual === null && mode === 'model' && T_now(now) >= RET1 && T_now(now) < END_T) goBack(T_now(now));
+  if (manual === null && mode === 'back' && (vid.ended || vid.currentTime >= IMPACT_T + AFTER)) { vid.pause(); mode = 'model'; t0 = now - END_T * 1000; }   // the broadcast has run out: hold its last frame on the clock
+  music(now);
+  if (manual === null) { const T = T_now(now); state(T); draw(); if (!scrubbing) { $('sBar').value = T; showTime(T); } }
+  requestAnimationFrame(loop);
+}
+const mus = $('mus');
+function music(now) {   // the music runs on the model's clock, from the cut to the model until the white-out back to the broadcast; silent when the reader chose no sound
+  const T = T_now(now), want = manual === null && mode === 'model' && !vid.muted && T >= SWAP && T < RET1;
+  if (!want) { if (!mus.paused) mus.pause(); return; }
+  const mt = T - SWAP;
+  if (mus.paused) { mus.currentTime = mt; mus.play().catch(() => {}); } else if (Math.abs(mus.currentTime - mt) > 0.25) mus.currentTime = mt;
+}
+function unlockMusic() { const pr = mus.play(); if (pr) pr.then(() => mus.pause()).catch(() => {}); }   /* iPhones only let audio play later if it was started once inside a tap */
+function freeze(now) {
+  if (mode !== 'video') return;
+  vid.pause(); vid.currentTime = IMPACT_T;
+  if (!O) { mode = 'wait'; return; }     // hold the frame until the model has loaded
+  mode = 'model'; t0 = now - (SWAP - 0.35) * 1000;   // the hit itself starts the white-out that cuts to the model; no hold on the frozen frame
+}
+function goBack(T) {   // play the broadcast on from the hit, T being a clock time after RET1
+  mode = 'back'; vid.playbackRate = 1; vid.currentTime = IMPACT_T + (T - RET1); lastVT = -1; vid.play().catch(() => {});
+}
+function play() {
+  manual = null; mode = 'video'; curCap = -1; vid.playbackRate = 1; vid.currentTime = IMPACT_T + START; vid.style.opacity = 1; lastVT = -1; stallAt = performance.now();
+  vid.play().catch(() => {}); setPlayIcon();
+}
+$('replay').addEventListener('click', play);
+// sound is on by default; browsers only allow it after a click, so the page opens on one clear prompt
+function start(sound) { if (sound) unlockMusic(); vid.muted = !sound; $('start').hidden = true; play(); }
+$('soundOn').addEventListener('click', () => start(true)); $('soundOff').addEventListener('click', () => start(false));
+
+// build the model while the broadcast plays
+const built = rW ? Grounds.build({ world, overlay: over, shadows: SMALL ? 2048 : 4096, focus: true }).then(o => {
+  O = o; $('loading').remove();
+  if (mode === 'wait') { mode = 'model'; t0 = performance.now() - (SWAP - 0.35) * 1000; }
+  // compile every shader now, with every part shown, so nothing pops in piece by piece when it first appears
+  const hidden = []; [world, over].forEach(sc => sc.traverse(o => { if (!o.visible) { hidden.push(o); o.visible = true; } const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => { if (!m.visible) { hidden.push(m); m.visible = true; } }); }));
+  rW.compile(world, cam); rO.compile(over, cam); hidden.forEach(o => o.visible = false);
+}).catch(e => { console.error(e); $('err').hidden = false; $('err').textContent = 'The 3D model did not load, so only the video will play.'; }) : Promise.resolve();
+
+// ---- the review scrubber ----
+let scrubbing = false;
+let wakeT = 0; ['pointermove', 'pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { $('scrub').classList.add('awake'); clearTimeout(wakeT); wakeT = setTimeout(() => $('scrub').classList.remove('awake'), 2500); }, { passive: true }));
+const showTime = T => { T = Math.min(T, END_T); $('sTime').textContent = (T < 0 ? '−' : '') + Math.abs(T).toFixed(1) + ' s'; };   /* the timer stops at the end */
+$('sBar').min = START.toFixed(2); $('sBar').max = END_T; $('sBar').value = START;
+const setPlayIcon = () => { const p = manual === null && !vid.paused || manual === null && (mode === 'model' || mode === 'back'); $('sPlay').textContent = p ? '❚❚' : '▶'; $('sPlay').setAttribute('aria-label', p ? 'Pause' : 'Play'); };
+let seekBusy = false, seekNext = null;
+async function seekTo(T) { if (seekBusy) { seekNext = T; return; } seekBusy = true; $('start').hidden = true; await window.__at(T); showTime(T); seekBusy = false; if (seekNext !== null) { const n = seekNext; seekNext = null; seekTo(n); } setPlayIcon(); }
+$('sBar').addEventListener('input', e => { scrubbing = true; $('scrub').classList.add('held'); seekTo(+e.target.value); });
+$('sBar').addEventListener('change', () => { scrubbing = false; $('scrub').classList.remove('held'); });
+$('sPlay').addEventListener('click', () => { scrubbing = false; $('scrub').classList.remove('held');
+  const T = manual !== null ? manual : T_now(performance.now());
+  if (manual === null) { manual = T; vid.pause(); }   // pause where we are
+  else if (T < 0) { manual = null; mode = 'video'; vid.playbackRate = 1; $('start').hidden = true; vid.currentTime = IMPACT_T + T; lastVT = -1; stallAt = performance.now(); vid.play().catch(() => {}); }
+  else if (T >= RET1 && T < END_T) { manual = null; goBack(T); }
+  else { manual = null; mode = 'model'; t0 = performance.now() - T * 1000; }
+  setPlayIcon(); });
+
+function setHandoff(h) { HANDOFF = h; try { localStorage.setItem('handoff', h); } catch (e) {}
+  if (manual !== null) seekTo(manual); }
+function setStyle(st) { STYLE = st; cWorld.style.filter = 'none';
+  try { localStorage.setItem('style', st); } catch (e) {} if (manual !== null) seekTo(manual); }
+
+
+
+
+
+
+
+// a test hook: show the state at clock time T (seconds after the freeze) and hold it
+window.__at = async T => { await built; manual = T; vid.pause(); if (T >= 0) { const vt = T >= RET1 ? IMPACT_T + Math.min(T - RET1, AFTER) : IMPACT_T; if (Math.abs(vid.currentTime - vt) > 0.01) { vid.currentTime = vt; await new Promise(r => vid.addEventListener('seeked', r, { once: true })); } } else { vid.currentTime = IMPACT_T + T; await new Promise(r => vid.addEventListener('seeked', r, { once: true })); } state(T); draw(); return true; };
+
+if (!/^#test/.test(location.hash)) { $('start').hidden = false; $('soundOn').focus({ preventScroll: true }); }
+requestAnimationFrame(loop);
+
+// ---- inside the piece ("6:11 p.m."): the spine asks about sound once and tells the opening when it is on screen ----
+if (Spine.embedded) {
+  // hold on the broadcast's first frame, with the network's banner cropped, until the reader arrives
+  manual = START; vid.pause(); vid.currentTime = IMPACT_T + START; vid.muted = !Spine.sound; state(manual);
+  let begun = false, doneSent = false;
+  const hold = () => { if (manual === null && mode !== 'wait') { manual = T_now(performance.now()); vid.pause(); setPlayIcon(); } };
+  const resume = () => {
+    if (manual === null) return; const T = manual;
+    if (T < 0) { manual = null; mode = 'video'; vid.playbackRate = 1; vid.currentTime = IMPACT_T + T; lastVT = -1; stallAt = performance.now(); vid.play().catch(() => {}); }
+    else if (T >= RET1 && T < END_T) { manual = null; goBack(T); }
+    else { manual = null; mode = 'model'; t0 = performance.now() - T * 1000; }
+    setPlayIcon();
+  };
+  // tell the spine when the opening has finished, so it can invite the reader to scroll on
+  (function watch() { if (!doneSent && begun && manual === null && mode === 'model' && T_now(performance.now()) >= END_T) { doneSent = true; Spine.done(); } requestAnimationFrame(watch); })();
+  Spine.register({
+    kind: 'play',
+    ready: new Promise(res => { if (vid.readyState >= 2) return res(); ['loadeddata', 'canplay', 'seeked'].forEach(ev => vid.addEventListener(ev, () => vid.readyState >= 2 && res())); }),   /* the seek to the first frame can land after loadeddata has fired */
+    sound(on) { vid.muted = !on; },
+    unlock() { unlockMusic(); const m = vid.muted; vid.muted = false; const pr = vid.play(); if (pr) pr.then(() => { if (!begun) { vid.pause(); vid.currentTime = IMPACT_T + START; } vid.muted = m; }).catch(() => { vid.muted = m; }); },
+    enter() { if (!begun) { begun = true; start(Spine.sound); } else resume(); },
+    leave() { hold(); }
+  });
+}
+</script>

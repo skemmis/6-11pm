@@ -1,0 +1,17 @@
+Machine transcript (faster-whisper, small.en model) of the broadcast audio (Right Side Broadcasting Network) for the 90 seconds before the first shot.
+Times are seconds before the first bullet reached Trump. Machine transcripts can mishear words; "Oh, there's a wow" is probably "Oh, there it is. Wow".
+  -90.0   -84.6  And it's not easy because we have millions and millions of people in our country that
+  -84.6   -76.6  shouldn't be here. Dangerous people. Criminals. We have criminals. We have drug dealers. We have
+  -76.6   -70.5  people that should not be here. And it's much tougher than if it happened. You know, we had
+  -70.5   -65.1  the strongest border ever. In recorded history, we had the best border. In fact, if they could
+  -65.1   -61.4  ever put up a chart, I don't know if they can do it. Do you guys have access to that chart that
+  -61.4   -55.4  I love so much? You don't mind if I go off teleprompter, do you? Because these teleprompters
+  -55.4   -49.3  are so damn boring. I try and explain that. Oh, there's a wow. You guys are doing it. They're
+  -49.3   -43.9  getting better with time. My guys, take a look at that chart. Take a look at the arrow on the
+  -43.9   -38.3  bottom. See the big red, the red arrow, right? So that's when I left office. That was the lowest
+  -38.3   -31.9  point. And that comes right from the government services comes right out of border patrol.
+  -31.4   -24.9  Take a look at that. So that arrow is the lowest amount of illegal immigration ever in
+  -24.9   -16.1  recorded history into our country. And then and then the worst president in the history
+  -16.1    -9.5  of our country took over. And look what happened to our country. Probably 20 million people.
+   -8.1    -4.3  And you know, that's a little bit old. That chart, that chart's a couple of months old.
+   -4.3    -0.0  And if you want to really see something that said, take a look at what happened.

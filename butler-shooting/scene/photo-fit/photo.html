@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+/* Renders the see-through head for the fist-raised photograph, in the bust's head frame (mm; x his left, y up, z face).
+   window.render(opts) draws one layer at the photo's framing, scaled to opts.W x opts.H. */
+const V = (...a) => new THREE.Vector3(...a), loader = new THREE.GLTFLoader();
+async function loadTxt(u) { const t = (await (await fetch(u)).text()).trim(), bin = atob(t), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i); return new Promise((res, rej) => loader.parse(buf.buffer, '', res, rej)); }
+const COL = { skull: 0xebe3cc, jaw_teeth: 0xebe3cc, spine: 0xebe3cc, eyes: 0xf2f2f2 };
+let scene, meshes = {}, renderer;
+window.ready = (async () => {
+  const hg = await loadTxt('head_model.glb.txt'), hair = await loadTxt('hair.glb.txt');
+  scene = new THREE.Scene();
+  hg.scene.traverse(o => { if (!o.isMesh) return; o.updateWorldMatrix(true, false); const g = o.geometry.clone().applyMatrix4(o.matrixWorld); if (!g.attributes.normal) g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: COL[o.name] || 0xffffff, map: COL[o.name] ? null : o.material.map, side: THREE.DoubleSide })); m.name = o.name; meshes[o.name] = m; scene.add(m); });
+  hair.scene.traverse(o => { if (!o.isMesh) return; o.updateWorldMatrix(true, false); const g = o.geometry.clone().applyMatrix4(o.matrixWorld); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0xd8bd78, side: THREE.DoubleSide })); m.name = 'hair'; meshes.hair = m; scene.add(m); });
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55)); const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(-0.3, 0.4, 1); scene.add(sun); scene.userData.sun = sun;
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(1); document.body.appendChild(renderer.domElement);
+  return Object.keys(meshes);
+})();
+/* pose: OpenCV R (3x3), t (mm), f (px at the base width W0 x H0); show: mesh names; line: {a, d, len, color, px} */
+window.render = ({ pose, W, H, show, flat, line, lightDir, jaw = 0, clipY = -1e9, occ = [] }) => {
+  const clip = [new THREE.Plane(V(0, 1, 0), -clipY)]; renderer.localClippingEnabled = true;
+  /* open the jaw about the jaw joints (head frame y -5, z 10 mm), chin down */
+  const jm = meshes.jaw_teeth; if (jm) { const piv = V(0, -5, 10); jm.position.copy(piv).sub(piv.clone().applyAxisAngle(V(1, 0, 0), jaw * Math.PI / 180)); jm.quaternion.setFromAxisAngle(V(1, 0, 0), jaw * Math.PI / 180); }
+  renderer.setSize(W, H); const k = W / pose.W;
+  const cam = new THREE.PerspectiveCamera(2 * Math.atan(pose.H / 2 / pose.f) * 180 / Math.PI, pose.W / pose.H, 10, 1e6);
+  const R = pose.R, t = pose.t, Rt = new THREE.Matrix4().set(R[0][0], R[0][1], R[0][2], t[0], R[1][0], R[1][1], R[1][2], t[1], R[2][0], R[2][1], R[2][2], t[2], 0, 0, 0, 1);
+  const cv2gl = new THREE.Matrix4().makeScale(1, -1, -1); const world = Rt.clone().invert().multiply(cv2gl);
+  cam.matrixAutoUpdate = false; cam.matrix.copy(world); cam.matrixWorld.copy(world); cam.matrixWorldInverse.copy(world.clone().invert());
+  if (pose.cx !== undefined) { cam.setViewOffset(pose.W, pose.H, (pose.W / 2 - pose.cx), (pose.H / 2 - pose.cy), pose.W, pose.H); }
+  cam.updateProjectionMatrix();
+  for (const n in meshes) { meshes[n].material.clippingPlanes = clip; meshes[n].material.colorWrite = !occ.includes(n); meshes[n].renderOrder = occ.includes(n) ? -1 : 0; meshes[n].visible = show.includes(n) || occ.includes(n); meshes[n].material.needsUpdate = true; }
+  if (flat) { for (const n in meshes) { const m = meshes[n]; m.userData.mat = m.userData.mat || m.material; m.material = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, clippingPlanes: clip, colorWrite: !occ.includes(n) }); } } else for (const n in meshes) { const m = meshes[n]; if (m.userData.mat) { m.material = m.userData.mat; m.material.clippingPlanes = clip; m.material.colorWrite = !occ.includes(n); } }
+  if (lightDir) scene.userData.sun.position.set(...lightDir);
+  let L = null;
+  if (line) { const a = V(...line.a), d = V(...line.d).normalize(), p0 = a.clone().addScaledVector(d, -line.len[0]), p1 = a.clone().addScaledVector(d, line.len[1]);
+    const r = line.r; const g = new THREE.CylinderGeometry(r, r, p0.distanceTo(p1), 24, 1, false); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: line.color, depthTest: line.depth !== false }));
+    m.position.copy(p0).add(p1).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), d); m.renderOrder = 5; scene.add(m); L = m; }
+  renderer.setClearColor(0x000000, 0); renderer.render(scene, cam); if (L) { scene.remove(L); }
+  /* also return 2D projections of a few points */
+  const proj = p => { const v = V(...p).project(cam); return [(v.x + 1) / 2 * pose.W, (1 - v.y) / 2 * pose.H]; };
+  return { ear: proj([-93.4, 7.15, 0]) };
+};
+window.project = (pose, pts) => { const cam = null; return pts; };
+</script>

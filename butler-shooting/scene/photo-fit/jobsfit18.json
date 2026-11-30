@@ -1,0 +1,1 @@
+[{"name": "bone", "show": ["skull", "jaw_teeth"], "jaw": 18, "lightDir": [-0.5, 0.3, 0.85]}, {"name": "skin", "show": ["skin", "ear_right", "ear_left"], "flat": true}]

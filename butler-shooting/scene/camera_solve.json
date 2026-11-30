@@ -1,0 +1,110 @@
+{
+ "what": "Where the RSBN main broadcast camera stood and how it was pointed at the instant the first bullet reached Trump (RSBN frame 15039), plus the rifle geometry from the same site model. Written by the 'Opening scene' thread, 2026-10-14.",
+ "frames": {
+  "enu_site": "Local east/north metres from 40.857000 N, 79.971000 W (USGS 3DEP lidar PA_WesternPA_2_2019 frame). Heights are NAVD88 metres.",
+  "world_page": "The page's frame: metres, x = east, y = up, z = south, origin = the ground under the podium (elevation 407.21 m)."
+ },
+ "podium": {
+  "enu_site": [
+   -3.5,
+   1.1
+  ],
+  "latlon": [
+   40.8570099,
+   -79.9710419
+  ],
+  "ground_m": 407.21,
+  "uncertainty_m": 3.5,
+  "source": "House Task Force final report, Fig. 8 (drone photo with a TRUMP pin), registered to the lidar by the barn 16 corners and a lane junction."
+ },
+ "stage_facing_bearing_deg": {
+  "value": 290.5,
+  "sd": 3,
+  "source": "Secret Service stage symbols in the Senate HSGAC interim report (pp. 14 and 23), the barn gable walls in the lidar, and the bleacher front edge in the Task Force drone photo."
+ },
+ "rifle": {
+  "muzzle_enu_site": [
+   41.5,
+   133.0
+  ],
+  "muzzle_latlon": [
+   40.858203,
+   -79.970507
+  ],
+  "muzzle_elev_m": 412.0,
+  "where": "Prone on the ridge of the southernmost AGR International building (the FBI's 'Building 6'); lidar eaves 3.85 m and ridge 4.9 m above ground.",
+  "bearing_from_head_deg": 18.8,
+  "bearing_sd_deg": 2.5,
+  "distance_m": 139.4,
+  "distance_note": "152 yards; the House Task Force says 150 yards and the DHS inspector general, as reported in the news, 155 yards.",
+  "descent_deg": 0.61,
+  "angle_right_of_stage_axis_deg": 88.3,
+  "note": "The video thread had assumed a rifle bearing of 3 degrees (about 70 degrees right of the stage axis). The 3D thread's simulation assumed 90 degrees, which this solve supports."
+ },
+ "camera": {
+  "position_enu_site": [
+   -33.9,
+   11.6
+  ],
+  "position_latlon": [
+   40.857105,
+   -79.971403
+  ],
+  "position_world_page": [
+   -30.4,
+   3.8,
+   -10.5
+  ],
+  "height_above_podium_ground_m": 3.8,
+  "height_note": "Assumed: riser deck about 1.2 m on ground 0.45 m higher than the stage, camera 1.7 m above the deck. Changing it from 3.3 to 4.3 m changes the fit by under a pixel at the head.",
+  "bearing_from_head_deg": 289.1,
+  "bearing_sd_deg": 9,
+  "bearing_note": "The riser is the blue-tarped platform (9.1 x 4.4 m) in the Task Force drone photo, centred on the stage axis. Where on the riser RSBN's camera stood is unknown: plus or minus 4.5 m along it moves the bearing by about 8 degrees, and the riser's own placement adds about 5.",
+  "distance_to_head_m": 32.2,
+  "pointing": {
+   "yaw_deg": 108.872,
+   "pitch_deg": -1.439,
+   "roll_deg": 0
+  },
+  "focal_length_px_at_1920_wide": 26910,
+  "horizontal_fov_deg": 4.09,
+  "vertical_fov_deg": 2.3
+ },
+ "head_at_shot": {
+  "ear_canal_height_above_podium_ground_m": 3.3,
+  "height_note": "Assumed: stage deck about 1.5 m plus 1.80 m to his ear canals. The podium sign's top sits 0.42 m below his ear canals in the frame, which fits."
+ },
+ "how_checked": [
+  "The camera's aim and focal length were fitted so that the project's 3D head, turned to face the rifle, puts its nose tip and left ear on the nose tip and left ear in frame 15039. The residual is about 10 pixels vertically, which a slight chin-up nod would explain.",
+  "With that camera, a 0.83 m wide podium box drawn 0.45 m in front of him lands on the podium sign in the frame to within about 15 pixels (2 cm).",
+  "The bullet's path from the roof, drawn in the same camera, crosses the top of his ear and descends 0.6 degrees across the frame.",
+  "The still is scene/impact_frame_overlay.png."
+ ],
+ "what_it_means_for_the_head_angle": "The video thread measured his face turned 80.1 degrees from the RSBN camera. With the camera at bearing 289.1 and the rifle at 18.8, his face pointed at bearing 9.2, so the rifle sat about 10 degrees to the right of his nose (rel = +9.6 in the 3D thread's sign convention), instead of the -11 the video thread derived with a camera at 294 and a rifle at 3. The wound alone puts rel near +7, so the video and the wound now agree. The camera bearing's spread of about 9 degrees remains the main uncertainty in the video estimate.",
+ "screens": {
+  "note": "Two chart screens on trailers, placed by the Opening scene thread 2026-10-14 from dark trailers in the House Task Force drone photograph and the RSBN wide frame at shot 1 (which shows a far screen to the left and a near one to the right). Task Force report p.126: shot T5 hit the vinyl cover of a jumbo screen trailer behind the right (south) bleacher. Trump turned to his right, so the chart he looked at was the NORTH screen. World frame: metres, x east, y up, z south, origin under the podium. Low confidence, about +/-3 m.",
+  "north": {
+   "world_xz": [
+    18.43,
+    -19.05
+   ],
+   "bearing_deg_from_head": 44.0,
+   "distance_m": 26.5,
+   "panel_bottom_m": 4.6,
+   "panel_w_h_m": [
+    7.5,
+    4.2
+   ],
+   "degrees_past_rifle": 25.2
+  },
+  "south": {
+   "world_xz": [
+    0.68,
+    28.1
+   ],
+   "bearing_deg_from_head": 178.6,
+   "distance_m": 28.1,
+   "note": "the screen hit by shot T5"
+  }
+ }
+}

@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving Target</title>
+<!-- section.js lets this page run inside the 6:11 p.m. spine (assembly/CONTRACT.md); opened alone it is missing or does nothing -->
+<script src="../../section.js"></script>
+<script>window.Spine = window.Spine || { embedded: false, sound: false, register() {}, done() {} }; if (Spine.embedded) document.documentElement.dataset.theme = 'light';</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* a copy of the piece's shared tokens (assembly/tokens.css), for when this page is opened on its own; inside the spine the linked file below wins */
+:root {
+  --paper: #f7f5f0; --paper-2: #ffffff; --ink-on-paper: #121212; --dim-on-paper: #5f5d58; --rule-on-paper: #e2e1dc; --shot: #e2432a;
+  --font-head: "Libre Franklin", "Franklin Gothic Medium", "Helvetica Neue", Arial, sans-serif;
+  --font-text: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-clock: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --fs-h2: clamp(24px, 2.6vw, 36px); --fs-caption: clamp(18px, 2.2vw, 30px); --fs-text: clamp(18px, 1.35vw, 21px); --fs-label: clamp(12px, 1.05vw, 14px); --fs-small: 12px;
+}
+</style>
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+/* Layout (Sam's one-picture rule, 2026-10-15): four screens, each with one thing to look at: the headline, the sight, the odds, the chart. */
+:root {
+  /* paper ground and the shared names from tokens.css */
+  --bg: var(--paper); --ink: var(--ink-on-paper); --ink-2: var(--dim-on-paper); --ink-3: var(--dim-on-paper); --rule: var(--rule-on-paper);
+  --scene: #e6e5e1; --scene-ink: #3d3f42; --reticle: #161616; --btn: #121212; --btn-ink: #ffffff; --panel: var(--paper-2);
+  --ear: #2a78d6; --ear-soft: rgba(42, 120, 214, .14); --graze: #1baf7a; --kill: #e34948; --miss: #8e8c86; --line: #121212; --aim: #d1201b;
+  --font-body: var(--font-text);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161616; --ink: #f0efec; --ink-2: #c3c2b9; --ink-3: #9b9a93; --rule: #34332f;
+    --scene: #2a2d30; --scene-ink: #c9ccd0; --reticle: #ece9e2; --btn: #f0efec; --btn-ink: #161616; --panel: #1f1f1e;
+    --ear: #3987e5; --ear-soft: rgba(57, 135, 229, .2); --graze: #199e70; --kill: #e66767; --miss: #8f8e88; --line: #f0efec; --aim: #ff4a3d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161616; --ink: #f0efec; --ink-2: #c3c2b9; --ink-3: #9b9a93; --rule: #34332f;
+  --scene: #2a2d30; --scene-ink: #c9ccd0; --reticle: #ece9e2; --btn: #f0efec; --btn-ink: #161616; --panel: #1f1f1e;
+  --ear: #3987e5; --ear-soft: rgba(57, 135, 229, .2); --graze: #199e70; --kill: #e66767; --miss: #8f8e88; --line: #f0efec; --aim: #ff4a3d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: var(--fs-text); line-height: 1.55; margin: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 20px; padding-block: 0 64px; }
+.wrap.top { padding-block: 0; }
+.kicker { font-family: var(--font-head); font-size: var(--fs-label); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 10px; }
+h1 { font-family: var(--font-head); font-weight: 700; font-size: var(--fs-h2); line-height: 1.15; letter-spacing: -.015em; margin: 0 0 14px; text-wrap: balance; max-width: 24ch; }
+.dek { font-size: var(--fs-text); color: var(--ink-2); max-width: 64ch; margin: 0 0 26px; }
+p { max-width: 66ch; }
+.cap { font-family: var(--font-head); font-size: 15px; color: var(--ink-3); margin: 7px 0 0; line-height: 1.45; }
+
+/* Screen 2: the sight on a night ground, whatever the page theme, with one line beside it (below it on phones). */
+/* the feature pins for most of a screen of scrolling, then lets go (Sam, 2026-10-16) */
+.feature { height: 150svh; }
+.night { --scene: #2a2d30; --scene-ink: #c9ccd0; --ink: #f0efec; --ink-2: #c3c2b9; --miss: #8f8e88; --kill: #e66767; --graze: #199e70; --ear: #3987e5;
+  position: sticky; top: 0; height: 100svh; overflow: hidden; background: #0b0b0b; color: #f0efec; display: grid; grid-template-columns: auto minmax(0, 19rem); gap: 40px; align-items: center; justify-content: center; padding: 3svh 32px; }
+.view { position: relative; width: min(92svh, calc(100vw - 24rem)); aspect-ratio: 1 / 1; background: var(--scene); border-radius: 50%; overflow: hidden; cursor: crosshair; touch-action: manipulation; }
+.viewwrap { position: relative; }
+/* the broadcast, cropped to his head, in the sight's empty corner: what turns the head (Sam, 2026-10-16) */
+.inset { position: absolute; left: 0; top: 0; width: 25%; aspect-ratio: 1 / 1; border-radius: 4px; outline: 1.5px solid rgba(255,255,255,.35); pointer-events: none; transition: opacity .3s; background: #000; overflow: hidden; }
+.inset video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.view img.still { position: absolute; inset: 0; width: 100%; height: 100%; }
+.view:focus-visible { outline: 3px solid var(--ear); outline-offset: 3px; }
+.loading { position: absolute; left: 0; right: 0; top: 60%; text-align: center; font-family: var(--font-head); font-size: 15px; color: var(--scene-ink); pointer-events: none; }
+.side { max-width: 19rem; }
+.ask { font-family: var(--font-head); font-weight: 800; font-size: clamp(26px, 2.5vw, 36px); line-height: 1.1; letter-spacing: -.015em; margin: 0 0 18px; text-wrap: balance; }
+.line { font-family: var(--font-text); font-size: var(--fs-caption); line-height: 1.35; margin: 0; min-height: 5.4em; }
+.why { font-family: var(--font-head); font-size: 20px; line-height: 1.35; color: var(--ink-2); margin: 18px 0 0; }
+.soundtoggle { position: absolute; right: 16px; bottom: 16px; font-family: var(--font-head); font-size: 14px; font-weight: 700; padding: 6px 10px; border-radius: 3px; cursor: pointer; background: transparent; color: #c3c2b9; border: 1.5px solid #5a5955; }
+@media (max-width: 780px) {
+  .night { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 6svh 0 8svh; justify-items: center; align-content: center; }
+  .view { width: min(100vw, 72svh); }
+  .inset { width: 30%; left: 6px; top: 6px; }
+  .side { max-width: none; width: 100%; padding-inline: 20px; }
+  .ask { font-size: 26px; margin-bottom: 10px; }
+  .line { font-size: 22px; min-height: 4.2em; }
+  .why { font-size: 22px; margin-top: 8px; }
+}
+
+/* Screen 3: the odds, one big number and one sentence. Screen 4: the chart. */
+.reveal { padding: 18svh 0 12svh; }
+.tallyline { font-size: var(--fs-caption); line-height: 1.35; color: var(--ink-2); margin: 0 0 32px; max-width: 34ch; }
+.tallyline:empty { display: none; }
+.big { font-family: var(--font-head); font-weight: 800; font-size: clamp(64px, 11vw, 150px); line-height: .95; letter-spacing: -.035em; margin: 0 0 14px; font-variant-numeric: tabular-nums; }
+.bigsub { font-size: var(--fs-caption); line-height: 1.3; margin: 0; max-width: 30ch; }
+.chart-wrap { position: relative; padding: 4svh 0 10svh; }
+.chart-title { font-family: var(--font-head); font-weight: 700; font-size: var(--fs-h2); line-height: 1.15; margin: 0 0 18px; max-width: 26ch; text-wrap: balance; }
+#cdf { width: 100%; height: auto; display: block; overflow: visible; }
+#cdf text { font-family: var(--font-head); }
+.ctip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 9px; font-family: var(--font-head); font-size: 15px; line-height: 1.35; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.notes { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 16px; color: var(--ink-2); }
+.notes summary { font-family: var(--font-head); font-size: 16px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; padding: 6px 0; }
+.notes[open] summary { margin-bottom: 8px; }
+.notes h3 { font-family: var(--font-head); font-size: var(--fs-label); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 6px; }
+.notes p { margin: 0 0 12px; }
+@media (max-width: 560px) { .tallyline, .bigsub { font-size: 22px; } .chart-title { font-size: 26px; } }
+button:focus-visible { outline: 3px solid var(--ear); outline-offset: 2px; }
+
+/* Sound (Sam, 2026-10-14): the broadcast plays with sound by default. Browsers block sound until the reader acts,
+   so one prompt sits at the top of the page, stays in view while scrolling, and the first tap anywhere turns sound on. */
+.soundbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #d1201b; color: #ffffff; font-family: var(--font-head); padding: 10px 14px; border-radius: 0 0 6px 6px; margin: 0 0 14px; box-shadow: 0 3px 12px rgba(0,0,0,.18); }
+.soundbar b { font-size: 16px; font-weight: 800; }
+.soundbar span { font-size: 14px; flex: 1 1 200px; }
+.soundbar button { background: #ffffff; color: #161616; border: 0; font-size: 15px; font-weight: 800; padding: 9px 16px; border-radius: 3px; cursor: pointer; }
+.soundbar[hidden] { display: none; }
+.credit { font-family: var(--font-head); font-size: 15px; color: var(--ink-2); margin: 6px 0 0; }
+/* inside the spine (assembly/CONTRACT.md): the spine asks about sound once and keeps one switch in the top right corner */
+.in-spine #soundbar, .in-spine #mute { display: none !important; }
+.in-spine .wrap.top { display: none; }
+.in-spine .notes { display: none; } /* the spine's sources panel carries the methodology */
+.in-spine .credit { display: none; } /* the spine's sources panel carries credits (CONTRACT.md section 3) */
+</style>
+</head>
+<body>
+<div class="wrap top">
+  <div class="soundbar" id="soundbar" role="region" aria-label="Sound"><b data-c="soundTitle"></b><span data-c="soundText"></span><button id="soundOn" data-c="soundButton"></button></div>
+</div>
+
+<!-- The shooter's sight fills one dark screen with a single line beside it (Sam's one-picture rule, 2026-10-15).
+     The broadcast is not shown; its sound plays, and its clock drives the turn of the head. -->
+<div class="feature">
+<section class="night" id="night">
+  <div class="viewwrap">
+  <div class="view" id="sight" tabindex="0" role="button" data-c-aria="sightAria">
+    <img class="still" id="still" src="sight_still.jpg" alt=""><canvas id="gl"></canvas><canvas id="ov" width="1000" height="1000"></canvas>
+    <div class="loading" id="loading" data-c="loading"></div>
+  </div>
+  <div class="inset" id="inset" aria-hidden="true"><video id="vid" preload="auto" playsinline muted><source src="head.webm" type="video/webm"><source src="head.mp4" type="video/mp4"></video></div>
+  </div>
+  <div class="side"><h2 class="ask" data-c="title"></h2><p class="line" id="line" aria-live="polite" data-c="flashStart"></p><!-- tag cut (Sam, 2026-11-08 19:44); restore: <p class="why" data-c="why"></p> --></div>
+  <button class="soundtoggle" id="mute" hidden data-c="mute"></button>
+</section>
+</div>
+
+<div class="wrap">
+  <section class="reveal" id="reveal">
+    <p class="tallyline" id="rvL"></p>
+    <p class="big" id="big"></p>
+    <p class="bigsub" id="bigSub"></p>
+  </section>
+  <section class="chart-wrap">
+    <p class="chart-title" id="cdfTitle"></p>
+    <svg id="cdf" viewBox="0 0 680 290" role="img" data-c-aria="chartAria"></svg>
+    <div class="ctip" id="ctip" hidden></div>
+  </section>
+  <details class="notes">
+    <summary data-c="notesTitle"></summary>
+    <p data-c="notes1"></p>
+    <p data-c="notes2"></p>
+    <p data-c="notes3"></p>
+    <p class="credit" data-c="modelCredit"></p>
+    <p class="credit" data-c="videoCredit"></p>
+  </details>
+</div>
+
+<script>
+// Every line of text on this page, in one place for the copy deck and Sam (placeholder until Sam rewrites it).
+// Spans marked data-q, and the arguments of the functions below, are numbers read from data.json, which prep.py builds from RESULTS.md's sources.
+const CONTENT = {
+  soundTitle: '🔊 This page plays sound',
+  soundText: 'Tap once to hear the rally, including the gunshots.',
+  soundButton: 'Turn on sound', mute: 'Mute sound', unmute: 'Turn on sound',
+  kicker: 'Butler, Pa. · July 13, 2024 · Two pieces of luck at once',
+  title: 'Can you hit him in the ear while he turns?',
+  dek: 'The first bullet from a shooter on a roof to Donald Trump\'s right tore through Trump\'s right ear and nothing else. For that, his head had to be turned so the ear stood clear of his skull, which happened only in brief stretches, and the bullet had to land on that small target.',
+  sightAria: 'The shooter\'s view. Tap, or press Enter or Space, to fire one shot.',
+  flashStart: 'The shooter\'s view through a red-dot sight, which does not magnify. Tap to fire.',
+  why: 'Every shot is aimed at his head, then strays as a real rifleman\'s would from 139 metres.', // why shots do not land where you tap (Sam, 2026-11-08)
+  shotLine: (n, open, what) => `Shot ${n}, ear ${open ? 'clear' : 'hidden'}. ${what}`,
+  loading: 'Loading the 3D head…', loadFailed: 'The 3D head did not load, but you can still fire.',
+  modelCredit: '3D head: a likeness of Trump by the Sketchfab artist shortlan, with the skull, brain and blood vessels from the BodyParts3D anatomy database.',
+  videoCredit: 'Video: Right Side Broadcasting Network, via the Internet Archive.',
+  ago: t => { const s = Math.round(-t); if (s < 1) return 'less than a second before the real shot'; const m = Math.floor(s / 60), r = s % 60; return [m ? m + (m === 1 ? ' minute' : ' minutes') : '', r ? r + (r === 1 ? ' second' : ' seconds') : ''].filter(Boolean).join(' ') + ' before the real shot'; },
+  shotText: { // the same sentences as Only the Ear
+    miss: 'The bullet misses him.',
+    miss_hair: 'The bullet passes through his hair and misses his head.',
+    ear_only_right: 'The bullet tears through his right ear and touches nothing else, as it did in Butler.',
+    ear_only_left: 'The bullet tears through his left ear and touches nothing else. He survives.',
+    graze_skin: 'The bullet cuts his scalp, face or neck: a serious wound.',
+    arm: 'The bullet hits only his arm.',
+    brain: 'The bullet goes through his brain. It almost certainly kills him.',
+    vessel: 'The bullet cuts a major artery or vein. He could bleed to death in minutes.',
+    bone: 'The bullet breaks bone in his skull, jaw or spine. He is killed or seriously wounded.',
+    airway: 'The bullet tears through his windpipe or throat. He is killed or seriously wounded.',
+    eye: 'The bullet goes through his eye. He is killed or seriously wounded.',
+    torso: 'The bullet hits his chest or shoulder. He is killed or seriously wounded.',
+    deep_soft: 'The bullet cuts more than 3 mm into his face, scalp or neck, wounding him seriously.'
+  },
+  rvLede: (n, open, kill) => `You fired ${n} ${n === 1 ? 'shot' : 'shots'}; his ear was clear for ${open} of them, and ${kill} would have ${CONTENT.woundVerb}.`,
+  woundVerb: 'killed or seriously wounded him', // three outcomes (Sam, 2026-10-16): ear only, serious wound or death, miss
+  oddsLine: still => `shots at a random moment of the speech would hit only his ear; with his head held still as it was at the shot, ${still} would.`,
+  chartTitle: (move, still) => `Half of readers need about ${move} shots with his head turning, and about ${still} with it still`,
+  chartAria: 'Chart of the share of readers who hit only the ear by each shot number, for a moving and a still head',
+  chartAxis: 'shots fired', chartStill: 'Head held still', chartStillShort: 'Still', chartMove: 'Head turning', chartMoveShort: 'Turning', chartHalf: 'half need ',
+  chartAbout: k => `about ${k}`, chartYou: k => `You: shot ${k}`, chartYouSoFar: k => `You: ${k} ${k === 1 ? 'shot' : 'shots'} so far`,
+  chartTip: (k, move, still) => `By shot ${k}, the share of readers who have hit only the ear:<br><b style="color:var(--ear)">${move}%</b> with his head turning, <b>${still}%</b> with it held still`,
+  notesTitle: 'Methodology',
+  notes1: 'Our headline, <span data-q="head"></span>, is for one shot at his head at a random moment of the six and a half minutes before the first shot, with his head moving as the camera shows. Held still at his turn at the shot, it is <span data-q="still"></span>.',
+  notes2: 'Your shots scatter as in Only the Ear: each comes from a different imaginary rifleman, modelled on U.S. Army tests of red-dot rifles and Canadian defence research into aiming error, scaled to the range. Each is aimed at the middle of his head where it is at that moment. We traced bullets through the head at every turn from 60 degrees past the rifle round to the back of his head, and score your shot with the turn nearest his.',
+  notes3: 'We measured his head turn five times a second from the camera, after locating it against a survey of the grounds; <span data-q="offset"></span> Single readings can be off by several degrees, so the head turns along a smoothed curve, and your shots are scored against it. Where the broadcast cut away, the head holds its last position. The camera shows how far he turned but not whether he nodded or tilted, so we assume, without testing it, that his head was level. Every shot ends one of three ways: it hits only his ear, it kills or seriously wounds him, or it misses.',
+  offsetSmall: deg => `the wound agrees, shifting the track by only about ${deg}.`,
+  offsetBig: (deg, dir) => `the track is shifted about ${deg} ${dir} the rifle to match the wound. That correction leans on the outcome we are measuring, so we also report the video-only figure.`,
+};
+document.querySelectorAll('[data-c]').forEach(el => { el.innerHTML = CONTENT[el.dataset.c]; });
+document.querySelectorAll('[data-c-aria]').forEach(el => el.setAttribute('aria-label', CONTENT[el.dataset.cAria]));
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+(async function () {
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const ncss = n => getComputedStyle($('night')).getPropertyValue(n).trim(); // colours on the night screen
+const D = await (await fetch('data.json')).json();
+const TR = D.track, T0 = TR[0].t, T1 = 0.5, CRACK = D.crack_in_clip_s;
+const CODE = Object.fromEntries(D.codes.map((c, i) => [c, i]));
+const unb64 = s => { const b = atob(s); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
+const COARSE = unb64(D.coarse), [CR, CC] = D.coarseShape;
+const HB = await (await fetch('headbox.json')).json(); // where his head sits in the broadcast, five times a second (headbox.py)
+
+// ---------- head turn over the speech ----------
+function frameAt(t) {
+  if (t < TR[0].t - 0.3 || t > TR[TR.length - 1].t + 0.3) return null;
+  let lo = 0, hi = TR.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (TR[m].t <= t) lo = m; else hi = m; }
+  const a = TR[lo], b = TR[hi], near = Math.abs(t - a.t) < Math.abs(t - b.t) ? a : b;
+  if (Math.abs(near.t - t) > 0.6) return null;
+  let rel = near.rel;
+  if (b.t - a.t < 0.6 && Math.abs(b.rel - a.rel) < 60) { const f = Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))); rel = a.rel + (b.rel - a.rel) * f; }
+  return { rel, ear: near.ear };
+}
+let cur = { rel: TR[TR.length - 1].rel, ear: TR[TR.length - 1].ear };
+
+// ---------- hit maps: one 420 x 420 code image per head turn ----------
+const mapRels = Object.keys(D.maps).map(Number).sort((a, b) => a - b);
+const CODES = {}, ZONES = {};
+const N = D.map_px, HALF = D.map_half_mm;
+await Promise.all(mapRels.map(async r => {
+  const blob = await (await fetch('maps/' + D.maps[r])).blob();
+  const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'); x.drawImage(bmp, 0, 0);
+  const px = x.getImageData(0, 0, N, N).data, codes = new Uint8Array(N * N);
+  for (let i = 0; i < N * N; i++) codes[i] = px[i * 4];
+  CODES[r] = codes;
+}));
+const nearestMap = rel => { const rr = rel < -90 ? rel + 360 : rel; let b = mapRels[0]; for (const z of mapRels) if (Math.abs(z - rr) < Math.abs(b - rr)) b = z; return b; };
+function buildZone(r) {
+  const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N), codes = CODES[r];
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), ear = hex(ncss('--ear'));
+  for (let i = 0; i < N * N; i++) { const k = codes[i]; const col = (k === CODE.ear_only_right || k === CODE.ear_only_left) ? ear : null; if (col) { im.data.set([...col, 165], i * 4); } } // the ear zone only, muted over the grey head: no line on the page names a graze rim
+  x.putImageData(im, 0, 0); return c;
+}
+const zoneOf = r => ZONES[r] || (ZONES[r] = buildZone(r));
+
+// ---------- geometry ----------
+const PIV = new THREE.Vector3(...D.pivot);
+const headCentre = rel => new THREE.Vector3(...D.skull_c0).sub(PIV).applyAxisAngle(new THREE.Vector3(0, 1, 0), -(90 - rel) * Math.PI / 180).add(PIV);
+const C0 = headCentre(0); // the camera stays fixed where the middle of his head was at the first shot
+// view window in the target plane, mm from C0 (u = the shooter's right, v = up)
+const U0 = -300, U1 = 300, V0 = -300, V1 = 300; // around the aim point, which is the scope's centre
+
+function classify(rel, u, v) { // u, v from the aim point (the posed skull's centre)
+  const codes = CODES[nearestMap(rel)], vv = v + D.map_centre_below_skull_mm;
+  const col = Math.floor((u + HALF) / (2 * HALF) * N), row = Math.floor((HALF - vv) / (2 * HALF) * N);
+  if (col >= 0 && col < N && row >= 0 && row < N) return codes[row * N + col];
+  const hc = headCentre(rel), U = u + hc.z - C0.z, V = v + hc.y - C0.y; // the body does not turn with the head
+  const ci = Math.round((U - D.coarseU0) / D.coarseStep), cj = Math.round((V - D.coarseV0) / D.coarseStep);
+  if (ci >= 0 && ci < CC && cj >= 0 && cj < CR) return COARSE[cj * CC + ci];
+  return 0;
+}
+function gauss() { let a = 0; while (a === 0) a = Math.random(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * Math.random()); }
+function drawShot() {
+  const P = D.dispersion, sigma = P.sigma_shot1_moa.median * Math.exp(gauss() * P.sigma_shot1_moa.log_sd);
+  const r = P.vert_over_horiz[0] + Math.random() * (P.vert_over_horiz[1] - P.vert_over_horiz[0]);
+  const sx = sigma / Math.sqrt(r), sy = sigma * Math.sqrt(r);
+  const bx = P.bias_x_moa.mean + gauss() * P.bias_x_moa.sd, by = P.bias_y_moa.mean + gauss() * P.bias_y_moa.sd;
+  const mm = (D.rangeM[0] + Math.random() * (D.rangeM[1] - D.rangeM[0])) * 0.2908882;
+  return [(bx + gauss() * sx) * mm, (by + gauss() * sy) * mm];
+}
+const GRAZE_AS = 'kill'; // a skin graze counts as a serious wound (Sam, 2026-10-16: three outcomes only); 'miss' to count it as a miss
+const KIND = k => { const n = D.codes[k]; if (n === 'ear_only_right' || n === 'ear_only_left') return 'ear'; const b = D.bucket[n]; return b === 'grazed' ? GRAZE_AS : b === 'killed_or_wounded' || b === 'arm' ? 'kill' : 'miss'; };
+const TEXT = CONTENT.shotText;
+
+// ---------- 3D head ----------
+const NECK_CUT = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 140)]; // no torso (Sam, 19:19): end every part at the bottom of the neck skin, 140 mm below the ear canals
+
+const scene = new THREE.Scene();
+scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+const key = new THREE.DirectionalLight(0xffffff, 0.7); key.position.set(-900, 700, 400); scene.add(key);
+const fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(-300, 100, -600); scene.add(fill);
+const headPivot = new THREE.Group(); headPivot.position.copy(PIV); scene.add(headPivot);
+const headInner = new THREE.Group(); headInner.position.copy(PIV).multiplyScalar(-1); headPivot.add(headInner);
+const rdr = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true });
+rdr.localClippingEnabled = true; rdr.setClearColor(0, 0); rdr.outputEncoding = THREE.sRGBEncoding; rdr.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+const FIRE = new THREE.Vector3(...D.fire_dir_torso).normalize();
+const cam = new THREE.OrthographicCamera(U0, U1, V1, V0, 1, 5000);
+cam.position.copy(C0).addScaledVector(FIRE, -2000); cam.up.set(0, 1, 0); cam.lookAt(C0);
+const P = {}; let ready3D = false;
+// the head's anatomy in muted tones: the piece keeps saturated red for the bullet (assembly/CONTRACT.md, section 8)
+const MUTED = { brain: [0.80, 0.70, 0.71], vessels: [0.66, 0.42, 0.42], airway: [0.62, 0.68, 0.71] };
+const loader = new THREE.GLTFLoader();
+const loadGLB = async u => { const t = (await (await fetch(u)).text()).trim(); const bin = atob(t); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i); return new Promise((res, rej) => loader.parse(buf.buffer, '', res, rej)); };
+(async () => {
+  // the head (about 11 MB) loads behind the first screen: a still of the sight shows until the model has drawn once
+  const still = $('still'); if (!still.complete) await new Promise(r => { still.onload = still.onerror = r; });
+  const [gl, hairGl] = await Promise.all([loadGLB('head_model.glb.txt'), loadGLB('hair.glb.txt')]);
+  [gl.scene, hairGl.scene].forEach(root => root.traverse(o => { if (o.isMesh) P[o.name] = o; }));
+  for (const [name, m] of Object.entries(P)) {
+    m.updateWorldMatrix(true, false); m.geometry.applyMatrix4(m.matrixWorld.clone());
+    m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1);
+    if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
+    const col = MUTED[name] || D.colours[name];
+    if (name === 'hair') m.material = new THREE.MeshLambertMaterial({ color: new THREE.Color(0xd8bd78).convertSRGBToLinear(), side: THREE.DoubleSide, transparent: true, opacity: 0.55, depthWrite: false });
+    else if (col && name !== 'ear_right' && name !== 'ear_left') m.material = new THREE.MeshLambertMaterial({ color: new THREE.Color(...col), side: THREE.DoubleSide });
+    else m.material = new THREE.MeshLambertMaterial({ map: m.material.map || null, color: 0xffffff, side: THREE.DoubleSide });
+    m.material.clippingPlanes = NECK_CUT;
+    if (name !== 'suit') headInner.add(m);
+  }
+  P.skin.material.transparent = true; P.skin.material.opacity = 0.42; P.skin.material.depthWrite = false; P.skin.renderOrder = 3;
+  ['ear_right', 'ear_left'].forEach(k => { const m = P[k].material; m.transparent = true; m.opacity = 0.5; m.depthWrite = false; P[k].renderOrder = 3; });
+  P.hair.renderOrder = 4;
+  rdr.compile(scene, cam);
+  ready3D = true; $('loading').hidden = true;
+})().catch(e => { $('loading').textContent = CONTENT.loadFailed; console.error(e); });
+
+// ---------- drawing ----------
+const ov = $('ov').getContext('2d'), W = 1000, S = W / (U1 - U0);
+// The scope follows the middle of his head, as the shooter's aim would, so the view is offset by where the head
+// centre has moved from its place at the first shot (a centimetre or two as he turns).
+let offU = 0, offV = 0;
+const X = U => (U - offU - U0) * S, Y = V => (V1 - (V - offV)) * S;
+const shots = [];
+let lastShot = null, flashT = 0, flashAt = 0;
+function star(x, y, R, r) { ov.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; ov.lineTo(x + q * Math.cos(a), y + q * Math.sin(a)); } ov.closePath(); }
+function marker(s, alpha) {
+  const x = X(s.U), y = Y(s.V); ov.globalAlpha = alpha;
+  if (s.kind === 'miss') { ov.lineWidth = 2.5; ov.strokeStyle = ncss('--miss'); ov.beginPath(); ov.arc(x, y, 7, 0, 7); ov.stroke(); }
+  else if (s.kind === 'kill') { ov.fillStyle = ncss('--kill'); ov.beginPath(); ov.arc(x, y, 8, 0, 7); ov.fill(); ov.lineWidth = 2; ov.strokeStyle = '#ffffff'; ov.stroke(); }
+  else { star(x, y, 18, 8); ov.fillStyle = ncss('--ear'); ov.fill(); ov.lineWidth = 2.5; ov.strokeStyle = '#ffffff'; ov.stroke(); }
+  ov.globalAlpha = 1;
+}
+// The shooter's view sits inside a sight (Sam, 2026-10-14): the shooter used a red-dot sight, so the view is the round
+// tube of one, a black housing with a bevelled rim around the lens, and a bright red dot ringed by a faint red
+// circle at the aim point.
+function drawScope(c, W, offTicks) {
+  const cx = W / 2, cy = W / 2, R = W / 2 - 4, k = W / 1000, TAU = Math.PI * 2;
+  c.save();
+  c.fillStyle = '#0d0d0d'; c.beginPath(); c.rect(0, 0, W, W); c.arc(cx, cy, R, 0, TAU); c.fill('evenodd');
+  const g = c.createRadialGradient(cx, cy, R * 0.78, cx, cy, R); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.5)');
+  c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.fill();
+  c.strokeStyle = '#3a3b3d'; c.lineWidth = 14 * k; c.beginPath(); c.arc(cx, cy, R - 7 * k, 0, TAU); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 2 * k; c.beginPath(); c.arc(cx, cy, R - 15 * k, Math.PI * 1.05, Math.PI * 1.55); c.stroke();
+  // the red dot and its ring, glowing as an illuminated reticle does
+  c.shadowColor = 'rgba(255, 40, 30, .9)'; c.shadowBlur = 14 * k;
+  c.strokeStyle = 'rgba(255, 45, 35, .7)'; c.lineWidth = 2.5 * k; c.beginPath(); c.arc(cx, cy, 42 * k, 0, TAU); c.stroke();
+  c.fillStyle = '#ff2b1f'; c.beginPath(); c.arc(cx, cy, 6.5 * k, 0, TAU); c.fill();
+  c.shadowBlur = 0;
+  // shots that landed outside the lens: a dot just inside its rim, in the direction they went
+  c.fillStyle = ncss('--miss');
+  (offTicks || []).forEach(([x, y]) => { const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy); if (d > R - 22 * k) { const q = (R - 26 * k) / d; c.beginPath(); c.arc(cx + dx * q, cy + dy * q, 5 * k, 0, TAU); c.fill(); } });
+  c.restore();
+}
+
+function draw(rel) {
+  const hc = headCentre(rel), du = hc.z - C0.z, dv = hc.y - C0.y;
+  offU = du; offV = dv;
+  cam.position.copy(hc).addScaledVector(FIRE, -2000); cam.lookAt(hc);
+  if (ready3D) {
+    headPivot.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -(90 - rel) * Math.PI / 180); headPivot.updateMatrixWorld(true);
+    const c = $('gl'), w = c.clientWidth; if (w && Math.abs(c.width - w * rdr.getPixelRatio()) > 1) rdr.setSize(w, w, false);
+    rdr.render(scene, cam); $('still').hidden = true;
+  }
+  ov.clearRect(0, 0, W, W);
+  // the ear zone for the current turn, drawn where his head is now
+  const z = zoneOf(nearestMap(rel)), top = HALF - D.map_centre_below_skull_mm;
+  ov.imageSmoothingEnabled = false; ov.globalAlpha = .9; ov.drawImage(z, X(-HALF + du), Y(top + dv), 2 * HALF * S, 2 * HALF * S); ov.globalAlpha = 1;
+  // shots, older ones faded; ear-only hits on top
+  const n = shots.length;
+  shots.forEach((s, i) => { if (s.kind !== 'ear' && s !== lastShot) marker(s, n - i > 40 ? .45 : .85); });
+  shots.forEach(s => { if (s.kind === 'ear' && s !== lastShot) marker(s, 1); });
+  if (lastShot) {
+    marker(lastShot, 1);
+    const f = Math.max(0, 1 - (performance.now() - flashAt) / 450);
+    if (f > 0) { ov.beginPath(); ov.arc(X(lastShot.U), Y(lastShot.V), 14 + (1 - f) * 45, 0, 7); ov.strokeStyle = ncss('--ink'); ov.globalAlpha = f * .7; ov.lineWidth = 3; ov.stroke(); ov.globalAlpha = 1; }
+  }
+  drawScope(ov, W, shots.map(s => [X(s.U), Y(s.V)]));
+}
+
+// ---------- firing ----------
+const vid = $('vid');
+
+// ---------- sound: on by default, unlocked by the reader's first tap anywhere ----------
+const soundBar = $('soundbar');
+function soundOn() { vid.muted = false; vid.volume = 1; soundBar.hidden = true; $('mute').hidden = false; $('mute').textContent = CONTENT.mute; if (vid.paused) vid.play().catch(() => {}); }
+$('soundOn').onclick = e => { e.stopPropagation(); soundOn(); };
+if (!Spine.embedded) { // inside the spine, the spine's one prompt decides sound for the whole piece
+  document.addEventListener('pointerdown', () => { if (!soundBar.hidden) soundOn(); }, { once: true, capture: true });
+  document.addEventListener('keydown', () => { if (!soundBar.hidden) soundOn(); }, { once: true, capture: true });
+}
+$('mute').onclick = () => { vid.muted = !vid.muted; $('mute').textContent = vid.muted ? CONTENT.unmute : CONTENT.mute; };
+const tally = { miss: 0, kill: 0, ear: 0, open: 0 };
+let firstEar = null, revealed = false;
+const nowT = () => vid.currentTime - CRACK;
+function fire() {
+  const t = nowT(), rel = cur.rel, [u, v] = drawShot(), code = classify(rel, u, v), hc = headCentre(rel);
+  const s = { t, rel, open: cur.ear > 0, U: u + hc.z - C0.z, V: v + hc.y - C0.y, code, kind: KIND(code) };
+  shots.push(s); lastShot = s; flashAt = performance.now();
+  tally[s.kind]++; if (s.open) tally.open++;
+  if (s.kind === 'ear' && !firstEar) firstEar = { n: shots.length, t };
+  showShot();
+  if (!revealed && (firstEar || shots.length >= 150)) reveal(); else if (revealed) fillReveal();
+}
+const fmtAgo = CONTENT.ago;
+function showShot() {
+  const n = shots.length, line = $('line');
+  line.textContent = CONTENT.shotLine(n, lastShot.open, TEXT[D.codes[lastShot.code]]);
+  line.setAttribute('aria-label', `${line.textContent} (${fmtAgo(lastShot.t)})`);
+}
+$('sight').addEventListener('click', () => { if (vid.paused && (!Spine.embedded || onScreenNow())) playSafe(); fire(); });
+$('sight').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fire(); } });
+
+// ---------- video ----------
+let rate = 1; // real speed (Sam, 2026-10-16)
+const seekT = t => { vid.currentTime = Math.max(0, Math.min((vid.duration || 388) - 0.05, CRACK + t)); };
+const TS = 22.8 - CRACK; // start after the first camera cutaway (Sam, 2026-10-16)
+vid.addEventListener('ended', () => { seekT(TS); playSafe(); });
+const whenMeta = f => { if (vid.readyState >= 1) f(); else vid.addEventListener('loadedmetadata', f, { once: true }); };
+// Play now, not after the metadata arrives: an iPhone loads nothing until play() is called. If the browser refuses
+// to play with sound (a page that embeds this section after the reader's sound tap never unlocked it), play muted so
+// the head still turns, and give the sound back on the reader's first tap here (Sam, 2026-11-08: frozen in the narrative page).
+let wantSound = false, sightVisible = true;
+const mayPlay = () => sightVisible && (!Spine.embedded || onScreen);
+function playSafe() {
+  if (!mayPlay()) return;
+  vid.playbackRate = rate;
+  const pr = vid.play();
+  if (pr) pr.catch(e => { if (e && e.name === 'NotAllowedError' && !vid.muted && mayPlay()) { wantSound = true; vid.muted = true; vid.play().catch(() => {}); } }); // a pause() while play() is pending rejects with AbortError: not a refusal
+}
+document.addEventListener('pointerdown', () => { if (wantSound) { wantSound = false; vid.muted = false; } }, true);
+const startAt = () => { whenMeta(() => { if (nowT() < TS - 0.5) seekT(TS); }); playSafe(); }; // from just after the first camera cutaway (Sam, 2026-10-16)
+let onScreen = false; const onScreenNow = () => onScreen;
+// the broadcast plays only while the pinned sight is on screen: scrolling on to the odds and the chart stops it and its sound
+// (Sam, 2026-11-08: the audio kept playing after he scrolled past)
+new IntersectionObserver(es => { sightVisible = es[es.length - 1].isIntersecting; if (!sightVisible) vid.pause(); else startAt(); }, { threshold: 0.2 }).observe($('night'));
+if (!Spine.embedded) startAt();
+else { // inside the spine: hold on the speech's first frame until the reader scrolls here, and play only while on screen
+  vid.muted = !Spine.sound; whenMeta(() => { if (nowT() < TS - 0.5) seekT(TS); });
+  Spine.register({
+    kind: 'scroll',
+    sound(on) { wantSound = false; vid.muted = !on; },
+    // the reader's click on the spine's prompt: play and pause once with sound, so the browser lets the broadcast speak later
+    unlock() { const m = vid.muted; vid.muted = false; const pr = vid.play(); if (pr) pr.then(() => { if (!onScreen) vid.pause(); vid.muted = m; }).catch(() => { vid.muted = m; }); },
+    enter() { onScreen = true; startAt(); },
+    leave() { onScreen = false; vid.pause(); if (wantSound) { wantSound = false; vid.muted = !Spine.sound; } } // the next enter asks for sound again
+  });
+}
+
+// The whole-speech timeline was cut on 2026-10-15 (Sam): The Margin carries that chart for the series.
+let bg = null;
+
+// ---------- the payoff ----------
+const Q = D.quoted.wound_corrected, V = D.quoted.video_only, A = D.at_turn;
+// "1 in N" rounded as RESULTS.md rounds it: to the unit below 100, to 5 below 500, to 10 above
+const oneInQ = p => { const n = 1 / p, r = n < 100 ? 1 : n < 500 ? 5 : 10; return '1 in ' + (Math.round(n / r) * r).toLocaleString(); };
+const pctQ = p => (100 * p).toFixed(2) + '%', degQ = v => Math.round(Math.abs(v)) + (Math.round(Math.abs(v)) === 1 ? ' degree' : ' degrees');
+{ const R = D.rangeM, QQ = {
+    range: R[0] === R[1] ? `${Math.round(R[0])} metres` : `${Math.round(R[0])} to ${Math.round(R[1])} metres`,
+    head: Q.ear_only_speech_average_one_in, still: 'about ' + oneInQ(A.ear_only),
+    offset: Math.abs(D.offset_deg) < 2 ? CONTENT.offsetSmall(degQ(D.offset_deg)) : CONTENT.offsetBig(degQ(D.offset_deg), D.offset_deg > 0 ? 'toward' : 'away from') };
+  document.querySelectorAll('[data-q]').forEach(el => el.textContent = QQ[el.dataset.q]); }
+function reveal() { revealed = true; fillReveal(); }
+function fillReveal() {
+  const n = shots.length;
+  $('rvL').textContent = n ? CONTENT.rvLede(n, tally.open, tally.kill) : '';
+  $('big').textContent = Q.ear_only_speech_average_one_in;
+  $('bigSub').textContent = CONTENT.oddsLine(oneInQ(A.ear_only));
+  drawCDF();
+}
+
+// How many shots it takes: each shot is a fresh, independent try, so the chance of a first ear-only hit by
+// shot k is 1 - (1 - p)^k. Moving head: the speech average from speech_luck.json; still head: RESULTS.md headline.
+const P_MOVE = parseFloat(Q.ear_only_speech_average) / 100, P_STILL = A.ear_only;
+const medianShots = p => Math.round(Math.log(.5) / Math.log(1 - p));
+function drawCDF() {
+  const svg = $('cdf'), w = Math.max(300, Math.round(svg.clientWidth || 680)), h = w < 520 ? 250 : 290, m = { l: 44, r: 18, t: 16, b: 38 }, xmax = 1200, narrow = w < 520, fs = narrow ? 14 : 16;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const x = k => m.l + (w - m.l - m.r) * k / xmax, y = q => m.t + (h - m.t - m.b) * (1 - q);
+  const F = (p, k) => 1 - Math.pow(1 - p, k);
+  const mm = medianShots(P_MOVE), ms = medianShots(P_STILL), round10 = v => v < 200 ? v : Math.round(v / 10) * 10;
+  $('cdfTitle').textContent = CONTENT.chartTitle(round10(mm), round10(ms));
+  const path = p => { let d = ''; for (let k = 0; k <= xmax; k += 4) d += (k ? 'L' : 'M') + x(k).toFixed(1) + ',' + y(F(p, k)).toFixed(1); return d; };
+  let g = '';
+  [0, .25, .5, .75, 1].forEach(q => { g += `<line x1="${m.l}" x2="${w - m.r}" y1="${y(q)}" y2="${y(q)}" stroke="var(--rule)" stroke-width="${q ? .8 : 1.2}"/><text x="${m.l - 8}" y="${y(q) + 4}" text-anchor="end" font-size="${fs}" fill="var(--ink-3)">${q * 100}%</text>`; });
+  (narrow ? [0, 400, 800, 1200] : [0, 200, 400, 600, 800, 1000, 1200]).forEach(k => { g += `<text x="${x(k)}" y="${h - m.b + 18}" text-anchor="middle" font-size="${fs}" fill="var(--ink-3)">${k.toLocaleString()}</text>`; });
+  g += `<text x="${w - m.r}" y="${h - 4}" text-anchor="end" font-size="${fs}" fill="var(--ink-3)">${CONTENT.chartAxis}</text>`;
+  g += `<path d="${path(P_STILL)}" fill="none" stroke="var(--ink-3)" stroke-width="2" stroke-dasharray="6 4"/><path d="${path(P_MOVE)}" fill="none" stroke="var(--ear)" stroke-width="2.5"/>`;
+  [[ms, narrow ? CONTENT.chartStillShort : CONTENT.chartStill, 'var(--ink-2)', -8], [mm, narrow ? CONTENT.chartMoveShort : CONTENT.chartMove, 'var(--ear)', 18]].forEach(([k, lab, c, dy]) => {
+    g += `<line x1="${x(k)}" x2="${x(k)}" y1="${y(0)}" y2="${y(.5)}" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="3 3"/>`;
+    g += `<text x="${x(k) + 7}" y="${y(.5) + dy}" font-size="${fs}" font-weight="700" fill="${c}">${lab}: ${narrow ? '' : CONTENT.chartHalf}${CONTENT.chartAbout(round10(k))}</text>`;
+  });
+  if (shots.length) {
+    const k = firstEar ? firstEar.n : shots.length, kk = Math.min(k, xmax), q = F(P_MOVE, k);
+    const lbl = firstEar ? CONTENT.chartYou(k) : CONTENT.chartYouSoFar(k), anchor = x(kk) > w - 160 ? 'end' : 'start', dx = anchor === 'end' ? -12 : 12;
+    g += `<circle cx="${x(kk)}" cy="${y(q)}" r="6.5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/><text x="${x(kk) + dx}" y="${y(q) - 10}" text-anchor="${anchor}" font-size="${fs + 1}" font-weight="700" fill="var(--ink)">${lbl}</text>`;
+  }
+  g += `<rect id="hit" x="${m.l}" y="${m.t}" width="${w - m.l - m.r}" height="${h - m.t - m.b}" fill="transparent"/><g id="cross"></g>`;
+  svg.innerHTML = g;
+  const hit = svg.querySelector('#hit'), cross = svg.querySelector('#cross'), tip = $('ctip');
+  const move = e => {
+    const r = svg.getBoundingClientRect(), sc = w / r.width, k = Math.max(1, Math.min(xmax, Math.round(((e.clientX - r.left) * sc - m.l) / (w - m.l - m.r) * xmax)));
+    cross.innerHTML = `<line x1="${x(k)}" x2="${x(k)}" y1="${m.t}" y2="${y(0)}" stroke="var(--ink-3)" stroke-width="1"/><circle cx="${x(k)}" cy="${y(F(P_MOVE, k))}" r="5" fill="var(--ear)" stroke="var(--bg)" stroke-width="2"/><circle cx="${x(k)}" cy="${y(F(P_STILL, k))}" r="5" fill="var(--ink-3)" stroke="var(--bg)" stroke-width="2"/>`;
+    tip.hidden = false; tip.innerHTML = CONTENT.chartTip(k.toLocaleString(), Math.round(100 * F(P_MOVE, k)), Math.round(100 * F(P_STILL, k)));
+    tip.style.left = Math.min(r.width - tip.offsetWidth - 4, Math.max(0, x(k) / sc + 12)) + 'px'; tip.style.top = (y(F(P_MOVE, k)) / sc + 70) + 'px';
+  };
+  hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', () => { cross.innerHTML = ''; tip.hidden = true; });
+}
+
+// ---------- loop ----------
+function frame() {
+  const t = nowT(), fr = frameAt(t);
+  if (!vid.paused && t > TR[TR.length - 1].t + 1.2) seekT(TS); // loop once he is down and the tracking ends
+  if (fr) cur = fr;
+  draw(cur.rel); drawInset();
+  requestAnimationFrame(frame);
+}
+// The broadcast itself sits in the inset, scaled and shifted so his head fills it (the box comes from headbox.py)
+function drawInset() {
+  const f = Math.max(0, Math.min(HB.box.length - 1.001, vid.currentTime * HB.fps)), i = Math.floor(f), q = f - i, a = HB.box[i], b = HB.box[i + 1];
+  // head.mp4 is already cropped to his head (headcrop.py); only dim it while the camera is off him
+  $('inset').style.opacity = a[3] && b[3] ? 1 : .35; // dimmed while the camera is off him
+}
+const theme = () => { bg = null; Object.keys(ZONES).forEach(k => delete ZONES[k]); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
+new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+window.addEventListener('resize', () => { bg = null; if (revealed) drawCDF(); });
+reveal();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

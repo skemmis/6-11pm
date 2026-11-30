@@ -1,0 +1,154 @@
+<title>Butler Grounds Model</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<style>
+/* A free-roaming view of the show-grounds model: the 3D view fills the screen, a title card at top left, viewpoints along the bottom. Single dark look. */
+:root {
+  --night: #0b0d10;
+  --panel: rgba(11,13,16,.72);
+  --paper: #f3efe6;
+  --dim: #b4afa4;
+  --shot: #f0583c;
+  --cs: #9cc1dc;
+  --rule: rgba(243,239,230,.22);
+  --font-label: "Archivo Narrow", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --font-text: "Newsreader", Georgia, "Times New Roman", serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--night); color: var(--paper); font-family: var(--font-text); overflow: hidden; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#labels { position: fixed; inset: 0; pointer-events: none; }
+.lbl { position: absolute; left: 0; top: 0; font-family: var(--font-label); font-weight: 600; font-size: clamp(11px, 1.3vw, 17px); letter-spacing: .02em; line-height: 1.15; color: var(--paper); text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.5); white-space: nowrap; padding-bottom: 8px; text-align: center; will-change: transform; }
+.lbl::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 1px; height: 7px; background: currentColor; }
+.lbl small { display: block; font-weight: 500; color: var(--dim); font-size: .82em; }
+.lbl.shot { color: var(--shot); }
+.lbl.cs { color: var(--cs); }
+#card { z-index: 2; position: fixed; top: max(14px, env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); max-width: min(30rem, calc(100vw - 32px)); background: var(--panel); border: 1px solid var(--rule); border-radius: 3px; padding: 12px 14px; backdrop-filter: blur(6px); }
+#card h1 { margin: 0 0 4px; font-family: var(--font-label); font-weight: 700; font-size: clamp(17px, 2vw, 22px); letter-spacing: .01em; text-wrap: balance; }
+#card p { margin: 0; font-size: clamp(13px, 1.2vw, 15px); line-height: 1.4; color: var(--dim); }
+#card p b { color: var(--paper); font-weight: 500; }
+#views { z-index: 2; position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 10px max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: linear-gradient(to top, rgba(0,0,0,.55), rgba(0,0,0,0)); }
+#views button { font-family: var(--font-label); font-weight: 600; font-size: clamp(12px, 1.2vw, 15px); letter-spacing: .03em; color: var(--paper); background: var(--panel); border: 1px solid var(--rule); border-radius: 2px; padding: .5em .85em; cursor: pointer; }
+#views button[aria-pressed="true"] { border-color: var(--shot); color: #fff; box-shadow: inset 0 -2px 0 var(--shot); }
+#views button:focus-visible { outline: 2px solid var(--shot); outline-offset: 2px; }
+#caption { z-index: 2; position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(64px + env(safe-area-inset-bottom, 0px)); width: min(46rem, calc(100vw - 32px)); text-align: center; font-size: clamp(13px, 1.4vw, 17px); line-height: 1.4; text-shadow: 0 1px 3px #000, 0 0 12px rgba(0,0,0,.6); text-wrap: balance; }
+#status { position: fixed; inset: 0; display: grid; place-items: center; font-family: var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: var(--dim); pointer-events: none; }
+/* the red-dot sight: shown whenever the camera sits at Crooks's rifle */
+#scope { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+#scope.on { opacity: 1; }
+#scope .mask { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, transparent 0, transparent calc(min(40vw, 40vh) - 2px), rgba(0,0,0,.94) min(40vw, 40vh)); }
+#scope svg { position: absolute; left: 50%; top: 50%; width: min(80vw, 80vh); height: min(80vw, 80vh); transform: translate(-50%, -50%); }
+@media (max-width: 560px) { #card p { display: none; } #caption { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); } }
+</style>
+
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+<div id="card">
+  <h1>The Butler Farm Show grounds, 6:11 p.m., July 13, 2024</h1>
+  <p><b>Drag</b> to turn, <b>scroll or pinch</b> to zoom, <b>right-drag or two-finger drag</b> to slide. The red line is the first bullet's path, from Thomas Crooks's rifle through the top of Donald Trump's right ear.</p>
+</div>
+<div id="scope" aria-hidden="true"><div class="mask"></div>
+  <svg viewBox="-100 -100 200 200"><defs><radialGradient id="glow"><stop offset="0" stop-color="#ff2a1a" stop-opacity=".9"/><stop offset="1" stop-color="#ff2a1a" stop-opacity="0"/></radialGradient></defs>
+    <circle r="97" fill="none" stroke="#1a1c1f" stroke-width="6"/><circle r="93.5" fill="none" stroke="#3a3d42" stroke-width="1"/>
+    <circle r="4.5" fill="url(#glow)"/><circle r="1.3" fill="#ff3b2a"/></svg></div>
+<div id="caption"></div>
+<nav id="views" aria-label="Viewpoints"></nav>
+<div id="status">Loading the model…</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="grounds.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const { G, V, ARRIVAL, M, CS, BROADCAST, EARPT, SHOT_A, SHOT_B, dirShot, screenSize } = Grounds;
+const SMALL = Math.min(screen.width, screen.height) < 700;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const canvas = $('gl');
+const rdr = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+rdr.outputEncoding = THREE.sRGBEncoding; rdr.shadowMap.enabled = true; rdr.shadowMap.type = THREE.PCFSoftShadowMap; rdr.localClippingEnabled = true;
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 6000);
+const ctl = new THREE.OrbitControls(cam, canvas);
+ctl.enableDamping = true; ctl.dampingFactor = 0.08; ctl.maxPolarAngle = Math.PI * 0.495; ctl.minDistance = 0.4; ctl.maxDistance = 1400; ctl.screenSpacePanning = false;
+
+// viewpoints: where the camera sits, what it looks at, its field of view, and a sentence about what you see
+const rifleEye = M.clone().addScaledVector(dirShot, -0.7).add(V(0, 0.12, 0));
+const VIEWS = [
+  { name: 'Whole scene', pos: V(-150, 122, 72), tgt: V(18, 0, -62), fov: 35, text: 'Crooks lay on the roof of an AGR International building, outside the Secret Service perimeter, 139 metres from the podium.' },
+  { name: 'The broadcast camera', pos: BROADCAST.pos.clone(), tgt: BROADCAST.pos.clone().addScaledVector(BROADCAST.dir, 32.2), fov: BROADCAST.vfov, text: 'The view from the Right Side Broadcasting Network camera on the press riser, matched to the frame in which the first bullet reached him.' },
+  { name: 'Crooks’s line of sight', pos: rifleEye, tgt: ARRIVAL.clone(), fov: 3.5, text: 'Crooks’s view from the roof through a red-dot sight like the one on his rifle, with the dot on Trump’s head. His sight did not magnify; we have magnified the view about ten times for clarity.' },
+  { name: 'At the podium', pos: ARRIVAL.clone().add(V(-0.9, 0.35, 0.55)), tgt: EARPT.clone(), fov: 35, text: 'Our 3D head model, see-through, with the bullet’s path across the top of the right ear. The head is drawn at the angle he had turned to when the bullet arrived.' },
+  { name: 'Overhead', pos: V(14, 260, -62), tgt: V(14, 0, -64), fov: 40, text: 'From above: the line from the roof to the podium runs almost square to the direction the stage faced.' },
+  { name: 'Counter-sniper', pos: CS.clone().add(V(4, 3.5, 7)), tgt: M.clone(), fov: 24, text: 'From the south barn roof, a Secret Service counter-sniper fired the shot that killed Crooks.' }
+];
+
+// labels
+const LBL = [];
+function label(html, p, cls) { const el = document.createElement('div'); el.className = 'lbl ' + (cls || ''); el.innerHTML = html; $('labels').appendChild(el); LBL.push({ el, p: V(...p) }); }
+label('Donald Trump', [0, 4.6, 0]);
+label('Thomas Crooks<small>on an AGR International roof</small>', [M.x, M.y + 2.5, M.z]);
+label('139 metres (152 yards)', [M.x * 0.5, 7, M.z * 0.5], 'shot');
+label('RSBN camera<small>on the press riser</small>', [-30.4, 4.6, -10.5]);
+label('Bleachers', [14.7, 7.2, 7.0]);
+label('Secret Service counter-sniper', [CS.x, CS.y + 3.2, CS.z], 'cs');
+
+let O = null;
+Grounds.build({ world: scene, overlay: scene, shadows: SMALL ? 2048 : 4096 }).then(o => {
+  O = o; $('status').remove();
+  O.hd.userData.setOpacity(1); O.tracer.visible = false;
+  go(0, true);
+}).catch(e => { console.error(e); $('status').textContent = 'The 3D model could not load.'; });
+
+// flying between viewpoints
+let fly = null;
+function go(i, instant) {
+  const v = VIEWS[i];
+  [...$('views').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  $('caption').textContent = v.text;
+  if (instant || REDUCED) { cam.position.copy(v.pos); ctl.target.copy(v.tgt); cam.fov = v.fov; cam.updateProjectionMatrix(); ctl.update(); return; }
+  fly = { t0: performance.now(), d: 2200, p0: cam.position.clone(), t0g: ctl.target.clone(), f0: cam.fov, v };
+}
+VIEWS.forEach((v, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = v.name; b.addEventListener('click', () => go(i)); $('views').appendChild(b); });
+ctl.addEventListener('start', () => { fly = null; });
+
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const lt = f => Math.log(Math.tan(f * Math.PI / 360)), unlt = x => 2 * Math.atan(Math.exp(x)) * 180 / Math.PI;
+function resize() { const w = innerWidth, h = innerHeight; rdr.setPixelRatio(Math.min(SMALL ? 1.5 : 2, devicePixelRatio || 1)); rdr.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+function frame(now) {
+  if (fly) {
+    const k = Math.min(1, (now - fly.t0) / fly.d), e = ease(k), v = fly.v;
+    // arc up between distant viewpoints so the move reads as a flight, not a slide through the ground
+    const lift = Math.sin(Math.PI * e) * Math.min(80, fly.p0.distanceTo(v.pos) * 0.25);
+    cam.position.copy(fly.p0).lerp(v.pos, e).add(V(0, lift, 0)); ctl.target.copy(fly.t0g).lerp(v.tgt, e);
+    cam.fov = unlt(lt(fly.f0) * (1 - e) + lt(v.fov) * e); cam.updateProjectionMatrix();
+    if (k >= 1) fly = null;
+  }
+  ctl.update();
+  cam.near = Math.min(4, Math.max(0.02, cam.position.distanceTo(ctl.target) * 0.01)); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  const scoped = cam.position.distanceTo(rifleEye) < 2.5 && cam.fov < 10; $('scope').classList.toggle('on', scoped);
+  if (O) O.shot.visible = !scoped;   // seen from behind the rifle, the path is a point under the dot
+  if (O) {
+    const H = innerHeight, sz = (o, p, n) => o.scale.setScalar(screenSize(cam, p, n, H));
+    O.shot.userData.update(cam, H, 2.4, 0.00285, 1); O.counter.userData.update(cam, H, 2, 0, 1);
+    // position markers only when the head itself is too small to see
+    const far = screenSize(cam, ARRIVAL, 1, H) > 0.03;
+    O.pinTrump.visible = far; sz(O.pinTrump, ARRIVAL, 7); sz(O.pinCrooks, M, 7); sz(O.pinCS, CS, 6);
+    rdr.render(scene, cam);
+    const v = V();
+    for (const o of LBL) {
+      v.copy(o.p).project(cam); const on = !$('scope').classList.contains('on') && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && cam.position.distanceTo(o.p) > 6;
+      o.el.style.visibility = on ? 'visible' : 'hidden';
+      o.el.style.transform = `translate(${((v.x + 1) / 2 * innerWidth).toFixed(1)}px, ${((1 - v.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%, -100%)`;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__view = i => { go(i, true); return true; };
+</script>

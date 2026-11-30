@@ -1,0 +1,36 @@
+{
+ "what": "Shooter's-eye outcome codes at the shot (face 10 degrees short of the rifle, head level), one pixel per 0.5 mm, centred on the aim point (middle of the skull); u = the shooter's right, v = up. Pixel value = index into codes. Areas and shares: results/face_areas.json.",
+ "codes": [
+  "miss",
+  "miss_hair",
+  "ear_only_right",
+  "ear_only_left",
+  "graze_skin",
+  "arm",
+  "brain",
+  "vessel",
+  "bone",
+  "airway",
+  "eye",
+  "torso",
+  "deep_soft"
+ ],
+ "mm_per_px": 0.5,
+ "half_width_mm": 190.0,
+ "circle_radius_mm": 189.4,
+ "groups": {
+  "miss": "miss",
+  "miss_hair": "miss",
+  "ear_only_right": "ear_only",
+  "ear_only_left": "ear_only",
+  "graze_skin": "skin_graze",
+  "arm": "arm",
+  "brain": "serious",
+  "vessel": "serious",
+  "bone": "serious",
+  "airway": "serious",
+  "eye": "serious",
+  "torso": "serious",
+  "deep_soft": "serious"
+ }
+}

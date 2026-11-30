@@ -1,0 +1,819 @@
+{
+ "what": "Gap between the edge of the real bullet (5.7 mm across) and his anatomy, with the bullet path from top_down_view.json held fixed in the torso frame while the head turns.",
+ "fields": {
+  "rel_deg": "head turn relative to the rifle (0 = face at the rifle, negative = turned past it)",
+  "skull_or_spine_mm": "gap from the bullet's edge to the nearest bone; negative = how deep the bullet's edge would reach into it",
+  "lethal_mm": "the same for the nearest tissue that counts as killed or seriously wounded: brain, major vessel, bone, airway, eye, or more than 3 mm into the skin (deep_soft)",
+  "nearest_lethal_structure": "which structure sets lethal_mm",
+  "centreline_enters": "structures the bullet's centreline itself passes into; their gap is reported as -2.85 (the whole bullet radius), meaning 'at least that deep'",
+  "by_structure_mm": "the gap to each structure; 57.15 means nothing within 60 mm of the centreline"
+ },
+ "bullet_path_torso_frame_mm": {
+  "start": [
+   -184.7,
+   9.3,
+   -104.4
+  ],
+  "end": [
+   135.3,
+   4.8,
+   -104.4
+  ]
+ },
+ "bullet_radius_mm": 2.85,
+ "real_pose": {
+  "rel_deg": 10.0,
+  "skull_or_spine_mm": 6.08,
+  "lethal_mm": 1.62,
+  "nearest_lethal_structure": "deep_soft",
+  "centreline_enters": [],
+  "by_structure_mm": {
+   "brain": 24.11,
+   "vessel": 57.15,
+   "bone": 6.08,
+   "airway": 57.15,
+   "eye": 51.81,
+   "deep_soft": 1.62
+  }
+ },
+ "rows": [
+  {
+   "rel_deg": -60.0,
+   "skull_or_spine_mm": -2.85,
+   "lethal_mm": -2.85,
+   "nearest_lethal_structure": "bone",
+   "centreline_enters": [
+    "bone",
+    "eye",
+    "deep_soft"
+   ],
+   "by_structure_mm": {
+    "brain": 20.27,
+    "vessel": 43.37,
+    "bone": -2.85,
+    "airway": 57.15,
+    "eye": -2.85,
+    "deep_soft": -2.85
+   }
+  },
+  {
+   "rel_deg": -55.0,
+   "skull_or_spine_mm": -2.85,
+   "lethal_mm": -2.85,
+   "nearest_lethal_structure": "bone",
+   "centreline_enters": [
+    "bone",
+    "deep_soft"
+   ],
+   "by_structure_mm": {
+    "brain": 19.04,
+    "vessel": 44.51,
+    "bone": -2.85,
+    "airway": 57.15,
+    "eye": -2.84,
+    "deep_soft": -2.85
+   }
+  },
+  {
+   "rel_deg": -50.0,
+   "skull_or_spine_mm": -2.85,
+   "lethal_mm": -2.85,
+   "nearest_lethal_structure": "bone",
+   "centreline_enters": [
+    "bone",
+    "deep_soft"
+   ],
+   "by_structure_mm": {
+    "brain": 18.17,
+    "vessel": 46.1,
+    "bone": -2.85,
+    "airway": 57.15,
+    "eye": -2.56,
+    "deep_soft": -2.85
+   }
+  },
+  {
+   "rel_deg": -45.0,
+   "skull_or_spine_mm": -2.85,
+   "lethal_mm": -2.85,
+   "nearest_lethal_structure": "bone",
+   "centreline_enters": [
+    "bone",
+    "deep_soft"
+   ],
+   "by_structure_mm": {
+    "brain": 17.74,
+    "vessel": 47.71,
+    "bone": -2.85,
+    "airway": 57.15,
+    "eye": -1.98,
+    "deep_soft": -2.85
+   }
+  },
+  {
+   "rel_deg": -40.0,
+   "skull_or_spine_mm": -2.85,
+   "lethal_mm": -2.85,
+   "nearest_lethal_structure": "bone",
+   "centreline_enters": [
+    "bone",
+    "deep_soft"
+   ],
+   "by_structure_mm": {
+    "brain": 17.72,
+    "vessel": 49.43,
+    "bone": -2.85,
+    "airway": 57.15,
+    "eye": -0.97,
+    "deep_soft": -2.85
+   }
+  },
+  {
+   "rel_deg": -35.0,
+   "skull_or_spine_mm": -2.85,
+   "lethal_mm": -2.85,
+   "nearest_lethal_structure": "bone",
+   "centreline_enters": [
+    "bone",
+    "deep_soft"
+   ],
+   "by_structure_mm": {
+    "brain": 18.06,
+    "vessel": 50.74,
+    "bone": -2.85,
+    "airway": 57.15,
+    "eye": 0.69,
+    "deep_soft": -2.85
+   }
+  },
+  {
+   "rel_deg": -30.0,
+   "skull_or_spine_mm": -2.85,
+   "lethal_mm": -2.85,
+   "nearest_lethal_structure": "bone",
+   "centreline_enters": [
+    "bone",
+    "deep_soft"
+   ],
+   "by_structure_mm": {
+    "brain": 18.56,
+    "vessel": 52.07,
+    "bone": -2.85,
+    "airway": 57.15,
+    "eye": 3.22,
+    "deep_soft": -2.85
+   }
+  },
+  {
+   "rel_deg": -25.0,
+   "skull_or_spine_mm": -2.85,
+   "lethal_mm": -2.85,
+   "nearest_lethal_structure": "bone",
+   "centreline_enters": [
+    "bone",
+    "deep_soft"
+   ],
+   "by_structure_mm": {
+    "brain": 19.06,
+    "vessel": 53.69,
+    "bone": -2.85,
+    "airway": 57.15,
+    "eye": 6.91,
+    "deep_soft": -2.85
+   }
+  },
+  {
+   "rel_deg": -20.0,
+   "skull_or_spine_mm": -0.66,
+   "lethal_mm": -2.08,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 19.7,
+    "vessel": 55.56,
+    "bone": -0.66,
+    "airway": 57.15,
+    "eye": 11.63,
+    "deep_soft": -2.08
+   }
+  },
+  {
+   "rel_deg": -15.0,
+   "skull_or_spine_mm": 1.77,
+   "lethal_mm": 0.63,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 20.81,
+    "vessel": 57.15,
+    "bone": 1.77,
+    "airway": 57.15,
+    "eye": 17.1,
+    "deep_soft": 0.63
+   }
+  },
+  {
+   "rel_deg": -10.0,
+   "skull_or_spine_mm": 4.27,
+   "lethal_mm": 3.46,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 22.39,
+    "vessel": 57.15,
+    "bone": 4.27,
+    "airway": 57.15,
+    "eye": 23.22,
+    "deep_soft": 3.46
+   }
+  },
+  {
+   "rel_deg": -5.0,
+   "skull_or_spine_mm": 5.08,
+   "lethal_mm": 2.14,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 23.69,
+    "vessel": 57.15,
+    "bone": 5.08,
+    "airway": 57.15,
+    "eye": 29.76,
+    "deep_soft": 2.14
+   }
+  },
+  {
+   "rel_deg": 0.0,
+   "skull_or_spine_mm": 5.06,
+   "lethal_mm": 1.35,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 24.78,
+    "vessel": 57.15,
+    "bone": 5.06,
+    "airway": 57.15,
+    "eye": 36.88,
+    "deep_soft": 1.35
+   }
+  },
+  {
+   "rel_deg": 5.0,
+   "skull_or_spine_mm": 5.46,
+   "lethal_mm": 1.17,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 25.29,
+    "vessel": 57.15,
+    "bone": 5.46,
+    "airway": 57.15,
+    "eye": 44.42,
+    "deep_soft": 1.17
+   }
+  },
+  {
+   "rel_deg": 10.0,
+   "skull_or_spine_mm": 6.08,
+   "lethal_mm": 1.62,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 24.11,
+    "vessel": 57.15,
+    "bone": 6.08,
+    "airway": 57.15,
+    "eye": 51.81,
+    "deep_soft": 1.62
+   }
+  },
+  {
+   "rel_deg": 15.0,
+   "skull_or_spine_mm": 7.16,
+   "lethal_mm": 2.67,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 22.31,
+    "vessel": 57.15,
+    "bone": 7.16,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": 2.67
+   }
+  },
+  {
+   "rel_deg": 20.0,
+   "skull_or_spine_mm": 8.95,
+   "lethal_mm": 4.29,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 20.78,
+    "vessel": 57.15,
+    "bone": 8.95,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": 4.29
+   }
+  },
+  {
+   "rel_deg": 25.0,
+   "skull_or_spine_mm": 9.48,
+   "lethal_mm": 6.48,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 19.62,
+    "vessel": 57.15,
+    "bone": 9.48,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": 6.48
+   }
+  },
+  {
+   "rel_deg": 30.0,
+   "skull_or_spine_mm": 7.93,
+   "lethal_mm": 6.65,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 18.95,
+    "vessel": 57.15,
+    "bone": 7.93,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": 6.65
+   }
+  },
+  {
+   "rel_deg": 35.0,
+   "skull_or_spine_mm": 6.74,
+   "lethal_mm": 5.49,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 18.63,
+    "vessel": 57.15,
+    "bone": 6.74,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": 5.49
+   }
+  },
+  {
+   "rel_deg": 40.0,
+   "skull_or_spine_mm": 5.99,
+   "lethal_mm": 3.86,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 18.6,
+    "vessel": 57.15,
+    "bone": 5.99,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": 3.86
+   }
+  },
+  {
+   "rel_deg": 45.0,
+   "skull_or_spine_mm": 5.12,
+   "lethal_mm": 1.93,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 17.32,
+    "vessel": 57.15,
+    "bone": 5.12,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": 1.93
+   }
+  },
+  {
+   "rel_deg": 50.0,
+   "skull_or_spine_mm": 4.79,
+   "lethal_mm": 0.56,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 16.11,
+    "vessel": 57.15,
+    "bone": 4.79,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": 0.56
+   }
+  },
+  {
+   "rel_deg": 55.0,
+   "skull_or_spine_mm": 4.89,
+   "lethal_mm": -0.61,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 15.6,
+    "vessel": 57.15,
+    "bone": 4.89,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": -0.61
+   }
+  },
+  {
+   "rel_deg": 60.0,
+   "skull_or_spine_mm": 5.05,
+   "lethal_mm": -1.44,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 15.47,
+    "vessel": 57.15,
+    "bone": 5.05,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": -1.44
+   }
+  },
+  {
+   "rel_deg": 65.0,
+   "skull_or_spine_mm": 5.42,
+   "lethal_mm": -2.28,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 14.81,
+    "vessel": 57.15,
+    "bone": 5.42,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": -2.28
+   }
+  },
+  {
+   "rel_deg": 70.0,
+   "skull_or_spine_mm": 5.47,
+   "lethal_mm": -2.85,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [
+    "deep_soft"
+   ],
+   "by_structure_mm": {
+    "brain": 14.06,
+    "vessel": 57.15,
+    "bone": 5.47,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": -2.85
+   }
+  },
+  {
+   "rel_deg": 75.0,
+   "skull_or_spine_mm": 5.38,
+   "lethal_mm": -2.85,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [
+    "deep_soft"
+   ],
+   "by_structure_mm": {
+    "brain": 13.6,
+    "vessel": 57.15,
+    "bone": 5.38,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": -2.85
+   }
+  },
+  {
+   "rel_deg": 80.0,
+   "skull_or_spine_mm": 5.36,
+   "lethal_mm": -2.85,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [
+    "deep_soft"
+   ],
+   "by_structure_mm": {
+    "brain": 13.31,
+    "vessel": 57.15,
+    "bone": 5.36,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": -2.85
+   }
+  },
+  {
+   "rel_deg": 85.0,
+   "skull_or_spine_mm": 5.71,
+   "lethal_mm": -2.85,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [
+    "deep_soft"
+   ],
+   "by_structure_mm": {
+    "brain": 13.47,
+    "vessel": 57.15,
+    "bone": 5.71,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": -2.85
+   }
+  },
+  {
+   "rel_deg": 90.0,
+   "skull_or_spine_mm": 5.99,
+   "lethal_mm": -2.85,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [
+    "deep_soft"
+   ],
+   "by_structure_mm": {
+    "brain": 14.13,
+    "vessel": 57.15,
+    "bone": 5.99,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": -2.85
+   }
+  },
+  {
+   "rel_deg": 95.0,
+   "skull_or_spine_mm": 5.73,
+   "lethal_mm": -2.85,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [
+    "deep_soft"
+   ],
+   "by_structure_mm": {
+    "brain": 13.91,
+    "vessel": 57.15,
+    "bone": 5.73,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": -2.85
+   }
+  },
+  {
+   "rel_deg": 100.0,
+   "skull_or_spine_mm": 5.37,
+   "lethal_mm": -2.85,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [
+    "deep_soft"
+   ],
+   "by_structure_mm": {
+    "brain": 13.6,
+    "vessel": 57.15,
+    "bone": 5.37,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": -2.85
+   }
+  },
+  {
+   "rel_deg": 105.0,
+   "skull_or_spine_mm": 5.39,
+   "lethal_mm": -2.85,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [
+    "deep_soft"
+   ],
+   "by_structure_mm": {
+    "brain": 13.78,
+    "vessel": 57.15,
+    "bone": 5.39,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": -2.85
+   }
+  },
+  {
+   "rel_deg": 110.0,
+   "skull_or_spine_mm": 5.42,
+   "lethal_mm": -2.85,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [
+    "deep_soft"
+   ],
+   "by_structure_mm": {
+    "brain": 14.46,
+    "vessel": 57.15,
+    "bone": 5.42,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": -2.85
+   }
+  },
+  {
+   "rel_deg": 115.0,
+   "skull_or_spine_mm": 5.43,
+   "lethal_mm": -2.58,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 14.77,
+    "vessel": 57.15,
+    "bone": 5.43,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": -2.58
+   }
+  },
+  {
+   "rel_deg": 120.0,
+   "skull_or_spine_mm": 5.03,
+   "lethal_mm": -1.81,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 15.28,
+    "vessel": 57.15,
+    "bone": 5.03,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": -1.81
+   }
+  },
+  {
+   "rel_deg": 125.0,
+   "skull_or_spine_mm": 4.9,
+   "lethal_mm": -1.02,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 16.24,
+    "vessel": 57.15,
+    "bone": 4.9,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": -1.02
+   }
+  },
+  {
+   "rel_deg": 130.0,
+   "skull_or_spine_mm": 5.23,
+   "lethal_mm": 0.09,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 16.52,
+    "vessel": 57.15,
+    "bone": 5.23,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": 0.09
+   }
+  },
+  {
+   "rel_deg": 135.0,
+   "skull_or_spine_mm": 5.33,
+   "lethal_mm": 1.4,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 17.27,
+    "vessel": 57.15,
+    "bone": 5.33,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": 1.4
+   }
+  },
+  {
+   "rel_deg": 140.0,
+   "skull_or_spine_mm": 5.72,
+   "lethal_mm": 3.3,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 18.4,
+    "vessel": 57.15,
+    "bone": 5.72,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": 3.3
+   }
+  },
+  {
+   "rel_deg": 145.0,
+   "skull_or_spine_mm": 6.61,
+   "lethal_mm": 4.93,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 18.91,
+    "vessel": 57.15,
+    "bone": 6.61,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": 4.93
+   }
+  },
+  {
+   "rel_deg": 150.0,
+   "skull_or_spine_mm": 7.71,
+   "lethal_mm": 6.06,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 19.13,
+    "vessel": 57.15,
+    "bone": 7.71,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": 6.06
+   }
+  },
+  {
+   "rel_deg": 155.0,
+   "skull_or_spine_mm": 9.26,
+   "lethal_mm": 6.2,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 19.6,
+    "vessel": 57.15,
+    "bone": 9.26,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": 6.2
+   }
+  },
+  {
+   "rel_deg": 160.0,
+   "skull_or_spine_mm": 10.69,
+   "lethal_mm": 3.92,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 20.72,
+    "vessel": 57.15,
+    "bone": 10.69,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": 3.92
+   }
+  },
+  {
+   "rel_deg": 165.0,
+   "skull_or_spine_mm": 8.76,
+   "lethal_mm": 2.22,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 22.11,
+    "vessel": 57.15,
+    "bone": 8.76,
+    "airway": 57.15,
+    "eye": 57.15,
+    "deep_soft": 2.22
+   }
+  },
+  {
+   "rel_deg": 170.0,
+   "skull_or_spine_mm": 6.95,
+   "lethal_mm": 1.1,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 23.77,
+    "vessel": 57.15,
+    "bone": 6.95,
+    "airway": 57.15,
+    "eye": 52.37,
+    "deep_soft": 1.1
+   }
+  },
+  {
+   "rel_deg": 175.0,
+   "skull_or_spine_mm": 5.74,
+   "lethal_mm": 0.59,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 25.17,
+    "vessel": 57.15,
+    "bone": 5.74,
+    "airway": 57.15,
+    "eye": 45.22,
+    "deep_soft": 0.59
+   }
+  },
+  {
+   "rel_deg": 180.0,
+   "skull_or_spine_mm": 5.13,
+   "lethal_mm": 0.7,
+   "nearest_lethal_structure": "deep_soft",
+   "centreline_enters": [],
+   "by_structure_mm": {
+    "brain": 25.24,
+    "vessel": 57.15,
+    "bone": 5.13,
+    "airway": 57.15,
+    "eye": 38.36,
+    "deep_soft": 0.7
+   }
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<canvas id="gl" width="1520" height="1520"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+// Renders Trump's head as Crooks's rifle saw it, in the exact frame of the 3D thread's hit maps
+// assets/dashboard/face_map_rel10.json: orthographic along the line of fire, 380 mm wide, centred on the aim point, the middle of the skull).
+// Posing copies Only the Ear (infographics/01-ear-shot/template.html, init3D).
+const P = new URLSearchParams(location.search), REL = +(P.get('rel') || 10), MODE = P.get('mode') || 'face';
+const MODEL = { pivot_mm: [0, -30, -15], fire_dir_torso: [0.9999, -0.014, 0.0] };
+const NECK_CUT = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 140)];
+(async () => {
+  const glc = document.getElementById('gl');
+  const r = new THREE.WebGLRenderer({ canvas: glc, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.localClippingEnabled = true; r.setClearColor(0, 0); r.outputEncoding = THREE.sRGBEncoding;
+  const scene = new THREE.Scene();
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const key = new THREE.DirectionalLight(0xffffff, 0.75); key.position.set(-900, 700, 400); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(-300, 100, -600); scene.add(fill);
+  const pivot = new THREE.Vector3(...MODEL.pivot_mm);
+  const hp = new THREE.Group(); hp.position.copy(pivot); scene.add(hp);
+  const hi = new THREE.Group(); hi.position.copy(pivot).multiplyScalar(-1); hp.add(hi);
+  const loader = new THREE.GLTFLoader();
+  const load = async u => { const t = (await (await fetch(u)).text()).trim(); const b = atob(t); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Promise((res, rej) => loader.parse(a.buffer, '', res, rej)); };
+  const [gl, hair] = await Promise.all([load('head_model.glb.txt'), load('hair.glb.txt')]);
+  const parts = {};
+  [gl.scene, hair.scene].forEach(root => root.traverse(o => { if (o.isMesh) parts[o.name] = o; }));
+  for (const [name, m] of Object.entries(parts)) {
+    m.updateWorldMatrix(true, false); m.geometry.applyMatrix4(m.matrixWorld.clone());
+    m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1);
+    if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
+    if (name === 'hair') m.material = new THREE.MeshLambertMaterial({ color: new THREE.Color(0xd8bd78).convertSRGBToLinear(), side: THREE.DoubleSide });
+    else m.material = new THREE.MeshLambertMaterial({ map: (m.material && m.material.map) || null, color: (m.material && m.material.map) ? 0xffffff : new THREE.Color(0.93, 0.72, 0.6), side: THREE.DoubleSide });
+    m.material.clippingPlanes = NECK_CUT;
+    const outside = ['skin', 'ear_right', 'ear_left', 'hair'];
+    if (name !== 'suit' && outside.includes(name)) hi.add(m);
+    else if (name === 'skull') { m.visible = false; hi.add(m); }
+  }
+  hp.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -(90 - REL) * Math.PI / 180); hp.updateMatrixWorld(true);
+  parts.skull.visible = true; const box = new THREE.Box3().setFromObject(parts.skull), c = box.getCenter(new THREE.Vector3()); parts.skull.visible = false;
+  const fire = new THREE.Vector3(...MODEL.fire_dir_torso).normalize();
+  const cam = new THREE.OrthographicCamera(-190, 190, 190, -190, 1, 5000);
+  cam.position.copy(c).addScaledVector(fire, -2000); cam.up.set(0, 1, 0); cam.lookAt(c);
+  r.render(scene, cam);
+  window.DONE = glc.toDataURL('image/png');
+})().catch(e => { window.DONE = 'ERR ' + e; });
+</script></body></html>

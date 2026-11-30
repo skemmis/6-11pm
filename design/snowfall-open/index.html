@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snow Fall Open Mock</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,300;8..60,400&family=Libre+Franklin:wght@400;500&display=swap">
+<style>
+:root{--paper:#fff;--ink:#121212;--muted:#5a5a5a;--bar:#e2e2e2;
+  --serif:"Source Serif 4",Georgia,serif;--sans:"Libre Franklin",Arial,sans-serif}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+.bar{position:fixed;top:0;left:0;right:0;height:45px;background:#fff;display:flex;align-items:center;
+  padding:0 16px;box-shadow:0 1px 3px rgba(0,0,0,.18);z-index:3;font:400 19px/1 var(--serif)}
+.hero{position:relative;height:100vh;overflow:hidden;background:#d9dadb}
+.hero video,.hero img{position:absolute;inset:45px 0 0 0;width:100%;height:calc(100% - 45px);object-fit:cover}
+.hero::after{content:'';position:absolute;inset:45px 0 0 0;pointer-events:none;
+  background:radial-gradient(ellipse 55% 60% at 74% 34%,rgba(246,245,242,.86),rgba(246,245,242,.5) 50%,rgba(246,245,242,0) 80%)}
+.hero::before{content:'';position:absolute;inset:45px 0 auto 0;height:22%;z-index:1;pointer-events:none;
+  background:linear-gradient(rgba(236,236,234,.95),rgba(236,236,234,0))}
+.title{position:absolute;right:10%;top:20%;width:min(32rem,44%);text-align:center;z-index:2}
+@media (max-width:700px){.title{left:16px;right:16px;width:auto;top:16%}.hero::after{background:linear-gradient(rgba(246,245,242,.9),rgba(246,245,242,.6) 55%,rgba(246,245,242,0) 80%)}}
+.title h1{font:400 clamp(40px,5.2vw,76px)/1.02 var(--serif);margin:0;letter-spacing:-.01em;color:#141414}
+.title h2{font:300 clamp(18px,1.8vw,27px)/1.25 var(--serif);margin:.45em 0 0;color:#4d4d4d}
+.title hr{width:64px;border:0;border-top:2px solid #333;margin:22px auto 18px}
+.title p{font:400 14px/1 var(--sans);margin:0;color:#333}
+.title p b{font-weight:500;letter-spacing:.02em;text-transform:uppercase}
+.body{max-width:630px;margin:0 auto;padding:64px 16px 120px;font:400 18px/1.7 Georgia,serif}
+.body .ph{color:#888;font-style:italic}
+</style>
+<div class="bar">Is Trump Trapped in a Time Loop?</div>
+<section class="hero">
+  <video src="open.mp4" poster="poster.jpg" autoplay muted loop playsinline></video>
+  <div class="title">
+    <h1>Is Trump Trapped in a Time Loop?</h1>
+    <h2>A Pulitzer-worthy analysis</h2>
+    <hr>
+    <p>By <b>Sam</b></p>
+  </div>
+</section>
+<div class="body"><p class="ph">[Sam's opening paragraph]</p></div>

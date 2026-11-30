@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snow Fall Open Mock</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,300;8..60,400&family=Libre+Franklin:wght@400;500&display=swap">
+<style>
+:root{--paper:#fff;--ink:#121212;--muted:#5a5a5a;--bar:#e2e2e2;
+  --serif:"Source Serif 4",Georgia,serif;--sans:"Libre Franklin",Arial,sans-serif}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+.bar{position:fixed;top:0;left:0;right:0;height:45px;background:#fff;display:flex;align-items:center;
+  padding:0 16px;box-shadow:0 1px 3px rgba(0,0,0,.18);z-index:3;font:400 19px/1 var(--serif)}
+.hero{position:relative;height:100vh;overflow:hidden;background:#d9dadb}
+.hero video,.hero img{position:absolute;inset:45px 0 0 0;width:100%;height:calc(100% - 45px);object-fit:cover}
+.hero{background:linear-gradient(#0b58a0,#2f7cc1 80%,#3a85c9)}
+@media (min-width:701px){
+ .hero img{--h:calc(100vh - 45px);height:var(--h);width:calc(var(--h) * 1.7778);
+  left:calc(30vw - var(--h) * 0.853);right:auto;object-fit:fill;
+  -webkit-mask-image:linear-gradient(90deg,#000 84%,transparent 94%);mask-image:linear-gradient(90deg,#000 84%,transparent 94%)}
+}
+.title{position:absolute;right:3%;top:14%;width:min(26rem,29%);text-align:center;z-index:2;color:#fff}
+@media (max-width:700px){.hero img{object-position:42% 0}.title{left:16px;right:16px;width:auto;top:auto;bottom:6%;text-shadow:0 1px 12px rgba(0,0,0,.5)}}
+.title h1{font:400 clamp(40px,4.4vw,64px)/1.02 var(--serif);margin:0;letter-spacing:-.01em;color:#fff}
+.title h2{font:300 clamp(18px,1.8vw,27px)/1.25 var(--serif);margin:.45em 0 0;color:rgba(255,255,255,.85)}
+.title hr{width:64px;border:0;border-top:2px solid rgba(255,255,255,.8);margin:22px auto 18px}
+.title p{font:400 14px/1 var(--sans);margin:0;color:#fff}
+.title p b{font-weight:500;letter-spacing:.02em;text-transform:uppercase}
+.body{max-width:630px;margin:0 auto;padding:64px 16px 120px;font:400 18px/1.7 Georgia,serif}
+.body .ph{color:#888;font-style:italic}
+
+.pic{position:absolute;inset:45px 0 0 0;background:linear-gradient(#0b58a0,#2f7cc1 80%,#3a85c9);overflow:hidden}
+.pic img{top:0!important}
+@media (max-width:700px){.pic img{inset:0!important;height:100%!important}}
+.v-neg .pic{filter:invert(1)}
+.v-xray .pic{filter:grayscale(1) invert(1) contrast(1.25) brightness(.9)}
+.v-xray .title,.v-xray .title h1{color:#111}.v-xray .title h2{color:#333}.v-xray .title hr{border-color:#222}.v-xray .title p{color:#111;text-shadow:none}
+.v-night .pic{filter:grayscale(.9) brightness(.5) contrast(1.4)}
+.v-blood .pic{filter:grayscale(1) sepia(1) hue-rotate(-35deg) saturate(3) brightness(.55) contrast(1.35)}
+.v-glow .pic{background:linear-gradient(#171717,#262626 60%,#303030)}
+</style>
+<script>document.documentElement.className='v-'+(location.hash.slice(1)||'none')</script>
+<div class="bar">Is Trump Trapped in a Time Loop?</div>
+<section class="hero">
+  <div class="pic"><img src="fist.jpg" alt=""></div>
+  <div class="title">
+    <h1>Is Trump Trapped in a Time Loop?</h1>
+    <h2>A Pulitzer-worthy analysis</h2>
+    <hr>
+    <p>By <b>Sam</b></p>
+  </div>
+</section>
+<div class="body"><p class="ph">[Sam's opening paragraph]</p></div>
+<script>if(location.hash=='#glow')document.querySelector('.pic img').src='fist-glow.jpg'</script>

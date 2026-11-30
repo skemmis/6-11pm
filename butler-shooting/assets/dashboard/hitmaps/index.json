@@ -1,0 +1,453 @@
+{
+ "what": "Shooter's-eye outcome maps. Each pixel is one bullet path along the line of fire; its value is the index into `codes` of what that bullet would do.",
+ "codes": [
+  "miss",
+  "miss_hair",
+  "ear_only_right",
+  "ear_only_left",
+  "graze_skin",
+  "arm",
+  "brain",
+  "vessel",
+  "bone",
+  "airway",
+  "eye",
+  "torso",
+  "deep_soft"
+ ],
+ "bucket_of_code": {
+  "miss": "miss",
+  "miss_hair": "miss",
+  "ear_only_right": "grazed",
+  "ear_only_left": "grazed",
+  "graze_skin": "grazed",
+  "arm": "arm",
+  "brain": "killed_or_wounded",
+  "vessel": "killed_or_wounded",
+  "bone": "killed_or_wounded",
+  "airway": "killed_or_wounded",
+  "eye": "killed_or_wounded",
+  "torso": "killed_or_wounded",
+  "deep_soft": "killed_or_wounded"
+ },
+ "image_plane": "Orthographic view along the line of fire. Pixel column 0 is the shooter's left edge (u = -half_width), row 0 is the top (v = +half_width). u points to the shooter's right, v up. The image centre is 25 mm below the centre of the skull.",
+ "graze_depth_mm": 3.0,
+ "maps": [
+  {
+   "rel_deg": 0.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+000.png",
+   "overlay": "overlay_rel+000.png",
+   "render": "render_rel+000.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 5.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+005.png",
+   "overlay": "overlay_rel+005.png",
+   "render": "render_rel+005.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 10.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+010.png",
+   "overlay": "overlay_rel+010.png",
+   "render": "render_rel+010.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 15.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+015.png",
+   "overlay": "overlay_rel+015.png",
+   "render": "render_rel+015.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 20.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+020.png",
+   "overlay": "overlay_rel+020.png",
+   "render": "render_rel+020.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 25.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+025.png",
+   "overlay": "overlay_rel+025.png",
+   "render": "render_rel+025.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 30.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+030.png",
+   "overlay": "overlay_rel+030.png",
+   "render": "render_rel+030.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 35.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+035.png",
+   "overlay": "overlay_rel+035.png",
+   "render": "render_rel+035.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 40.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+040.png",
+   "overlay": "overlay_rel+040.png",
+   "render": "render_rel+040.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 45.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+045.png",
+   "overlay": "overlay_rel+045.png",
+   "render": "render_rel+045.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 50.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+050.png",
+   "overlay": "overlay_rel+050.png",
+   "render": "render_rel+050.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 60.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+060.png",
+   "overlay": "overlay_rel+060.png",
+   "render": "render_rel+060.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 70.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+070.png",
+   "overlay": "overlay_rel+070.png",
+   "render": "render_rel+070.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 80.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+080.png",
+   "overlay": "overlay_rel+080.png",
+   "render": "render_rel+080.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 90.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+090.png",
+   "overlay": "overlay_rel+090.png",
+   "render": "render_rel+090.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 100.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+100.png",
+   "overlay": "overlay_rel+100.png",
+   "render": "render_rel+100.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 110.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+110.png",
+   "overlay": "overlay_rel+110.png",
+   "render": "render_rel+110.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 120.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+120.png",
+   "overlay": "overlay_rel+120.png",
+   "render": "render_rel+120.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 130.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+130.png",
+   "overlay": "overlay_rel+130.png",
+   "render": "render_rel+130.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 140.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+140.png",
+   "overlay": "overlay_rel+140.png",
+   "render": "render_rel+140.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 150.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+150.png",
+   "overlay": "overlay_rel+150.png",
+   "render": "render_rel+150.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 160.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+160.png",
+   "overlay": "overlay_rel+160.png",
+   "render": "render_rel+160.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 170.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+170.png",
+   "overlay": "overlay_rel+170.png",
+   "render": "render_rel+170.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": 180.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel+180.png",
+   "overlay": "overlay_rel+180.png",
+   "render": "render_rel+180.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": -5.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel-005.png",
+   "overlay": "overlay_rel-005.png",
+   "render": "render_rel-005.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": -10.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel-010.png",
+   "overlay": "overlay_rel-010.png",
+   "render": "render_rel-010.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": -15.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel-015.png",
+   "overlay": "overlay_rel-015.png",
+   "render": "render_rel-015.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": -20.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel-020.png",
+   "overlay": "overlay_rel-020.png",
+   "render": "render_rel-020.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": -30.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel-030.png",
+   "overlay": "overlay_rel-030.png",
+   "render": "render_rel-030.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": -40.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel-040.png",
+   "overlay": "overlay_rel-040.png",
+   "render": "render_rel-040.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": -50.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel-050.png",
+   "overlay": "overlay_rel-050.png",
+   "render": "render_rel-050.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  },
+  {
+   "rel_deg": -60.0,
+   "pitch_deg": 0.0,
+   "codes": "codes_rel-060.png",
+   "overlay": "overlay_rel-060.png",
+   "render": "render_rel-060.png",
+   "half_width_mm": 150.0,
+   "pixels": 420,
+   "aim_point_uv_mm": [
+    0.0,
+    24.997563100232608
+   ]
+  }
+ ]
+}

@@ -1,0 +1,3 @@
+## The ear by area
+Methodology:
+The coloured map shows Trump's head as the shooter's rifle saw it at the first shot, with his face 10 degrees short of the rifle and his head level. Each half-millimetre is coloured by what a bullet passing there would do, under the same rules as our simulation: a hit on the ear alone, a serious wound or death (which here includes a graze of the outer 3 mm of skin), or a miss. The circle has a radius of 19 cm around the aim point; half of all the shots we simulated landed inside it, using published marksmanship data for soldiers firing red-dot rifles. The shares in the pie are shares of area, not odds. The head is a 3D likeness by the Sketchfab artist shortlan.

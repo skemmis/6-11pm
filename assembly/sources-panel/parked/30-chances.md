@@ -1,0 +1,5 @@
+## What are the chances?
+Trump's head is a likeness by the Sketchfab artist shortlan, with skull, brain and blood vessels from the BodyParts3D anatomy database.
+Methodology:
+We drew the path through the middle of the spot where a bullet hits only his right ear, with his head turned as it was at the shot; it drops slightly in flight and stays fixed while his head turns. We measured that turn from the camera five times a second, checked it against the wound (a shift of about 1 degree) and smoothed it; where the broadcast cut away, the head holds its last position. The camera cannot show whether he nodded or tilted, so we assume his head was level. A bullet that touches any skin of his head or neck other than the ear, or anything deeper, counts as a serious wound or death; most such moments here are a bullet cutting through the back or side of his scalp.
+With his face 10 degrees short of the rifle, as the camera shows at the shot, the bullet's edge passed 6.1 mm from his skull and 0.7 mm from the skin of his scalp.

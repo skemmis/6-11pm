@@ -1,0 +1,7 @@
+## Did it matter?
+Chart 1 (the evening of July 13): Price of "Trump wins" on Polymarket, noon July 13 to noon July 14, Eastern time. We smoothed it over about 15 minutes to remove half-cent jumps between buying and selling prices, stopping at the shot so the line does not rise early.
+Chart 2 (the three events): Polymarket, smoothed over about 15 minutes, with the smoothing stopped at each event. Event start: debate 9 p.m. June 27; first shot 6:11 p.m. July 13; Biden's announcement 1:46 p.m. July 21, all Eastern time.
+Methodology:
+Prices come from Polymarket's public history for "Presidential Election Winner 2024," a market on which traders wagered about $3.7 billion. Around the debate, the shooting and Biden's withdrawal we used minute-by-minute prices, which agree with the ten-minute prices at every moment we quote.
+In 2024 Polymarket ran offshore and took bets in cryptocurrency, so its traders did not resemble American voters, and later that year a few huge bettors moved its prices. A price records what traders believed, not why. That they waited for news that Trump was alive is our inference. Turning the 10-point move into votes needs an assumption. We assumed traders saw Trump's final margin as uncertain by about 3.5 points either way; then lifting his chance from 59.5 to 69.5 percent amounts to expecting him to win by about 1 point more, or 0.7 to 1.4 points if that uncertainty is 2.5 to 5 points.
+Poll figures compare each firm's last poll after the June 27 debate with its first after the shooting.

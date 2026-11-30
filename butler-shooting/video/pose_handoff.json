@@ -1,0 +1,215 @@
+{
+ "what_this_is": "Handoff from the video sync and head pose thread to the 3D head model thread: the head pose at the instant the first bullet reached Trump, the camera viewpoints, and the synced frames. Angles in degrees.",
+ "head_frame": "The 3D thread's head frame: millimetres, x toward his left ear, y up, z out through his face, origin at mid-porion. A unit vector in this frame gives a direction from his head.",
+ "instant": "The bullet passing his head, taken as the supersonic crack on the podium microphone. The muzzle fired 0.14 s earlier.",
+ "pose_relative_to_rifle": {
+  "yaw": {
+   "definition": "Bearing from his head to the rifle minus the bearing his face pointed, measured clockwise seen from above. 0 means his face pointed straight at the rifle. Positive means the rifle sat to his right of his nose (90 would put his right ear toward the rifle). Negative means he had turned his face past the rifle line toward his right, so the rifle sat to the left of his nose. Same sign as rel in the 3D thread's sim3d.py.",
+   "mean": 9.6,
+   "sd": 12.2,
+   "p5": -10.4,
+   "p50": 9.6,
+   "p95": 29.7,
+   "p_abs_lt_35": 0.981,
+   "possible_bias": "On untextured renders of the bust at known turns of 60 and 75 degrees, the network read 5 to 7 degrees too much turn. If the same bias held on the footage, the true yaw would be about 5 degrees more positive (about +15 instead of +10). The renders are unlike real video, so this correction was not applied; the stated spread already includes a 5 degree shared model error.",
+   "cameras": "RSBN camera only (decision by Sam, 2026-10-13). The pool camera is lower resolution and the microphone hid his face in most frames near the shot.",
+   "geometry": "Camera bearing 289.1 +/- 9 and rifle bearing 18.8 +/- 2.5 from the Opening scene thread's camera solve (scene/camera_solve.json, 2026-10-14), replacing the assumed 294 +/- 8.6 and 3 +/- 8.",
+   "previous": "Before the camera solve this file gave -11.1 (sd 14.1, 90% -34.3 to +12.1)."
+  },
+  "pitch": {
+   "definition": "Chin up positive, about his ear-to-ear axis, relative to the horizontal.",
+   "value": 0.0,
+   "sd": 15.0,
+   "status": "Not resolved. The network reads the face axis about 9 degrees above the camera ray in both cameras. A sign check on renders showed that a chin-up head reads lower, not higher, so the footage hints at a slightly lowered chin, but near profile the network mixes pitch with roll by 10 degrees or more. Treat pitch as 0 with a 15 degree spread."
+  },
+  "roll": {
+   "definition": "Head tilt toward his right shoulder positive, about the face axis.",
+   "value": 0.0,
+   "sd": 15.0,
+   "status": "Not resolved. The two cameras read -5 and -12 degrees in the network's frame, but the render check showed the network's roll near profile is unreliable and its sign is not established. Treat roll as 0 with a 15 degree spread."
+  }
+ },
+ "unit_vectors_head_frame_at_median": {
+  "toward_rifle": [
+   0.1918,
+   0.0,
+   0.9814
+  ],
+  "rifle_note": "Horizontal only. The rifle's height above his head (near-level shot, roof about 133 m away) belongs to the 3D thread's geometry; add that elevation angle to y.",
+  "toward_rsbn_camera": [
+   0.985,
+   0.0,
+   0.1724
+  ],
+  "camera_note": "The RSBN camera sat 80.1 degrees to his left of his nose (smoothed track at the arrival frame). Rendering the model from this direction reproduces the RSBN view. The camera looked at him nearly level; its height above him was not measured, so use 0 to 5 degrees of camera elevation. It used a long telephoto lens from a distant riser, so an orthographic or very long lens render matches it."
+ },
+ "world_frame": {
+  "definition": "Compass bearings in degrees clockwise from true north, measured from Trump's head.",
+  "face_bearing": {
+   "p5": 349.5,
+   "p50": 9.2,
+   "p95": 28.8
+  },
+  "rifle_bearing": {
+   "value": 18.8,
+   "sd": 2.5,
+   "source": "Opening scene thread's camera solve (scene/camera_solve.json): Crooks prone on the ridge of the southernmost AGR roof, 139 m away, from the 2019 lidar."
+  },
+  "camera_bearing": {
+   "value": 289.1,
+   "sd": 9.0,
+   "source": "Opening scene thread's camera solve: the RSBN camera on the riser 32 m away on the stage's centre line; the sd covers where on the 9 m riser it stood."
+  },
+  "to_head_frame": "A direction at bearing b lies at delta = b - face_bearing to his right; in the head frame it is (-sin delta, 0, cos delta)."
+ },
+ "synced_frames": {
+  "rsbn_main": {
+   "description": "RSBN broadcast camera (YouTube vDxodBcJNgQ, Internet Archive item youtube-vDxodBcJNgQ)",
+   "source_file": "rsbn_main_vDxod.webm",
+   "fps": 30.0,
+   "crack1_time_s": 501.317,
+   "shot1_frame_number": 15039,
+   "shot1_timestamp_s": 501.3,
+   "frames": [
+    {
+     "frame_number": 15037,
+     "timestamp_s": 501.2333,
+     "t_rel_arrival_s": -0.0837,
+     "file": "/mnt/project-files/butler-shooting/video/frames/rsbn_main_frame015037.png"
+    },
+    {
+     "frame_number": 15038,
+     "timestamp_s": 501.2667,
+     "t_rel_arrival_s": -0.0503,
+     "file": "/mnt/project-files/butler-shooting/video/frames/rsbn_main_frame015038.png"
+    },
+    {
+     "frame_number": 15039,
+     "timestamp_s": 501.3,
+     "t_rel_arrival_s": -0.017,
+     "file": "/mnt/project-files/butler-shooting/video/frames/rsbn_main_frame015039.png"
+    },
+    {
+     "frame_number": 15040,
+     "timestamp_s": 501.3333,
+     "t_rel_arrival_s": 0.0163,
+     "file": "/mnt/project-files/butler-shooting/video/frames/rsbn_main_frame015040.png"
+    },
+    {
+     "frame_number": 15041,
+     "timestamp_s": 501.3667,
+     "t_rel_arrival_s": 0.0497,
+     "file": "/mnt/project-files/butler-shooting/video/frames/rsbn_main_frame015041.png"
+    },
+    {
+     "frame_number": 15042,
+     "timestamp_s": 501.4,
+     "t_rel_arrival_s": 0.083,
+     "file": "/mnt/project-files/butler-shooting/video/frames/rsbn_main_frame015042.png"
+    },
+    {
+     "frame_number": 15043,
+     "timestamp_s": 501.4333,
+     "t_rel_arrival_s": 0.1163,
+     "file": "/mnt/project-files/butler-shooting/video/frames/rsbn_main_frame015043.png"
+    }
+   ],
+   "note": "Clip frame 360 used for the pose at the bullet-arrival instant matches original frame 15039 pixel for pixel (mean difference 1.2 grey levels; neighbours 4.1 and 4.2). The crack falls 17 ms after that frame's timestamp, so the true arrival lies between frames 15039 and 15040."
+  },
+  "abc_pool": {
+   "description": "ABC News broadcast of the pool camera (Internet Archive copy, file abc_LAk6.webm)",
+   "source_file": "abc_LAk6.webm",
+   "fps": 29.97,
+   "crack1_time_s": 8.394,
+   "shot1_frame_number": 252,
+   "shot1_timestamp_s": 8.4084,
+   "frames": [
+    {
+     "frame_number": 249,
+     "timestamp_s": 8.3083,
+     "t_rel_arrival_s": -0.0857,
+     "file": "/mnt/project-files/butler-shooting/video/frames/abc_pool_frame000249.png"
+    },
+    {
+     "frame_number": 250,
+     "timestamp_s": 8.3417,
+     "t_rel_arrival_s": -0.0523,
+     "file": "/mnt/project-files/butler-shooting/video/frames/abc_pool_frame000250.png"
+    },
+    {
+     "frame_number": 251,
+     "timestamp_s": 8.375,
+     "t_rel_arrival_s": -0.019,
+     "file": "/mnt/project-files/butler-shooting/video/frames/abc_pool_frame000251.png"
+    },
+    {
+     "frame_number": 252,
+     "timestamp_s": 8.4084,
+     "t_rel_arrival_s": 0.0144,
+     "file": "/mnt/project-files/butler-shooting/video/frames/abc_pool_frame000252.png"
+    },
+    {
+     "frame_number": 253,
+     "timestamp_s": 8.4418,
+     "t_rel_arrival_s": 0.0478,
+     "file": "/mnt/project-files/butler-shooting/video/frames/abc_pool_frame000253.png"
+    },
+    {
+     "frame_number": 254,
+     "timestamp_s": 8.4751,
+     "t_rel_arrival_s": 0.0811,
+     "file": "/mnt/project-files/butler-shooting/video/frames/abc_pool_frame000254.png"
+    },
+    {
+     "frame_number": 255,
+     "timestamp_s": 8.5085,
+     "t_rel_arrival_s": 0.1145,
+     "file": "/mnt/project-files/butler-shooting/video/frames/abc_pool_frame000255.png"
+    }
+   ],
+   "note": "Clip frame 360 matches original frame 252 (mean difference 1.1 grey levels). The crack falls between frames 251 and 252."
+  },
+  "cspan_pool": {
+   "description": "C-SPAN live feed of the same pool camera (Internet Archive CSPAN_20240713_220300 recording)",
+   "source_file": "cspan_live.mp4",
+   "fps": 29.97,
+   "crack1_time_s": 553.427,
+   "shot1_frame_number": 16586,
+   "shot1_timestamp_s": 553.4195,
+   "frames": [
+    {
+     "frame_number": 16586,
+     "timestamp_s": 553.4195,
+     "t_rel_arrival_s": -0.0075,
+     "file": "/mnt/project-files/butler-shooting/video/frames/cspan_pool_frame016586.png"
+    }
+   ],
+   "note": "Same pool camera as ABC; 528x480, too small for pose. Frame chosen by the crack time, not checked pixel by pixel."
+  },
+  "rsbn_alt_wide": {
+   "description": "RSBN wide shot from behind the crowd (Rumble v54j12l, Internet Archive item RumbleEmbed-v54j12l)",
+   "source_file": "rsbn_alt_v54j12l.mp4",
+   "fps": 60.0,
+   "crack1_time_s": 6.594,
+   "shot1_frame_number": 396,
+   "shot1_timestamp_s": 6.6,
+   "frames": [
+    {
+     "frame_number": 396,
+     "timestamp_s": 6.6,
+     "t_rel_arrival_s": 0.006,
+     "file": "/mnt/project-files/butler-shooting/video/frames/rsbn_alt_wide_frame000396.png"
+    }
+   ],
+   "note": "Wide shot showing the stage, both screens and the water tower. Frame chosen by the crack time at 60 fps."
+  }
+ },
+ "other_files": {
+  "per_frame_series": "/mnt/project-files/butler-shooting/video/head_pose_series.csv",
+  "summary_and_monte_carlo": "/mnt/project-files/butler-shooting/video/head_pose_shot1.json",
+  "chart": "/mnt/project-files/butler-shooting/video/head_pose_vs_time.png",
+  "side_by_side_video": "/mnt/project-files/butler-shooting/video/side_by_side_shot1.mp4",
+  "side_by_side_stills": "/mnt/project-files/butler-shooting/video/side_by_side_stills.png",
+  "notes": "/mnt/project-files/butler-shooting/video/NOTES.md"
+ }
+}

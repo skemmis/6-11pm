@@ -1,0 +1,163 @@
+{
+ "origin_EN_elev": [
+  -45.58,
+  -54.19,
+  407.21
+ ],
+ "colours": {
+  "agr": "#c9d3dc",
+  "barns": "#8a3b34",
+  "buildings": "#cfcac0",
+  "trees": "#5f7350"
+ },
+ "agr_ids": [
+  "lidar:13",
+  "lidar:16",
+  "lidar:17",
+  "lidar:21",
+  "lidar:23",
+  "lidar:26"
+ ],
+ "boxes": [
+  {
+   "name": "stage",
+   "size": [
+    11,
+    1.5,
+    6.5
+   ],
+   "pos": [
+    2.435347692045834,
+    0.75,
+    0.9105391912746148
+   ],
+   "yaw": 69.5,
+   "colour": "#d9d2c5"
+  },
+  {
+   "name": "podium",
+   "size": [
+    0.83,
+    1.38,
+    0.5
+   ],
+   "pos": [
+    -0.3584651565350748,
+    2.19,
+    -0.32619431563147183
+   ],
+   "yaw": 69.5,
+   "colour": "#3f3a8f"
+  },
+  {
+   "name": "press_riser",
+   "size": [
+    9.1,
+    1.2,
+    4.4
+   ],
+   "pos": [
+    -30.4,
+    1.05,
+    -10.5
+   ],
+   "yaw": 69.5,
+   "colour": "#9aa7b4"
+  }
+ ],
+ "bleachers": [
+  {
+   "name": "north",
+   "poly_agent": [
+    [
+     8.47,
+     9.08
+    ],
+    [
+     6.37,
+     24.22
+    ],
+    [
+     10.97,
+     25.35
+    ],
+    [
+     15.81,
+     12.24
+    ]
+   ],
+   "rows": 8,
+   "height": 3.6,
+   "note": "Corey Comperatore was here (House Task Force figure 8)"
+  },
+  {
+   "name": "centre",
+   "poly_agent": [
+    [
+     3.67,
+     -11.06
+    ],
+    [
+     7.8,
+     1.95
+    ],
+    [
+     18.0,
+     -0.52
+    ],
+    [
+     15.2,
+     -13.9
+    ]
+   ],
+   "rows": 12,
+   "height": 5.0
+  },
+  {
+   "name": "south",
+   "poly_agent": [
+    [
+     -9.84,
+     -15.9
+    ],
+    [
+     0.68,
+     -13.74
+    ],
+    [
+     2.79,
+     -21.63
+    ],
+    [
+     -7.71,
+     -24.71
+    ]
+   ],
+   "rows": 9,
+   "height": 4.0,
+   "note": "David Dutch and James Copenhaver were here (figure 8)"
+  }
+ ],
+ "screens": [
+  {
+   "name": "screen_north",
+   "centre_agent": [
+    14.95,
+    20.15
+   ],
+   "width": 7.5,
+   "height": 4.2,
+   "bottom": 4.6
+  },
+  {
+   "name": "screen_south",
+   "centre_agent": [
+    -2.8,
+    -27.0
+   ],
+   "width": 7.5,
+   "height": 4.2,
+   "bottom": 4.6
+  }
+ ]
+}

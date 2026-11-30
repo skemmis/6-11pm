@@ -1,0 +1,386 @@
+<title>The chart minute</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="../../tokens.css">
+<script src="../../section.js"></script>
+<style>
+/* Layout: one picture per screen (design/LOOK.md). A full-screen sticky stage holds four pictures, only one shown at a time:
+   the setup drawing of his head, the head-angle timeline, the broadcast, and the overhead view. A short heading and one line sit
+   at the top left on paper, or on a dark scrim over the broadcast. Empty scroll steps drive it.
+   Type and colour follow the section contract (assembly/CONTRACT.md) and its tokens.css. The tokens are repeated below so the page also works opened on its own. */
+:root {
+  --paper: #f7f5f0; --paper-2: #ffffff; --ink-on-paper: #121212; --dim-on-paper: #5f5d58; --rule-on-paper: #e2e1dc; --shot: #e2432a; --ear: #2a78d6;
+  --font-head: "Libre Franklin", "Franklin Gothic Medium", "Helvetica Neue", Arial, sans-serif;
+  --font-text: "Newsreader", Georgia, "Times New Roman", serif;
+  --fs-h1: clamp(34px, 4.8vw, 68px); --fs-h2: clamp(24px, 2.6vw, 36px); --fs-text: clamp(18px, 1.35vw, 21px);
+  --fs-label: clamp(12px, 1.05vw, 14px); --fs-small: 12px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  /* this page's names for them. Red belongs to the bullet: here only the line to the rifle and the moment of the shot. */
+  --ground: var(--paper); --panel: var(--paper-2); --ink: var(--ink-on-paper); --muted: var(--dim-on-paper); --ink-3: #75736e; --rule: var(--rule-on-paper);
+  --track: var(--ink-on-paper); --track-faint: #cfccc4; --rifle: var(--shot); --zone: var(--ear); --screen: #8a8579; --screen-ink: #5f5d58;
+  --zone-fill: rgba(42,120,214,.14);
+  --lab: max(13px, var(--fs-label));
+}
+/* dark only when opened alone; inside the piece the charts sit on paper */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not(.in-spine) {
+  --ground: #161616; --panel: #1f1f1e; --ink: #f0efec; --muted: #c3c2b9; --ink-3: #9b9a93; --rule: #34332f;
+  --track: #f0efec; --track-faint: #4a4944; --rifle: #f0583c; --zone: #3987e5; --screen: #8f8a80; --screen-ink: #b4afa4;
+  --zone-fill: rgba(57,135,229,.2); color-scheme: dark; } }
+:root[data-theme="dark"]:not(.in-spine) {
+  --ground: #161616; --panel: #1f1f1e; --ink: #f0efec; --muted: #c3c2b9; --ink-3: #9b9a93; --rule: #34332f;
+  --track: #f0efec; --track-faint: #4a4944; --rifle: #f0583c; --zone: #3987e5; --screen: #8f8a80; --screen-ink: #b4afa4;
+  --zone-fill: rgba(57,135,229,.2); color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { background: var(--ground); }
+body { color: var(--ink); font-family: var(--font-text); font-size: var(--fs-text); line-height: 1.55; margin: 0; }
+.wrap { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+header.hero { max-width: 1120px; margin: 0 auto; padding-block: 40px 32px; }
+.kicker { font-family: var(--font-head); font-size: var(--lab); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 12px; }
+h1 { font-family: var(--font-head); font-weight: 800; font-size: var(--fs-h1); line-height: 1.02; letter-spacing: -.015em; margin: 0 0 16px; text-wrap: balance; max-width: 18ch; }
+.dek { color: var(--muted); max-width: 62ch; margin: 0; }
+q { font-style: italic; quotes: "\201C" "\201D"; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* the stage: one full screen, held while the steps scroll past it */
+.story { position: relative; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.steps { position: relative; margin-top: -100vh; margin-top: -100svh; pointer-events: none; }
+.step { height: 110vh; } .step.long { height: 170vh; }
+.layer { position: absolute; left: 0; right: 0; bottom: 0; top: var(--capH, 30vh); opacity: 0; transition: opacity .5s var(--ease); pointer-events: none; }
+.layer.on { opacity: 1; }
+.layer svg { display: block; width: 100%; height: 100%; }
+.pad { padding: 0 max(24px, calc((100% - 1240px) / 2)) 24px; }
+#vidL { top: 0; background: #0b0d10; }
+#vidL video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 40%; }
+#vidL::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(11,13,16,.88) 0%, rgba(11,13,16,.55) 30%, rgba(11,13,16,0) 55%); }
+
+/* the words: a heading and one line, top left on paper, bottom left over the broadcast */
+.cap { position: absolute; z-index: 3; left: max(24px, calc((100% - 1240px) / 2)); top: 48px; width: min(640px, calc(100% - 48px)); border-top: 2px solid var(--ink); padding-top: 14px;
+  transition: opacity .25s ease, color .4s ease, border-color .4s ease; }
+.cap.fade { opacity: 0; }
+.cap h2 { font-family: var(--font-head); font-weight: 800; font-size: clamp(22px, 2.2vw, 32px); line-height: 1.12; letter-spacing: -.01em; margin: 0 0 10px; text-wrap: balance; }
+.cap p { margin: 0; color: var(--muted); max-width: 36em; text-wrap: pretty; }
+.cap .big { display: block; font-family: var(--font-head); font-weight: 800; font-size: clamp(56px, 7vw, 104px); line-height: .95; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.cap .bigl { display: block; font-family: var(--font-head); font-weight: 600; font-size: var(--lab); color: var(--ink-3); margin: 6px 0 12px; }
+.cap.dark { top: auto; bottom: 40px; color: #f3efe6; border-color: #f3efe6; }
+.cap.dark p { color: #e4e0d6; } .cap.dark .bigl { color: #c9c4b8; }
+
+.lab { font-family: var(--font-head); font-size: 13px; fill: var(--ink-3); }
+.lab.zone { fill: var(--zone); font-weight: 600; } .lab.screen { fill: var(--screen-ink); font-weight: 600; } .lab.ink { fill: var(--ink); font-weight: 600; } .lab.rifle { fill: var(--rifle); font-weight: 600; }
+.lab.halo { paint-order: stroke; stroke: var(--ground); stroke-width: 4px; stroke-linejoin: round; }
+.grid line { stroke: var(--rule); stroke-width: .6; }
+#headL .lab, #mapL .lab { font-size: var(--svgfs, 13px); }
+#mapL .lab.phone { display: none; }
+
+/* inside the piece: the methods go to the piece's sources panel (CONTENT.method); the last picture holds a moment before the section hands off */
+.in-spine .after { display: none; } .in-spine .steps { padding-bottom: 40vh; }
+.after { max-width: 1120px; margin: 0 auto; padding-block: 24px 64px; border-top: 1px solid var(--rule); }
+.after > * { max-width: 62ch; }
+.after h2 { display: inline; font-family: var(--font-head); font-weight: 700; font-size: var(--fs-h2); }
+.after summary { cursor: pointer; padding-block: 12px; } .after details[open] summary { margin-bottom: 10px; }
+.after summary::marker { color: var(--ink-3); }
+.dek[hidden] { display: none; }
+.after .src { font-family: var(--font-head); font-size: var(--fs-small); color: var(--ink-3); }
+@media (max-width: 860px) {
+  .cap { left: 16px; top: 20px; width: calc(100% - 92px); padding-top: 10px; }   /* clear of the top right corner the piece keeps for its sound switch */
+  .cap.dark { width: calc(100% - 32px); bottom: 24px; }
+  .cap h2 { font-size: 20px; margin-bottom: 6px; }
+  .cap p { font-size: 16px; line-height: 1.45; }
+  .cap .big { font-size: 52px; } .cap .bigl { margin: 4px 0 8px; }
+  .pad { padding: 0 8px 12px; }
+  #mapL .lab.minor { display: none; } #mapL .lab.phone { display: inline; }
+}
+</style>
+
+<header class="hero wrap">
+  <div class="kicker" id="kicker"></div>
+  <h1 id="headline"></h1>
+  <p class="dek" id="dek"></p>
+</header>
+
+<div class="story">
+  <div class="stage" id="stage">
+    <div class="layer pad" id="headL"><svg id="setup" viewBox="-195 -120 260 240" preserveAspectRatio="xMidYMid meet" role="img"></svg></div>
+    <div class="layer pad" id="tlL"><svg id="tl" role="img"></svg></div>
+    <div class="layer pad" id="mapL"><svg id="map" viewBox="-168 -92 270 198" preserveAspectRatio="xMidYMid meet" role="img"></svg></div>
+    <div class="layer" id="vidL" aria-hidden="true">
+      <video id="vEnd" muted playsinline preload="auto"><source src="speech_end.webm" type="video/webm"><source src="speech_end.mp4" type="video/mp4"></video>
+    </div>
+    <div class="cap" id="cap" aria-hidden="true"></div>
+  </div>
+  <div class="steps" id="steps"></div>
+</div>
+
+<div class="after wrap" id="after"></div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+// Every line of words on the page, in one place for the copy deck and Sam. {name} fills in a figure from the results files.
+// Each step is one screen: v names its picture (head, timeline, video, map); title is its heading, line its one sentence; big and bigLabel a figure set large.
+const CONTENT = {
+  kicker: 'Butler, Pa. · July 13, 2024',
+  headline: 'The chart minute',
+  dek: '',   // cut by the copy deck (Sam's cut rule, 2026-10-16): the screens carry it
+  setup: { label: "His head seen from above, turning toward the rifle", shooter: 'To the shooter', face: 'His face', ear: 'Right ear', zone: 'Ear-only hit possible' },
+  map: { label: "Overhead view of Trump's head, the rifle line and the chart screen", screen: 'The screen', rifle: 'Shooter, 139 m', rifleShort: 'Shooter', zone: 'Ear-only hit possible' },
+  timeline: { label: 'Face angle from the rifle over the whole speech', zone: 'Ear-only hit possible', ask: 'Asks for the chart', shot: 'Shot', start: '6½ minutes before the shot' },
+  steps: [
+    { v: 'head', r0: 90, r1: 10, title: 'His ear was only exposed in a narrow range of head orientation',
+      line: 'With his face within about 30 degrees of the rifle, his ear stood clear of his skull as the shooter saw it.' },
+    { v: 'tl', d: 'full', t0: 0, t1: 0, title: 'When the bullet struck, he faced about 10° from the rifle',
+      line: 'In the blue band, a bullet could hit only his ear.' },
+    { v: 'tl', d: 'full', t0: -380, t1: -66, title: 'Before the chart, he never faced within 10° of the rifle',
+      line: 'He faced within 35 degrees of the rifle only {before_chart_share_within_35deg} of that time.' },
+    { v: 'video', t0: -66, t1: -51, title: '65 seconds before the shot, he went off script and asked for a chart',
+      line: '<q>Do you guys have access to that chart that I love so much?</q> he asked his staff.' },
+    { v: 'tl', d: 'mid', t0: -51, t1: -10, ask: true, big: '{chart_minute_share_within_35deg}', bigLabel: 'of the last 51 seconds, he faced within 35° of the rifle',
+      line: 'The screen stood beyond the shooter, as Trump saw it, so each time he turned to point at the chart, his face swung toward the rifle.' },
+    { v: 'map', t0: -10, t1: -2.4, title: 'In the last nine seconds he turned past the shooter to look at the chart',
+      line: '<q>That chart’s a couple of months old,</q> Trump said, and for the first time in the speech he turned past the rifle to look straight at the screen.' },
+    { v: 'video', t0: -2.4, t1: 0, title: '<q>Take a look at what happened</q>',
+      line: 'The bullet struck as he swung back to about 10 degrees short of the rifle.' },
+    { v: 'tl', d: 'full', t0: 0, t1: 0, hl: true, big: '{chart_minute_share_of_ear_only_chance}',
+      line: 'The last 51 seconds were {chart_minute_share_of_speech_time} of the speech but held {chart_minute_share_of_ear_only_chance} of its chance of an ear-only hit.' }
+  ],
+  method: {
+    title: 'Methodology',
+    paras: [
+      `We measured the angle from the camera, on a riser 32 metres in front of the stage. Sampling five times a second, face-reading software read Trump's head in about four frames of five; checked by hand, it was typically within 9 degrees. Any error in the camera's position shifts every reading equally, so it cannot create the difference between the chart minute and the rest of the speech. Gaps are frames the software could not read, mostly cutaways and fast turns.`,
+      `When he faced past the rifle, the camera saw mostly the back of his head, the hardest view to read; we checked those frames by eye against our 3D head, and they hold. We placed the screen from a drone photograph released by the House task force that investigated the shooting and a wide shot from the broadcast. It is good to about 3 metres, the least certain input here.`,
+      `The ear-only chances come from our 3D simulation of one shot at his head from the shooter's roof, assuming his head was level. The quotations come from a machine transcript.`
+    ],
+    sources: 'Sources: video, Right Side Broadcasting Network, via the Internet Archive; grounds, a 2019 U.S. Geological Survey lidar survey and the House task force’s report; head angles and chances, our own analysis.'
+  }
+};
+</script>
+<script>
+(() => {
+const D = JSON.parse(document.getElementById('data').textContent);
+const Q = Object.assign({}, D.q, { headline: D.headline + ' for a shot at a random moment', ear_at_shot: D.ear_at_shot, ear_at_shot_one_in: D.ear_at_shot_one_in, headline_one_in: D.headline });
+const fill = s => (s || '').replace(/\{(\w+)\}/g, (_, k) => Q[k] ?? '');
+const $ = id => document.getElementById(id);
+$('kicker').textContent = CONTENT.kicker; $('headline').textContent = CONTENT.headline; $('dek').textContent = CONTENT.dek; $('dek').hidden = !CONTENT.dek;
+$('setup').setAttribute('aria-label', CONTENT.setup.label); $('map').setAttribute('aria-label', CONTENT.map.label); $('tl').setAttribute('aria-label', CONTENT.timeline.label);
+const capHtml = s => (s.big ? `<span class="big">${fill(s.big)}</span>${s.bigLabel ? `<span class="bigl">${fill(s.bigLabel)}</span>` : ''}` : '')
+  + (s.title ? `<h2>${fill(s.title)}</h2>` : '') + `<p>${fill(s.line)}</p>`;
+CONTENT.steps.forEach(s => {
+  const sec = document.createElement('section'); sec.className = 'step' + (s.v === 'head' ? ' long' : '');
+  sec.innerHTML = `<div class="sr">${capHtml(s)}</div>`;   // the words, for screen readers; the stage shows them
+  $('steps').appendChild(sec);
+});
+// the methods stay folded shut: most readers never need them
+$('after').innerHTML = `<details><summary><h2>${CONTENT.method.title}</h2></summary>` + CONTENT.method.paras.map(t => `<p>${t}</p>`).join('') + `<p class="src">${CONTENT.method.sources}</p></details>`;
+
+const RAW = D.raw, SM = D.smooth;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS = 'http://www.w3.org/2000/svg';
+const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const phone = () => innerWidth <= 860;
+
+// ---------- smoothed track lookup ----------
+function sample(t) {
+  let lo = 0, hi = SM.length - 1;
+  if (t <= SM[0][0]) return { rel: SM[0][1], gap: false };
+  if (t >= SM[hi][0]) return { rel: SM[hi][1], gap: false };
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (SM[m][0] <= t) lo = m; else hi = m; }
+  const a = SM[lo], b = SM[hi], span = b[0] - a[0], f = (t - a[0]) / span;
+  return { rel: a[1] + (b[1] - a[1]) * f, gap: span > 0.15 };   // across a gap in the readings, turn steadily from the last reading to the next
+}
+// svg labels stay about 14 px on screen whatever the drawing's size
+function sizeSvgLabels(svg, vw, vh, px) { const b = svg.getBoundingClientRect(); const s = Math.min(b.width / vw, b.height / vh) || 1; svg.style.setProperty('--svgfs', (px / s).toFixed(2) + 'px'); }
+
+// ---------- screen 0: his head from above, turning into the ear-only range ----------
+// The rifle lies to the left of the drawing. rel is the face's angle from the rifle line, as in the data: 90 = facing the crowd, right ear to the rifle.
+const SU = $('setup'), SC = CONTENT.setup;
+const sdir = (a, r) => [-Math.cos(a * Math.PI / 180) * r, -Math.sin(a * Math.PI / 180) * r];
+(function () {
+  const p0 = sdir(-30, 175), p1 = sdir(30, 175);
+  mk('path', { id: 'suWedge', d: `M0 0 L${p0[0]} ${p0[1]} A175 175 0 0 1 ${p1[0]} ${p1[1]} Z`, fill: 'var(--zone-fill)' }, SU);
+  const rf = sdir(0, 190);
+  mk('line', { x1: 0, y1: 0, x2: rf[0], y2: rf[1], stroke: 'var(--rifle)', 'stroke-width': 1.6, 'stroke-dasharray': '6 4' }, SU);
+  mk('text', { x: rf[0] + 2, y: -8, class: 'lab rifle' }, SU).textContent = SC.shooter;
+  mk('text', { x: -160, y: -96, class: 'lab zone' }, SU).textContent = SC.zone;
+})();
+const suHead = mk('g', {}, SU);
+mk('line', { x1: 0, y1: 0, x2: -46, y2: 0, stroke: 'var(--ink)', 'stroke-width': .6 }, suHead);
+mk('path', { d: 'M-41 -3 L-47 0 L-41 3', fill: 'none', stroke: 'var(--ink)', 'stroke-width': .6 }, suHead);
+mk('ellipse', { cx: 0, cy: 0, rx: 13, ry: 11, fill: 'var(--panel)', stroke: 'var(--ink)', 'stroke-width': .6 }, suHead);
+mk('path', { d: 'M-12 -3 L-17 0 L-12 3', fill: 'var(--panel)', stroke: 'var(--ink)', 'stroke-width': .55 }, suHead);
+const suEar = mk('ellipse', { cx: 1, cy: -11.6, rx: 4.2, ry: 2.2, fill: 'var(--zone)' }, suHead);   // right ear: facing left on the page, his right is up
+mk('ellipse', { cx: 1, cy: 11.6, rx: 4.2, ry: 2.2, fill: 'var(--ink)', opacity: .45 }, suHead);
+const suFace = mk('text', { class: 'lab ink', 'text-anchor': 'middle' }, SU); suFace.textContent = SC.face;
+const suEarL = mk('text', { class: 'lab zone', 'text-anchor': 'middle' }, SU); suEarL.textContent = SC.ear;
+function setSetup(rel) {
+  const S = 2.4, rot = -rel, rr = rot * Math.PI / 180;
+  suHead.setAttribute('transform', `rotate(${rot}) scale(${S})`);
+  const rot2 = (x, y) => [(x * Math.cos(rr) - y * Math.sin(rr)) * S, (x * Math.sin(rr) + y * Math.cos(rr)) * S];
+  const tip = rot2(-36, 0), side = rot2(0, 16);   // "His face" sits beside the arrow, on the side away from the right ear
+  suFace.setAttribute('x', tip[0] + side[0] * .55); suFace.setAttribute('y', tip[1] + side[1] * .55 + 5);
+  const e = rot2(1, -11.6); suEarL.setAttribute('x', e[0]); suEarL.setAttribute('y', e[1] - 17);   // always above the ear, clear of the rifle line's label
+  const inZone = Math.abs(rel) <= 30;
+  $('suWedge').setAttribute('fill-opacity', inZone ? 1 : .45);
+}
+
+// ---------- overhead view (screen 5) ----------
+// Stage facing points down the drawing. A direction `a` degrees clockwise (seen from above) from the stage facing
+// is drawn at (-sin a, cos a): turning to Trump's right swings toward the left of the drawing.
+const RIFLE_A = 88.3, SCREEN_SPAN = [31 - 290.5 + 360, 58 - 290.5 + 360];
+const dir = (a, r) => [-Math.sin(a * Math.PI / 180) * r, Math.cos(a * Math.PI / 180) * r];
+const map = $('map'), ML = CONTENT.map;
+(function drawMap() {
+  // ear-only window: face directions within 30 degrees of the rifle
+  const p0 = dir(RIFLE_A - 30, 150), p1 = dir(RIFLE_A + 30, 150);
+  mk('path', { d: `M0 0 L${p0[0]} ${p0[1]} A150 150 0 0 0 ${p1[0]} ${p1[1]} Z`, fill: 'var(--zone-fill)' }, map);
+  // crowd arc in front
+  for (let a = -55; a <= 55; a += 7) for (let r = 66; r <= 90; r += 8) { const p = dir(a + (r % 20 ? 3 : 0), r); mk('circle', { cx: p[0], cy: p[1], r: 2.1, fill: 'var(--track-faint)' }, map); }
+  // chart screen behind the right-hand bleacher
+  const s0 = dir(SCREEN_SPAN[0], 70), s1 = dir(SCREEN_SPAN[1], 70);
+  mk('line', { x1: s0[0], y1: s0[1], x2: s1[0], y2: s1[1], stroke: 'var(--screen)', 'stroke-width': 5, 'stroke-linecap': 'round' }, map);
+  const sm = dir((SCREEN_SPAN[0] + SCREEN_SPAN[1]) / 2, 70);
+  mk('text', { x: sm[0] - 8, y: sm[1] + 3, class: 'lab screen', 'text-anchor': 'end' }, map).textContent = ML.screen;   // left of the bar, out of the top right corner
+  const b0 = dir(SCREEN_SPAN[0] - 4, 40), b1 = dir(SCREEN_SPAN[1] + 2, 40), b2 = dir(SCREEN_SPAN[1] + 2, 55), b3 = dir(SCREEN_SPAN[0] - 4, 55);
+  mk('path', { d: `M${b0} L${b1} L${b2} L${b3} Z`.replace(/,/g, ' '), fill: 'var(--track-faint)', opacity: .7 }, map);
+  const rf = dir(RIFLE_A, 162);
+  mk('line', { x1: 0, y1: 0, x2: rf[0], y2: rf[1], stroke: 'var(--rifle)', 'stroke-width': 1.6, 'stroke-dasharray': '5 3' }, map);
+  mk('text', { x: rf[0] + 1, y: rf[1] - 7, class: 'lab rifle minor' }, map).textContent = ML.rifle;
+  mk('text', { x: rf[0] + 1, y: rf[1] - 7, class: 'lab rifle phone' }, map).textContent = ML.rifleShort;
+  mk('text', { x: -160, y: 24, class: 'lab zone minor' }, map).textContent = ML.zone;
+  mk('rect', { x: -9, y: -4, width: 18, height: 8, fill: 'var(--muted)', opacity: .35, transform: 'translate(0 16)' }, map); // podium
+})();
+const head = mk('g', {}, map);
+mk('line', { x1: 0, y1: 0, x2: 0, y2: 58, stroke: 'var(--ink)', 'stroke-width': 1.4 }, head);
+mk('path', { d: 'M-4 52 L0 60 L4 52', fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.4 }, head);
+mk('ellipse', { cx: 0, cy: 0, rx: 11, ry: 13, fill: 'var(--panel)', 'fill-opacity': .55, stroke: 'var(--ink)', 'stroke-width': 1.3 }, head);
+mk('path', { d: 'M-3 12 L0 17 L3 12', fill: 'var(--panel)', stroke: 'var(--ink)', 'stroke-width': 1.2 }, head); // nose
+mk('ellipse', { cx: 11.5, cy: 1, rx: 2.2, ry: 4.2, fill: 'var(--ink)', opacity: .55 }, head);   // left ear
+mk('ellipse', { cx: -11.5, cy: 1, rx: 2.2, ry: 4.2, fill: 'var(--zone)' }, head);             // right ear
+function setHead(rel, gap) { head.setAttribute('transform', `rotate(${RIFLE_A - rel})`); head.setAttribute('opacity', gap ? .55 : 1); }
+
+// ---------- timeline ----------
+const tl = $('tl'), TL = CONTENT.timeline;
+let W = 640, H = 300; const M = { l: 4, r: 4, t: 28, b: 30 };   // one row of event labels above the plot; no y axis: the blue band is the scale
+let placed = null;
+function sizeTl() { const b = tl.getBoundingClientRect(); W = Math.max(300, Math.round(b.width || 640)); H = Math.max(200, Math.round(b.height || 300)); tl.setAttribute('viewBox', `0 0 ${W} ${H}`); placed = null; }
+let dom = [-385, 4, -45, 125];   // x from, x to, y from, y to
+const xS = t => M.l + (t - dom[0]) / (dom[1] - dom[0]) * (W - M.l - M.r);
+const yS = v => M.t + (dom[3] - v) / (dom[3] - dom[2]) * (H - M.t - M.b);
+const defs = mk('defs', {}, tl), cp = mk('clipPath', { id: 'plotClip' }, defs);
+const cpRect = mk('rect', { x: M.l - 4, y: M.t }, cp);
+const gBands = mk('g', { 'clip-path': 'url(#plotClip)' }, tl), gEv = mk('g', {}, tl),
+  gLine = mk('g', { 'clip-path': 'url(#plotClip)' }, tl), gDots = mk('g', { 'clip-path': 'url(#plotClip)' }, tl), gAx = mk('g', {}, tl), gTop = mk('g', {}, tl);
+const zoneR = mk('rect', { fill: 'var(--zone-fill)' }, gBands);
+const hl = mk('rect', { fill: 'var(--ink)', opacity: 0 }, gBands);
+const zero = mk('line', { stroke: 'var(--muted)', 'stroke-width': .8, opacity: .6 }, gBands);
+const smPath = mk('path', { fill: 'none', stroke: 'var(--track)', 'stroke-width': 2, 'stroke-linejoin': 'round' }, gLine);
+const smAhead = mk('path', { fill: 'none', stroke: 'var(--track-faint)', 'stroke-width': 2, 'stroke-linejoin': 'round' }, gLine);
+const xt = mk('g', {}, gAx);
+const zoneLab = mk('text', { class: 'lab zone halo' }, gTop); zoneLab.textContent = TL.zone;
+const EV = [{ t: -65, s: TL.ask, key: 'ask' }, { t: 0, s: TL.shot, shot: true }];
+const evEls = EV.map(e => ({ e, line: mk('line', { y1: M.t, stroke: e.shot ? 'var(--rifle)' : 'var(--muted)', 'stroke-width': e.shot ? 1.4 : .8, 'stroke-dasharray': e.shot ? '' : '3 3' }, gEv), lab: mk('text', { class: e.shot ? 'lab rifle' : 'lab' }, gEv) }));
+evEls.forEach(o => o.lab.textContent = o.e.s);
+const dots = RAW.map(() => mk('circle', { r: 1.6, fill: 'var(--track-faint)' }, gDots));
+const DOMS = { full: [-385, 4, -45, 125], mid: [-72, 2, -45, 125] };
+function pathFor(a, b) { let d = '', prev = null; for (const [tt, r] of SM) { if (tt < a || tt > b) continue; const brk = prev === null || tt - prev > 0.15; d += (brk ? 'M' : 'L') + xS(tt).toFixed(1) + ' ' + yS(r).toFixed(1); prev = tt; } return d; }
+const textW = el => { el.style.display = ''; let w = 0; try { w = el.getComputedTextLength(); } catch (e) {} return w || el.textContent.length * 7; };
+// is any reading or smoothed point inside the box [x0, x1] x [y0, y1]?
+function busy(x0, x1, y0, y1) {
+  for (const [tt, rr] of RAW) { const x = xS(tt), y = yS(rr); if (x > x0 - 7 && x < x1 + 7 && y > y0 - 7 && y < y1 + 7) return true; }
+  for (const e of EV) { const x = xS(e.t); if (x > x0 - 6 && x < x1 + 6) return true; }
+  return false;
+}
+// the band label goes, once the zoom settles, where no reading runs under it: inside the band near its lower edge first
+function placeZoneLabel() {
+  const w = textW(zoneLab), lo = M.l + 6, hi = W - M.r - w - 6;
+  for (const yb of [yS(-30) - 8, yS(30) + 16, yS(-30) + 16]) {
+    const box = [yb - 11, yb + 3]; if (box[1] > H - M.b) continue;
+    for (let x = lo; x <= hi; x += 6) if (!busy(x, x + w, box[0], box[1])) { zoneLab.setAttribute('x', x); zoneLab.setAttribute('y', yb); zoneLab.style.display = ''; return; }
+  }
+  zoneLab.style.display = 'none';
+}
+function drawTimeline(t, opts, settled) {
+  const span = dom[1] - dom[0], fine = span < 100, r = fine ? 2.4 : (W < 520 ? 1.5 : 2), pw = W - M.l - M.r;
+  cpRect.setAttribute('width', pw + 8); cpRect.setAttribute('height', H - M.t - M.b);
+  zoneR.setAttribute('x', M.l); zoneR.setAttribute('width', pw); zoneR.setAttribute('y', yS(30)); zoneR.setAttribute('height', yS(-30) - yS(30));
+  zero.setAttribute('x1', M.l); zero.setAttribute('x2', W - M.r); zero.setAttribute('y1', yS(0)); zero.setAttribute('y2', yS(0));
+  RAW.forEach(([tt, rr], i) => { const c = dots[i], x = xS(tt), vis = x >= M.l - 4 && x <= W - M.r + 4; c.style.display = vis ? '' : 'none'; if (!vis) return;
+    c.setAttribute('cx', x); c.setAttribute('cy', yS(rr)); c.setAttribute('r', r); c.setAttribute('fill', tt <= t + 1e-6 ? 'var(--track)' : 'var(--track-faint)'); c.setAttribute('opacity', fine ? .5 : .9); });
+  // the whole speech shows the readings alone; closer in, the smoothed line joins them
+  smPath.setAttribute('d', fine ? pathFor(dom[0], Math.min(t, dom[1])) : '');
+  smAhead.setAttribute('d', fine ? pathFor(Math.max(t, dom[0]), dom[1]) : '');
+  // time: the whole speech names its start; the last minute gets a few seconds marks
+  xt.textContent = '';
+  if (span > 200) mk('text', { x: M.l, y: H - M.b + 20, class: 'lab' }, xt).textContent = TL.start;
+  else for (let v = -60; v < 0; v += 20) { const x = xS(v); if (x > M.l + 20) mk('text', { x, y: H - M.b + 20, class: 'lab', 'text-anchor': 'middle' }, xt).textContent = `${-v} s`; }
+  evEls.forEach(o => {
+    const x = xS(o.e.t), vis = x >= M.l - 1 && x <= W - M.r + 1 && (o.e.shot || opts.ask);
+    o.line.setAttribute('x1', x); o.line.setAttribute('x2', x); o.line.setAttribute('y2', H - M.b); o.line.style.display = vis ? '' : 'none'; o.lab.style.display = vis ? '' : 'none';
+    if (!vis) return; const w = textW(o.lab), end = x + 4 + w > W - 2;
+    o.lab.setAttribute('x', end ? x : x + 4); o.lab.setAttribute('text-anchor', end ? 'end' : 'start'); o.lab.setAttribute('y', M.t - 8);
+  });
+  if (settled) { if (placed !== dom.join()) { placeZoneLabel(); placed = dom.join(); } }
+  else { placed = null; zoneLab.style.display = 'none'; }
+  const x0 = Math.max(M.l, xS(-51)), x1 = Math.min(W - M.r, xS(0)); hl.setAttribute('x', x0); hl.setAttribute('y', M.t); hl.setAttribute('height', H - M.t - M.b); hl.setAttribute('width', Math.max(0, x1 - x0)); hl.setAttribute('opacity', opts.hl ? .08 : 0);
+}
+
+// ---------- video ----------
+const vEnd = $('vEnd'), CRACK_END = 80.0;   // the shot's time in the clip of the last 80 seconds
+let pending = null;
+function seek(t) { if (!vEnd.paused) vEnd.pause(); pending = CRACK_END + t; }
+function flushSeek() { if (pending == null || vEnd.seeking) return; if (Math.abs(vEnd.currentTime - pending) > 0.02) vEnd.currentTime = pending; pending = null; }
+
+// ---------- layout: the words' height decides where the pictures start ----------
+const cap = $('cap'), stage = $('stage'), layers = { head: $('headL'), tl: $('tlL'), map: $('mapL'), video: $('vidL') };
+function layout() {
+  // measure the tallest set of words on paper so the pictures below them never jump
+  let hmax = 0; cap.classList.remove('dark');
+  CONTENT.steps.forEach(s => { if (s.v === 'video') return; cap.innerHTML = capHtml(s); hmax = Math.max(hmax, cap.offsetTop + cap.offsetHeight); });
+  stage.style.setProperty('--capH', (hmax + (phone() ? 12 : 28)) + 'px');
+  cur = -1; sizeTl();
+  sizeSvgLabels(SU, 260, 240, phone() ? 13 : 15); sizeSvgLabels(map, 270, 198, 14);
+}
+
+// ---------- scroll driver ----------
+const steps = [...document.querySelectorAll('.step')];
+let cur = -1, domFrom = dom.slice(), domTo = dom.slice(), domStart = 0, capTimer = 0;
+function showStep(i) {
+  const s = CONTENT.steps[i];
+  for (const k in layers) layers[k].classList.toggle('on', k === s.v);
+  clearTimeout(capTimer); cap.classList.add('fade');
+  capTimer = setTimeout(() => { cap.innerHTML = capHtml(s); cap.classList.toggle('dark', s.v === 'video'); cap.classList.remove('fade'); }, reduce ? 0 : 220);
+}
+let running = true, raf = 0;
+function frame(now) {
+  raf = 0; if (!running) return;
+  const mid = innerHeight * 0.5;
+  let idx = 0, p = 0;
+  steps.forEach((s, i) => { const b = s.getBoundingClientRect(); if (b.top <= mid) { idx = i; p = Math.min(1, Math.max(0, (mid - b.top) / b.height)); } });
+  const s = CONTENT.steps[idx];
+  if (idx !== cur) { cur = idx; showStep(idx); if (s.d) { domFrom = dom.slice(); domTo = DOMS[s.d]; domStart = now; } }
+  const pp = Math.min(1, p / 0.8);   // finish each sweep a little before the next screen arrives
+  if (s.v === 'head') setSetup(s.r0 + (s.r1 - s.r0) * Math.min(1, p / 0.7));
+  else {
+    const t = s.t0 + (s.t1 - s.t0) * pp;
+    if (s.v === 'tl') {
+      const k = reduce ? 1 : Math.min(1, (now - domStart) / 750), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      dom = domFrom.map((v, j) => v + (domTo[j] - v) * e);
+      drawTimeline(t, s, k >= 1);
+    } else if (s.v === 'map') { const sm = sample(t); setHead(sm.rel, sm.gap); }
+    else if (s.v === 'video') { seek(t); flushSeek(); }
+  }
+  raf = requestAnimationFrame(frame);
+}
+layout(); addEventListener('resize', layout);
+if (document.fonts) document.fonts.ready.then(layout);
+setSetup(90); setHead(sample(-10).rel, false);
+raf = requestAnimationFrame(frame);
+
+// ---------- inside the piece's spine (assembly/CONTRACT.md) ----------
+// The spine scrolls this page for the reader, so the scroll driver above works unchanged. The page is silent, so sound and unlock have nothing to do.
+if (window.Spine) Spine.register({
+  kind: 'scroll',
+  enter() { running = true; cur = -1; layout(); if (!raf) raf = requestAnimationFrame(frame); },
+  leave() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; vEnd.pause(); }
+});
+})();
+</script>

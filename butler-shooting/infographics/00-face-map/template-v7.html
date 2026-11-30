@@ -1,0 +1,334 @@
+<title>The Ear by Area</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- section.js lets this page run inside the 6:11 p.m. spine (assembly/CONTRACT.md); opened alone it is missing or does nothing -->
+<script src="../../section.js"></script>
+<script>window.Spine = window.Spine || { embedded: false, sound: false, register() {}, done() {} }; </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<style>
+/* a copy of the piece's shared tokens (assembly/tokens.css), for when this page is opened on its own; inside the spine the linked file below wins */
+:root {
+  --paper: #f7f5f0; --paper-2: #ffffff; --ink-on-paper: #121212; --dim-on-paper: #5f5d58; --rule-on-paper: #e2e1dc;
+  --ear: #2a78d6; --graze: #1baf7a; --kill: #e34948; --miss: #8e8c86;
+  --font-head: "Libre Franklin", "Franklin Gothic Medium", "Helvetica Neue", Arial, sans-serif;
+  --font-text: "Newsreader", Georgia, "Times New Roman", serif;
+  --fs-caption: clamp(18px, 2.2vw, 30px); --fs-label: clamp(12px, 1.05vw, 14px); --fs-small: 12px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+</style>
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+/* PROPOSAL (Sam's "one or two things" rule, design/LOOK.md): the sight fills the screen, black housing to the edges,
+   like a view through the tube. Short text sits on the black beside the lens (below it on a phone). One zone lights at a time;
+   then the colours leave the face and settle into a pie in the lens's place, with one label. */
+:root {
+  --bg: #0b0d10; --ink: #f3efe6; --ink-2: #b4afa4;
+  --lens: #d8d5ce; --tube: #0b0d10; --on-fill: #121212; --leader: #b4afa4;
+  --ear: #3987e5; --graze: #199e70; --kill: #e66767; --miss: #8f8e88;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-text); margin: 0; }
+#track { height: 860vh; position: relative; }   /* TIMELINE's 760 screens' worth of scrolling, in vh, plus the held screen */
+/* opened on its own, the page settles on each stop; inside the spine the spine scrolls it and these do nothing */
+html:not(.in-spine) { scroll-snap-type: y proximity; }
+.stop { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; }
+#stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#captions { position: absolute; inset: 0; pointer-events: none; }
+.cap { position: absolute; margin: 0; font: 400 var(--fs-caption)/1.3 var(--font-text); text-wrap: pretty; opacity: 0; }
+.cap small { display: block; margin-top: .6em; font: 500 max(15px, var(--fs-label))/1.4 var(--font-head); color: var(--ink-2); }
+</style>
+
+<div id="track">
+  <div id="stage">
+    <canvas id="cv" role="img" data-c-aria="aria"></canvas>
+    <div id="captions" aria-live="polite">
+      <p class="cap" id="capA"><span data-c="capA"></span></p>
+      <p class="cap" id="capMiss"><span data-c="capMiss"></span></p>
+      <p class="cap" id="capKill"><span data-c="capKill"></span></p>
+      <p class="cap" id="capEar"><span data-c="capEar"></span></p>
+      <p class="cap" id="capPie"><span data-c="capPie"></span><small data-c="capPieSmall"></small></p>
+    </div>
+  </div>
+</div>
+
+<script>
+const D = __DATA__;
+const Q = D.quote;
+
+// Every line of text on this page. All of it is a placeholder until Sam rewrites it (assembly/CONTRACT.md, section 10).
+// Numbers come from results/speech_luck.json, quoted.face_map_areas (the 3D thread, October 15).
+const CONTENT = {
+  aria: `Trump's head as the shooter saw it, coloured by what a bullet would do, turning into a pie chart: by area, the ear-only zone is ${Q.ear_share_of_circle} of a ${Q.circle_radius_cm} cm circle around the aim point.`,
+  capA: `The shooter's view as he fired.`,
+  capMiss: `In the grey, a bullet misses him.`,
+  capKill: `In the red, it kills or seriously wounds him.`,
+  capEar: `In the blue, it hits only an ear.`,
+  capPie: `By area, the ear-only zone is ${Q.ear_share_of_circle} of the circle.`,
+  capPieSmall: `Area is not the odds: shots bunch toward the middle of his head.`,
+  slices: { ear: 'Ear only', serious: 'Serious wound or death', seriousShort: 'Serious wound\nor death', miss: 'Miss' },
+};
+document.querySelectorAll('[data-c]').forEach(el => { el.textContent = CONTENT[el.dataset.c]; });
+document.querySelectorAll('[data-c-aria]').forEach(el => el.setAttribute('aria-label', CONTENT[el.dataset.cAria]));
+
+// ---- data -------------------------------------------------------------------------------------------
+// categories: 0 miss, 1 ear only, 2 skin graze, 3 wound or death
+// Three outcomes only (Sam, 2026-10-16; "Keep Serious" at 21:06): a graze of the skin counts as a serious wound. To count grazes as misses instead,
+// set FOLD_GRAZE to 'miss'; the pie's shares come from RESULTS.md's three-outcome set either way.
+const FOLD_GRAZE = 'serious';
+const CATS = ['miss', 'ear', 'graze', 'serious'];
+const COLOR_VAR = { miss: '--miss', ear: '--ear', graze: '--graze', serious: '--kill' };
+const FOLD = k => k === 2 ? CATS.indexOf(FOLD_GRAZE) : k;  // a category index, with skin grazes folded in
+const grid = Uint8Array.from(atob(D.grid), c => c.charCodeAt(0));
+const G = 2 * D.n + 1;
+const cells = [];  // one per CELL_MM square inside the circle, point-sampled from the 3D thread's coded image
+for (let r = 0; r < G; r++) for (let c = 0; c < G; c++) {
+  const k0 = grid[r * G + c]; if (k0 === 255) continue; const k = FOLD(k0);
+  cells.push({ u: (c - D.n) * D.cellMM, v: (D.n - r) * D.cellMM, cat: k });
+}
+
+// seeded random, so the flight looks the same on every visit
+let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+
+// pie targets: N evenly spread points in a unit disk (a sunflower spiral), sorted clockwise from the start of
+// the ear slice and handed out by the quoted shares, so each slice holds its share of the points
+const SH = D.shares;
+const ORDER = ['ear', 'serious', 'miss'];           // clockwise; the ear slice is centred at 12 o'clock
+const A0 = -(SH.ear / 100) * Math.PI;            // angle where the ear slice starts, clockwise from 12
+const slices = []; { let a = A0; for (const k of ORDER) { const s = SH[k] / 100 * 2 * Math.PI; slices.push({ k, a0: a, a1: a + s, mid: a + s / 2 }); a += s; } }
+const particles = [];
+{
+  const N = cells.length, golden = Math.PI * (3 - Math.sqrt(5));
+  const pts = [];
+  for (let i = 0; i < N; i++) {
+    const r = Math.sqrt((i + 0.5) / N), t = i * golden, x = r * Math.cos(t), y = r * Math.sin(t);
+    let a = Math.atan2(x, -y) - A0; a = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    pts.push({ x, y, a });
+  }
+  pts.sort((p, q) => p.a - q.a);
+  const want = {}; let used = 0;
+  ORDER.forEach((k, i) => { want[k] = i === ORDER.length - 1 ? N - used : Math.round(N * SH[k] / 100); used += want[k]; });
+  let at = 0;
+  const DELAY = { miss: 0, serious: 0.1, ear: 0.3 };
+  for (const k of ORDER) {
+    const tg = pts.slice(at, at + want[k]); at += want[k];
+    const ci = CATS.indexOf(k);
+    const src = cells.filter(c => c.cat === ci);
+    // keep neighbours together: both lists clockwise around their own centre
+    src.forEach(c => { c.a = (Math.atan2(c.u, c.v) - A0 + 4 * Math.PI) % (2 * Math.PI); });
+    src.sort((p, q) => p.a - q.a);
+    const m = Math.max(src.length, tg.length);
+    for (let i = 0; i < m; i++) {
+      const s = src[Math.floor(i * src.length / m)], g = tg[Math.floor(i * tg.length / m)];
+      particles.push({ k, u: s.u, v: s.v, x: g.x, y: g.y, d: DELAY[k] + rnd() * 0.22, bend: (rnd() - 0.5) * 0.5 });
+    }
+  }
+}
+
+// ---- drawing ---------------------------------------------------------------------------------------
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const face = new Image(); face.src = 'face.webp'; face.onload = () => request();
+const codesImg = new Image(); codesImg.src = D.codesPng; codesImg.onload = () => { layersKey = ''; request(); };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// one full-resolution layer per category, painted from the coded image (0.5 mm per pixel)
+const layers = {}; let layersKey = '';
+function buildLayers(colors) {
+  const key = CATS.map(k => colors[k]).join();
+  if (key === layersKey || !codesImg.complete || !codesImg.naturalWidth) return;
+  const W = codesImg.naturalWidth, tmp = document.createElement('canvas'); tmp.width = tmp.height = W;
+  const t = tmp.getContext('2d'); t.drawImage(codesImg, 0, 0);
+  const src = t.getImageData(0, 0, W, W).data;
+  const R = D.radiusMM / D.mmPerPx, c0 = (W - 1) / 2;
+  for (const k of CATS) {
+    const ci = CATS.indexOf(k), cvs = document.createElement('canvas'); cvs.width = cvs.height = W;
+    const lc = cvs.getContext('2d'), im = lc.createImageData(W, W), rgb = toRGB(colors[k]);
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (FOLD(D.catOfCode[src[i * 4]]) !== ci || (x - c0) ** 2 + (y - c0) ** 2 > R * R) continue;
+      im.data[i * 4] = rgb[0]; im.data[i * 4 + 1] = rgb[1]; im.data[i * 4 + 2] = rgb[2]; im.data[i * 4 + 3] = 255;
+    }
+    lc.putImageData(im, 0, 0); layers[k] = cvs;
+  }
+  layersKey = key;
+}
+function toRGB(c) {
+  if (c.startsWith('#')) { const h = c.slice(1); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); }
+  return (c.match(/\d+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+}
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ramp = (p, a, b) => clamp((p - a) / (b - a));
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// where things sit, in CSS pixels, at the start (sight alone) and at the end (small sight and the pie)
+function layout(w, h) {
+  if (w / h > 1.1) {
+    const r = Math.min(h * 0.45, w * 0.3), x = Math.max(w * 0.62, w - r - 56), left = Math.max(32, w * 0.06);
+    return { s: { x, y: h / 2, r }, pie: { x, y: h / 2, r: r * 0.78 }, cap: { left, width: Math.min(x - r - 56 - left, 420), top: h / 2, mid: true } };
+  }
+  const r = Math.min(w * 0.46, h * 0.3), y = h * 0.4;
+  return { s: { x: w / 2, y, r }, pie: { x: w / 2, y, r: r * 0.78 }, cap: { left: 20, width: w - 40, top: y + r * 1.1 + 28, mid: false } };
+}
+
+// the scroll's beats, as fractions of the section's scroll
+// The scroll's timeline, in vh of scrolling (Sam, 2026-10-17: each screen must hold still long enough to read).
+// Every stop holds for 80 vh with nothing moving; the changes between stops take 40 vh.
+const T = 760;                       // total; #track is T + 100 vh tall
+const STOPS = { open: [0, 80], miss: [120, 200], kill: [240, 320], ear: [360, 440], pie: [660, 760] };
+const u = x => x / T;
+const B = { miss: [u(80), u(120), u(200), u(240)], kill: [u(200), u(240), u(320), u(360)], ear: [u(320), u(360), u(440), u(480)],
+            all: [u(440), u(480)], fly: [u(500), u(640)], gone: [u(505), u(550)], pie: [u(640), u(660)] };
+// captions: [id, fade in from, to, fade out from, to]; each one is fully on for its whole stop
+const CAPS = [['capA', -1, 0, u(80), u(95)], ['capMiss', u(105), u(120), u(200), u(215)], ['capKill', u(225), u(240), u(320), u(335)],
+              ['capEar', u(345), u(360), u(440), u(455)], ['capPie', u(645), u(660), u(740), u(760)]];
+
+function progress() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  return max > 0 ? clamp(scrollY / max) : 0;
+}
+
+let raf = 0; function request() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); }
+
+function draw() {
+  const p = progress();
+  const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  const colors = Object.fromEntries(CATS.map(k => [k, css(COLOR_VAR[k])]));
+  buildLayers(colors);
+  const L = layout(w, h);
+
+  // captions
+  for (const [id, a, b, c, d] of CAPS) {
+    const o = Math.min(a < 0 ? 1 : ramp(p, a, b), 1 - ramp(p, c, d));
+    document.getElementById(id).style.opacity = o.toFixed(3);
+  }
+  // captions sit on the black housing, beside the lens or below it
+  for (const [id] of CAPS) { const s = document.getElementById(id).style; s.left = L.cap.left + 'px'; s.width = L.cap.width + 'px'; s.top = L.cap.top + 'px'; s.transform = L.cap.mid ? 'translateY(-50%)' : 'none'; s.textAlign = L.cap.mid ? 'left' : 'center'; }
+
+  // the sight moves aside while the colours fly
+  const fly = ramp(p, B.fly[0], B.fly[1]), gone = ramp(p, ...B.gone);  // the lens empties as the colours leave
+  const S = L.s;
+  const k = S.r / D.radiusMM;  // px per mm
+
+  // the zones light one at a time; while one is new, the others step back so it stands out
+  // one zone at a time; all four together only just before they fly
+  const one = b => Math.max(Math.min(ramp(p, b[0], b[1]), 1 - ramp(p, b[2], b[3])), ramp(p, ...B.all));
+  const lit = { miss: one(B.miss), serious: one(B.kill), ear: one(B.ear) };
+  const focus = null;
+  // the painted zones hand over to the cells in one frame: every cell is drawn from the moment the flight starts,
+  // waiting at its place on the face until it leaves, so the colours never drop out (Sam, 2026-10-17)
+  const leave = fly > 0 ? 1 : 0;
+
+  // lens, face and zones
+  ctx.save(); ctx.beginPath(); ctx.arc(S.x, S.y, S.r, 0, 2 * Math.PI); ctx.clip();
+  ctx.fillStyle = css('--bg'); ctx.fillRect(S.x - S.r, S.y - S.r, 2 * S.r, 2 * S.r);
+  ctx.globalAlpha = 1 - gone; ctx.fillStyle = css('--lens'); ctx.fillRect(S.x - S.r, S.y - S.r, 2 * S.r, 2 * S.r);
+  const span = (D.halfMM + D.mmPerPx / 2) * k;  // the face still and the coded image share one frame, centred on the aim point
+  if (face.complete && face.naturalWidth) ctx.drawImage(face, S.x - span, S.y - span, 2 * span, 2 * span);
+  if (layersKey) {
+    ctx.imageSmoothingEnabled = true;
+    for (const c of ['miss', 'serious', 'ear']) {
+      let a = lit[c] * 0.85 * (1 - leave) * (1 - gone);
+      if (focus && focus !== c) a *= 0.45;
+      if (c === 'miss') a = Math.min(1, a * 1.1);
+      if (a <= 0) continue;
+      ctx.globalAlpha = a; ctx.drawImage(layers[c], S.x - span, S.y - span, 2 * span, 2 * span);
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  if (gone < 1) { ctx.globalAlpha = 1 - gone; drawTube(S, 1 - ramp(p, B.miss[0], B.miss[1])); ctx.globalAlpha = 1; }
+
+  // the flight: each cell leaves the face for its place in the pie
+  if (fly > 0) {
+    const P = L.pie, cell = D.cellMM * k, dot = P.r * Math.sqrt(Math.PI / cells.length) * 1.02;
+    const ex = explode(P);
+    const crisp = ramp(p, ...B.pie);
+    const by = { miss: [], serious: [], ear: [] };
+    for (const q of particles) {
+      const t = ease(clamp((fly - q.d) / 0.48));
+      let x0 = S.x + q.u * k, y0 = S.y - q.v * k;
+      let x1 = P.x + q.x * P.r, y1 = P.y + q.y * P.r;
+      if (q.k === 'ear') { x1 += ex.x; y1 += ex.y; }
+      const dx = x1 - x0, dy = y1 - y0, b = Math.sin(Math.PI * t) * q.bend;
+      by[q.k].push(lerp(x0, x1, t) - dy * b, lerp(y0, y1, t) + dx * b, lerp(cell, dot, t));
+    }
+    ctx.globalAlpha = (1 - crisp) * (0.85 + 0.15 * clamp(fly * 5));  // starts at the painted zones' strength
+    for (const c of ['miss', 'serious', 'ear']) {
+      const a = by[c]; if (!a.length) continue;
+      ctx.fillStyle = colors[c]; ctx.beginPath();
+      for (let i = 0; i < a.length; i += 3) { const s = a[i + 2]; ctx.rect(a[i] - s / 2, a[i + 1] - s / 2, s, s); }
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (crisp > 0) drawPie(P, colors, crisp, L);
+  }
+}
+
+function explode(P) { const s = slices[0]; return { x: Math.sin(s.mid) * P.r * 0.09, y: -Math.cos(s.mid) * P.r * 0.09 }; }
+
+// Crooks's red-dot sight (Sam, 2026-10-14): a black tube around a round lens, a glowing red dot at the aim point
+function drawTube(S, dotAlpha) {
+  const t = Math.max(8, S.r * 0.075), TAU = 2 * Math.PI;
+  ctx.save();
+  ctx.strokeStyle = '#2a2b2d'; ctx.lineWidth = t; ctx.beginPath(); ctx.arc(S.x, S.y, S.r + t / 2, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = Math.max(1, t * 0.14); ctx.beginPath(); ctx.arc(S.x, S.y, S.r + t * 0.55, Math.PI * 1.05, Math.PI * 1.55); ctx.stroke();
+  const g = ctx.createRadialGradient(S.x, S.y, S.r * 0.8, S.x, S.y, S.r); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.16)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(S.x, S.y, S.r, 0, TAU); ctx.fill();
+  if (dotAlpha > 0) {
+    const d = Math.max(2.5, S.r * 0.018);
+    ctx.globalAlpha = dotAlpha; ctx.shadowColor = 'rgba(255,40,30,.9)'; ctx.shadowBlur = d * 3;
+    ctx.strokeStyle = 'rgba(255,45,35,.65)'; ctx.lineWidth = Math.max(1.2, d * 0.4); ctx.beginPath(); ctx.arc(S.x, S.y, d * 6, 0, TAU); ctx.stroke();
+    ctx.fillStyle = '#ff2b1f'; ctx.beginPath(); ctx.arc(S.x, S.y, d, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// the finished pie, with its labels set directly on or beside each slice
+function drawPie(P, colors, a, L) {
+  const ex = explode(P), bg = css('--bg');
+  ctx.save(); ctx.globalAlpha = a;
+  for (const s of slices) {
+    const o = s.k === 'ear' ? ex : { x: 0, y: 0 };
+    ctx.beginPath(); ctx.moveTo(P.x + o.x, P.y + o.y);
+    ctx.arc(P.x + o.x, P.y + o.y, P.r, s.a0 - Math.PI / 2, s.a1 - Math.PI / 2); ctx.closePath();
+    ctx.fillStyle = colors[s.k === 'serious' ? 'serious' : s.k]; ctx.fill();
+    ctx.strokeStyle = bg; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+  }
+  const fs = Math.max(15, Math.min(19, P.r * 0.085)), head = css('--font-head');
+  const lab = (lines, x, y, align, color, bold) => {
+    ctx.textAlign = align; ctx.fillStyle = color;
+    lines.forEach((ln, i) => { ctx.font = `${i === lines.length - 1 && bold ? 700 : 600} ${fs}px ${head}`; ctx.fillText(ln, x, y + i * fs * 1.2); });
+  };
+  // every slice labelled (Sam, 2026-10-16): the two big slices inside, the thin ear slice above
+  const at = (s, rr, o = { x: 0, y: 0 }) => ({ x: P.x + o.x + Math.sin(s.mid) * rr, y: P.y + o.y - Math.cos(s.mid) * rr });
+  const sl = Object.fromEntries(slices.map(s => [s.k, s]));
+  { const c = at(sl.miss, P.r * 0.52); lab([CONTENT.slices.miss, Q.miss_share_of_circle], c.x, c.y - fs * 0.2, 'center', css('--on-fill'), true); }
+  { const c = at(sl.serious, P.r * 0.55), t = (P.r > 170 ? CONTENT.slices.serious : CONTENT.slices.seriousShort).split('\n');
+    lab([...t, Q.serious_share_of_circle], c.x, c.y - fs * 0.6 * t.length, 'center', css('--on-fill'), true); }
+  ctx.strokeStyle = css('--leader'); ctx.lineWidth = 1;
+  const top = P.y - P.r - Math.max(30, P.r * 0.16), dx = Math.max(34, P.r * 0.22);
+  for (const [s, o, name, val, side] of [[sl.ear, ex, CONTENT.slices.ear, Q.ear_share_of_circle, -1]]) {
+    const t = at(s, P.r + 4, o), x = P.x + side * dx;
+    ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(x, top + 6); ctx.lineTo(x + side * 6, top + 6); ctx.stroke();
+    lab([name + ' ' + val], x + side * 10, top + 6 + fs * 0.35, side < 0 ? 'right' : 'left', css('--ink'), true);
+  }
+  ctx.restore();
+}
+
+addEventListener('scroll', request, { passive: true });
+addEventListener('resize', request);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { layersKey = ''; request(); });
+document.fonts && document.fonts.ready.then(request);
+request();
+
+// snap points for the standalone page, one in the middle of each stop
+{ const tr = document.getElementById('track'); for (const [a, b] of Object.values(STOPS)) { const m = document.createElement('div'); m.className = 'stop'; m.style.top = ((a + b) / 2) + 'vh'; tr.appendChild(m); } }
+
+// stops: where a fling should halt, as fractions of this section's scroll (an offer to the spine; ignored where unsupported)
+Spine.register({ kind: 'scroll', enter: request, leave() {}, stops: Object.values(STOPS).map(([a, b]) => +((a + b) / 2 / T).toFixed(4)) });
+</script>

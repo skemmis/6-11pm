@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Margin</title>
+<!-- section.js lets this page run inside the 6:11 p.m. spine (assembly/CONTRACT.md); opened alone it is missing or does nothing -->
+<script src="../../section.js"></script>
+<script>window.Spine = window.Spine || { embedded: false, sound: false, register() {}, done() {} }; if (Spine.embedded) document.documentElement.dataset.theme = 'light';</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* a copy of the piece's shared tokens (assembly/tokens.css), for when this page is opened on its own; inside the spine the linked file below wins */
+:root {
+  --paper: #f7f5f0; --paper-2: #ffffff; --ink-on-paper: #121212; --dim-on-paper: #5f5d58; --rule-on-paper: #e2e1dc; --shot: #e2432a;
+  --font-head: "Libre Franklin", "Franklin Gothic Medium", "Helvetica Neue", Arial, sans-serif;
+  --font-text: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-clock: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --fs-h2: clamp(24px, 2.6vw, 36px); --fs-caption: clamp(18px, 2.2vw, 30px); --fs-text: clamp(18px, 1.35vw, 21px); --fs-label: clamp(12px, 1.05vw, 14px); --fs-small: 12px;
+}
+</style>
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+/* Layout (Sam, 21:50): the top-down view is the page. It sits large on the left, with the broadcast, the clock
+   and the controls beside it, and a scrubbable timeline of the speech underneath; one column on phones. */
+:root {
+  /* paper ground and the shared names from tokens.css; the outcome colours appear only in the charts and the path that the charts colour */
+  --bg: var(--paper); --ink: var(--ink-on-paper); --ink-2: var(--dim-on-paper); --ink-3: var(--dim-on-paper); --rule: var(--rule-on-paper);
+  --scene: #e6e5e1; --scene-ink: #3d3f42; --btn: #121212; --btn-ink: #ffffff; --panel: var(--paper-2);
+  --ear: #2a78d6; --ear-soft: rgba(42, 120, 214, .14); --kill: #e34948; --miss: #8e8c86; --line: #121212;
+  --font-body: var(--font-text);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161616; --ink: #f0efec; --ink-2: #c3c2b9; --ink-3: #9b9a93; --rule: #34332f;
+    --scene: #2a2d30; --scene-ink: #c9ccd0; --btn: #f0efec; --btn-ink: #161616; --panel: #1f1f1e;
+    --ear: #3987e5; --ear-soft: rgba(57, 135, 229, .2); --kill: #e66767; --miss: #8f8e88; --line: #f0efec;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161616; --ink: #f0efec; --ink-2: #c3c2b9; --ink-3: #9b9a93; --rule: #34332f;
+  --scene: #2a2d30; --scene-ink: #c9ccd0; --btn: #f0efec; --btn-ink: #161616; --panel: #1f1f1e;
+  --ear: #3987e5; --ear-soft: rgba(57, 135, 229, .2); --kill: #e66767; --miss: #8f8e88; --line: #f0efec;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: var(--fs-text); line-height: 1.55; margin: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 20px; padding-block: 36px 64px; }
+.kicker { font-family: var(--font-head); font-size: var(--fs-label); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 10px; }
+h1 { font-family: var(--font-head); font-weight: 700; font-size: var(--fs-h2); line-height: 1.15; letter-spacing: -.015em; margin: 0 0 14px; text-wrap: balance; max-width: 24ch; }
+.dek { font-size: var(--fs-text); color: var(--ink-2); max-width: 64ch; margin: 0 0 26px; }
+p { max-width: 66ch; }
+.label { font-family: var(--font-head); font-size: var(--fs-label); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 6px; }
+.cap { font-family: var(--font-text); font-size: var(--fs-caption); color: var(--ink-2); margin: 10px 0 0; line-height: 1.3; max-width: 34ch; }
+
+.stage { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); grid-template-areas: "top side"; gap: 22px 26px; border-top: 1px solid var(--rule); padding-top: 20px; align-items: start; }
+.a-top { grid-area: top; } .a-side { grid-area: side; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (max-width: 1000px) { .stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "side"; gap: 16px; } }
+video { width: 100%; display: block; background: #000; border-radius: 4px; aspect-ratio: 640 / 302; }
+.view { position: relative; background: var(--scene); border-radius: 4px; overflow: hidden; aspect-ratio: 1 / 1; }
+.view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.view .tag { position: absolute; left: 10px; top: 8px; font-family: var(--font-head); font-size: 14px; font-weight: 600; color: var(--scene-ink); pointer-events: none; }
+.view .tag2 { position: absolute; right: 10px; bottom: 8px; font-family: var(--font-head); font-size: 14px; color: var(--scene-ink); pointer-events: none; text-align: right; }
+
+.readout { display: flex; flex-direction: column; gap: 14px; min-width: 0; font-family: var(--font-head); }
+.clock b { font-family: var(--font-clock); font-size: 34px; font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; line-height: 1; }
+.clock span { display: block; font-size: 15px; color: var(--ink-2); margin-top: 3px; }
+.verdict { border-left: 5px solid var(--miss); padding: 2px 0 2px 12px; }
+.verdict p.label { margin-bottom: 2px; font-family: var(--font-head); font-size: var(--fs-label); line-height: 1.4; }
+.verdict p { margin: 0; font-family: var(--font-body); font-size: var(--fs-caption); line-height: 1.3; }
+.odds { font-size: 15px; color: var(--ink-2); }
+.odds b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: var(--font-head); font-size: 15px; font-weight: 700; border-radius: 3px; padding: 9px 13px; cursor: pointer; border: 1.5px solid var(--btn); background: transparent; color: var(--ink); }
+button.primary { background: var(--btn); color: var(--btn-ink); min-width: 84px; }
+button.on { background: var(--btn); color: var(--btn-ink); }
+button:focus-visible { outline: 3px solid var(--ear); outline-offset: 2px; }
+.speed { display: flex; gap: 4px; align-items: center; font-family: var(--font-head); font-size: 15px; color: var(--ink-3); }
+.speed button { padding: 6px 9px; font-size: 15px; }
+label.chk { font-size: 15px; color: var(--ink-2); display: flex; gap: 8px; align-items: center; cursor: pointer; }
+
+.timeline { margin-top: 30px; }
+.tl-title { font-family: var(--font-head); font-weight: 700; font-size: var(--fs-h2); line-height: 1.15; letter-spacing: -.015em; margin: 0 0 8px; text-wrap: balance; max-width: 30ch; }
+.tl-sub { font-family: var(--font-text); font-size: var(--fs-text); color: var(--ink-2); margin: 0 0 10px; }
+#tl { width: 100%; height: 92px; display: block; cursor: pointer; touch-action: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--font-head); font-size: 16px; color: var(--ink-2); margin-top: 6px; }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+.findings { margin-top: 40px; border-top: 3px solid var(--ink); padding-top: 18px; }
+.findings h2 { font-family: var(--font-head); font-weight: 700; font-size: var(--fs-h2); line-height: 1.15; margin: 0 0 10px; text-wrap: balance; max-width: 30ch; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 18px 0 22px; font-family: var(--font-head); }
+.stat b { display: block; font-size: 32px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 15px; color: var(--ink-2); line-height: 1.4; display: block; margin-top: 4px; }
+.notes { margin-top: 30px; border-top: 1px solid var(--rule); padding-top: 14px; font-size: 16px; color: var(--ink-2); }
+.notes summary { font-family: var(--font-head); font-size: 16px; font-weight: 700; color: var(--ink); cursor: pointer; padding: 4px 0; }
+.notes[open] summary { margin-bottom: 10px; }
+.notes p { margin: 0 0 12px; }
+
+/* Sound (Sam, 2026-10-14): the broadcast plays with sound by default. Browsers block sound until the reader acts,
+   so one prompt sits at the top of the page, stays in view while scrolling, and the first tap anywhere turns sound on. */
+.soundbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #d1201b; color: #ffffff; font-family: var(--font-head); padding: 10px 14px; border-radius: 0 0 6px 6px; margin: 0 0 14px; box-shadow: 0 3px 12px rgba(0,0,0,.18); }
+.soundbar b { font-size: 16px; font-weight: 800; }
+.soundbar span { font-size: 14px; flex: 1 1 200px; }
+.soundbar button { background: #ffffff; color: #161616; border: 0; font-size: 15px; font-weight: 800; padding: 9px 16px; border-radius: 3px; cursor: pointer; }
+.soundbar[hidden] { display: none; }
+.soundtoggle { font-family: var(--font-head); font-size: 15px; font-weight: 700; padding: 6px 10px; }
+.credit { font-family: var(--font-head); font-size: 15px; color: var(--ink-2); margin: 6px 0 0; }
+.view img.still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* inside the spine (assembly/CONTRACT.md): the spine asks about sound once and keeps one switch in the top right corner */
+.in-spine #soundbar, .in-spine #mute { display: none !important; }
+.in-spine .wrap { padding-top: 64px; }
+.in-spine .notes { display: none; } /* the spine's sources panel folds the method notes under Methodology */
+.in-spine .credit { display: none; } /* the spine's sources panel carries credits (CONTRACT.md section 3) */
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="soundbar" id="soundbar" role="region" aria-label="Sound"><b data-c="soundTitle"></b><span data-c="soundText"></span><button id="soundOn" data-c="soundButton"></button></div>
+
+  <h1 data-c="title"></h1>
+  <p class="dek" data-c="dek"></p>
+
+  <div class="stage">
+    <div class="a-top">
+      <div class="view"><img class="still" id="still" src="view_still.jpg" alt=""><canvas id="topGL"></canvas><canvas id="topOV" width="900" height="900"></canvas><div class="tag" data-c="viewTag"></div><div class="tag2" id="loading" data-c="loading"></div></div>
+      <p class="cap" data-c="viewCaption"></p>
+      <p class="credit" data-c="modelCredit"></p>
+    </div>
+    <div class="a-side">
+      <video id="vid" preload="metadata" playsinline muted poster="poster.jpg"><source src="speech.webm" type="video/webm"><source src="speech.mp4" type="video/mp4"></video>
+      <p class="credit" data-c="videoCredit"></p>
+      <div class="clock"><b id="clock">1:02</b><span id="clockSub"></span></div>
+      <div class="verdict" id="verdict"><p class="label" data-c="verdictLabel"></p><p id="verdictText">…</p></div>
+      <div class="controls">
+        <button class="primary" id="play" data-c="pause"></button>
+        <button class="soundtoggle" id="mute" hidden data-c="mute"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="timeline">
+    <p class="tl-title" id="tlTitle"></p>
+    <p class="tl-sub" data-c="timelineSub"></p>
+    <canvas id="tl" data-own-touch></canvas>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <details class="notes">
+    <summary data-c="notesTitle"></summary>
+    <p data-c="notes"></p>
+    <p id="marginNote"></p>
+  </details>
+</div>
+
+<script>
+// Every line of text on this page, in one place for the copy deck and Sam (placeholder until Sam rewrites it).
+// Spans marked data-q are filled with numbers read from data.json, which prep.py builds from RESULTS.md's sources.
+const CONTENT = {
+  soundTitle: '🔊 This page plays sound',
+  soundText: 'Tap once to hear the rally, including the gunshots.',
+  soundButton: 'Turn on sound', mute: 'Mute sound', unmute: 'Turn on sound',
+  title: 'The bullet slipped between his ear and his skull, a gap that opened only when he faced the rifle',
+  dek: 'Seen from above, the bullet\'s path stays fixed as Trump\'s head turns through the speech. When it arrived, our model puts its edge <span data-q="skull"></span> from his skull and <span data-q="skin"></span> from his scalp, assuming he held his head level.',
+  viewTag: 'Seen from above', loading: 'Loading the 3D head…', loadFailed: 'The 3D head did not load.',
+  viewCaption: 'The crowd is at the top and the rifle to the right, <span data-q="range"></span> away. The line is the bullet\'s path, coloured by what it would have done at that moment.',
+  modelCredit: '3D head: a likeness of Trump by the Sketchfab artist shortlan, with the skull, brain and blood vessels from the BodyParts3D anatomy database.',
+  videoCredit: 'Video: Right Side Broadcasting Network, via the Internet Archive.',
+  pause: 'Pause', play: 'Play',
+  clockBefore: 'before the first shot', clockAt: 'the first shot', clockAfter: 'after the first shot',
+  verdictLabel: 'Had it arrived now, the bullet would',
+  kinds: { ear: 'Ear only', kill: 'Serious wound or death', miss: 'Miss' }, // three outcomes (Sam, 2026-10-16)
+  codes: { // each finishes the label above
+    ear_only_right: 'tear through his right ear and touch nothing else, as it did.',
+    ear_only_left: 'pass behind his head and tear through only his left ear.',
+    graze_skin: 'cut his skin: a serious wound.',
+    miss: 'miss him.', miss_hair: 'pass through his hair and miss him.',
+    deep_soft: 'cut into his scalp or neck: a serious wound.',
+    bone: 'break bone.', brain: 'go through his brain.',
+    vessel: 'cut a major blood vessel.', airway: 'tear his airway.', eye: 'hit his eye.', torso: 'hit his body.'
+  },
+  tlAxis: ['Rifle', 'Crowd', 'Back to rifle'],
+  legend: { ear: 'Ear only', kill: 'Serious wound or death', miss: 'Miss' },
+  fromRifle: 'from the rifle →', crowd: '↑ the crowd', face: 'his face',
+  tlTitle: (ear, serious) => `Through the speech, the same bullet would have hit only his ear ${ear} of the time and killed or seriously wounded him ${serious} of the time`,
+  timelineSub: 'What the bullet\'s exact path would have done at each moment, not the odds of a real shot. Tap or drag to move through the speech.',
+  notesTitle: 'Methodology',
+  notes: 'We drew the path through the middle of the spot where a bullet hits only his right ear, with his head turned as it was at the shot; it drops slightly in flight and stays fixed while his head turns. We measured that turn from the camera five times a second, checked it against the wound (a shift of about <span data-q="offsetDeg"></span>) and smoothed it; where the broadcast cut away, the head holds its last position. The camera cannot show whether he nodded or tilted, so we assume his head was level. A bullet that touches any skin of his head or neck other than the ear, or anything deeper, counts as a serious wound or death; most such moments here are a bullet cutting through the back or side of his scalp.',
+  marginNote: (side, skull, skin) => `With his face ${side}, as the camera shows at the shot, the bullet's edge passed ${skull} from his skull and ${skin} from the skin of his scalp.`,
+};
+document.querySelectorAll('[data-c]').forEach(el => { el.innerHTML = CONTENT[el.dataset.c]; });
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+(async function () {
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const D = await (await fetch('data.json')).json();
+const TR = D.track, T0 = TR[0].t, T1 = 0.5, CRACK = D.crack_in_clip_s;
+const KIND_LABEL = CONTENT.kinds;
+const KIND_VAR = { ear: '--ear', kill: '--kill', miss: '--miss' };
+const CODE_TEXT = CONTENT.codes;
+
+// ---------- track lookup ----------
+function frameAt(t) {
+  if (t < TR[0].t - 0.3 || t > TR[TR.length - 1].t + 0.3) return null;
+  let lo = 0, hi = TR.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (TR[m].t <= t) lo = m; else hi = m; }
+  const a = TR[lo], b = TR[hi];
+  const near = Math.abs(t - a.t) < Math.abs(t - b.t) ? a : b;
+  if (Math.abs(near.t - t) > 0.6) return null;
+  let rel = near.rel;
+  if (b.t - a.t < 0.6 && Math.abs(b.rel - a.rel) < 60) { const f = Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))); rel = a.rel + (b.rel - a.rel) * f; }
+  return { rel, f: near };
+}
+let lastGood = TR[TR.length - 1];
+
+// ---------- 3D ----------
+const loader = new THREE.GLTFLoader();
+const loadGLB = async u => { const t = (await (await fetch(u)).text()).trim(); const bin = atob(t); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i); return new Promise((res, rej) => loader.parse(buf.buffer, '', res, rej)); };
+const scene = new THREE.Scene();
+scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+const key = new THREE.DirectionalLight(0xffffff, 0.7); key.position.set(-900, 700, 400); scene.add(key);
+const fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(300, 500, -600); scene.add(fill);
+const PIV = new THREE.Vector3(...D.pivot);
+const headPivot = new THREE.Group(); headPivot.position.copy(PIV); scene.add(headPivot);
+const headInner = new THREE.Group(); headInner.position.copy(PIV).multiplyScalar(-1); headPivot.add(headInner);
+const P = {};
+const mk = (canvas) => { const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); r.localClippingEnabled = true; r.setClearColor(0, 0); r.outputEncoding = THREE.sRGBEncoding; r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); return r; };
+const rT = mk($('topGL'));
+const TH = 150; // 300 mm square: his whole head and the bullet's path beside it
+const camT = new THREE.OrthographicCamera(-TH, TH, TH, -TH, 1, 5000); camT.up.set(0, 0, 1);
+const FIRE = new THREE.Vector3(...D.fire_dir_torso).normalize();
+const p0 = new THREE.Vector3(...D.path_torso.start), pd = new THREE.Vector3(...D.path_torso.direction).normalize();
+// the first bullet's path: a cylinder the bullet's own width (5.7 mm), from 170 mm before his head to 330 mm past it
+const pathLen = 720;
+const pathMat = new THREE.MeshBasicMaterial({ color: 0x2a78d6, depthTest: false });
+const pathMesh = new THREE.Mesh(new THREE.CylinderGeometry(2.85, 2.85, pathLen, 12), pathMat);
+pathMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pd);
+pathMesh.position.copy(p0).addScaledVector(pd, pathLen / 2 - 200); pathMesh.renderOrder = 10; scene.add(pathMesh);
+const faceArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(), 52, 0x55575a, 16, 10);
+faceArrow.line.material.depthTest = false; faceArrow.cone.material.depthTest = false; faceArrow.renderOrder = 11; scene.add(faceArrow);
+let ready3D = false;
+// the head's anatomy in muted tones: the piece keeps saturated red for the bullet (assembly/CONTRACT.md, section 8)
+const MUTED = { brain: [0.80, 0.70, 0.71], vessels: [0.66, 0.42, 0.42], airway: [0.62, 0.68, 0.71] };
+const NECK_CUT = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 140)]; // no torso (Sam, 19:19): end every part at the bottom of the neck skin, 140 mm below the ear canals
+(async () => {
+  // the head (about 11 MB) loads behind the first screen: the still of this view shows until the model has drawn once
+  const still = $('still'); if (!still.complete) await new Promise(r => { still.onload = still.onerror = r; });
+  const [gl, hairGl] = await Promise.all([loadGLB('head_model.glb.txt'), loadGLB('hair.glb.txt')]);
+  [gl.scene, hairGl.scene].forEach(root => root.traverse(o => { if (o.isMesh) P[o.name] = o; }));
+  for (const [name, m] of Object.entries(P)) {
+    m.updateWorldMatrix(true, false); m.geometry.applyMatrix4(m.matrixWorld.clone());
+    m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1);
+    if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
+    const col = MUTED[name] || D.colours[name];
+    if (name === 'hair') m.material = new THREE.MeshLambertMaterial({ color: new THREE.Color(0xd8bd78).convertSRGBToLinear(), side: THREE.DoubleSide });
+    else if (col && name !== 'ear_right' && name !== 'ear_left') m.material = new THREE.MeshLambertMaterial({ color: new THREE.Color(...col), side: THREE.DoubleSide });
+    else m.material = new THREE.MeshLambertMaterial({ map: m.material.map || null, color: 0xffffff, side: THREE.DoubleSide });
+    m.material.clippingPlanes = NECK_CUT;
+    if (name !== 'suit') headInner.add(m);
+  }
+  ['skin', 'ear_right', 'ear_left'].forEach(k => { P[k].material.transparent = true; });
+  setVis('top'); rT.compile(scene, camT);
+  ready3D = true; $('loading').hidden = true;
+})().catch(e => { $('loading').textContent = CONTENT.loadFailed; console.error(e); });
+
+function headCentre(rel) { // centre of the posed skull, the shooter's aim point
+  const c = new THREE.Vector3(...D.skull_c0).sub(PIV).applyAxisAngle(new THREE.Vector3(0, 1, 0), -(90 - rel) * Math.PI / 180).add(PIV);
+  return c;
+}
+const C0 = headCentre(0); // the camera stays fixed here, where the middle of his head was at the shot
+function pathUV(rel) { const hc = headCentre(rel); const s = (hc.x - p0.x) / pd.x; const p = p0.clone().addScaledVector(pd, s); return [p.z - hc.z, p.y - hc.y]; }
+
+function setVis(mode) {
+  // Both views are see-through: a half-transparent face over the skull, brain and vessels. From above,
+  // the skin is fainter and the hair is hidden so the bullet's path past the skull is clear.
+  const top = mode === 'top';
+  P.skin.material.opacity = top ? 0.2 : 0.42; P.skin.material.depthWrite = false; P.skin.renderOrder = 3;
+  ['ear_right', 'ear_left'].forEach(k => { P[k].material.opacity = 0.5; P[k].material.depthWrite = false; P[k].renderOrder = 3; });
+  if (P.hair) { P.hair.visible = true; P.hair.material.opacity = top ? 0.18 : 0.55; P.hair.material.transparent = true; P.hair.material.depthWrite = false; P.hair.renderOrder = 4; }
+  pathMesh.visible = top; faceArrow.visible = top;
+}
+function size(r, c) { const w = c.clientWidth; if (w && Math.abs(c.width - w * r.getPixelRatio()) > 1) r.setSize(w, w, false); }
+
+// ---------- drawing the views ----------
+const ovT = $('topOV').getContext('2d');
+function drawViews(rel, f) {
+  const kind = f.path, colr = css(KIND_VAR[kind]);
+  const hc = headCentre(rel);
+  if (ready3D) {
+    headPivot.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -(90 - rel) * Math.PI / 180); headPivot.updateMatrixWorld(true);
+    setVis('top'); pathMat.color.set(colr);
+    const fdir = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), -(90 - rel) * Math.PI / 180);
+    faceArrow.position.copy(hc).addScaledVector(fdir, 88).setY(hc.y + 60); faceArrow.setDirection(fdir);
+    camT.position.set(C0.x, 1500, C0.z - 45); camT.lookAt(C0.x, 0, C0.z - 45); // centred between his head and the path
+    size(rT, $('topGL')); rT.render(scene, camT); $('still').hidden = true;
+  }
+  const W = 900;
+  // top overlay labels
+  ovT.clearRect(0, 0, W, W);
+  const cw = $('topOV').clientWidth || 600, fpx = Math.round(13.5 * W / cw), sc = W / (2 * TH);
+  const pathY = W / 2 - (p0.z - (C0.z - 45)) * sc; // where the bullet's line crosses the picture
+  ovT.font = `600 ${fpx}px ${css('--font-head')}`; ovT.fillStyle = css('--scene-ink');
+  ovT.textAlign = 'right'; ovT.fillText(CONTENT.fromRifle, W - fpx, pathY + fpx * 1.9);
+  ovT.textAlign = 'left'; ovT.fillText(CONTENT.crowd, fpx, fpx * 3.2);
+  // label the face arrow where it ends (screen right is -x and screen up is +z in the torso frame)
+  const fd = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), -(90 - rel) * Math.PI / 180);
+  const tip = hc.clone().addScaledVector(fd, 170), lx = W / 2 - (tip.x - C0.x) * sc, ly = W / 2 - (tip.z - (C0.z - 45)) * sc;
+  const half = ovT.measureText(CONTENT.face).width / 2 + fpx * 0.5;
+  ovT.fillStyle = css('--scene-ink'); ovT.textAlign = 'center'; ovT.fillText(CONTENT.face, Math.max(half, Math.min(W - half, lx)), Math.max(fpx * 4.4, Math.min(W - fpx, ly + fpx * 0.35)));
+}
+
+// ---------- readout ----------
+function fmtClock(t) { const s = Math.max(0, Math.round(-t)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function oneIn(p) { return p > 0 ? 'about 1 in ' + Math.round(1 / p).toLocaleString() : 'never'; }
+function readout(t, fr, show) {
+  $('clock').textContent = t < 0 ? fmtClock(t) : '0:00';
+  $('clockSub').textContent = t < -0.5 ? CONTENT.clockBefore : t < 0.15 ? CONTENT.clockAt : CONTENT.clockAfter;
+  const vd = $('verdict');
+  fr = show;
+  vd.style.borderLeftColor = css(KIND_VAR[fr.f.path]);
+  $('verdictText').textContent = CODE_TEXT[fr.f.code] || KIND_LABEL[fr.f.path];
+}
+
+// ---------- timeline ----------
+const tl = $('tl');
+const YMIN = -60, YMAX = 180;
+let bg = null;
+function tlGeom() { const w = tl.clientWidth, h = tl.clientHeight; return { w, h, L: 8, R: 8, T: 10, strip: 40 }; }
+function tlX(g, t) { return g.L + (t - T0) / (T1 - T0) * (g.w - g.L - g.R); }
+function drawTimelineBG() {
+  const dpr = devicePixelRatio || 1, g = tlGeom();
+  bg = document.createElement('canvas'); bg.width = g.w * dpr; bg.height = g.h * dpr;
+  const x = bg.getContext('2d'); x.scale(dpr, dpr);
+  // the timeline is the strip alone (Sam, 2026-10-16): what the first bullet's path would have done at each moment,
+  // from the 3D thread's trace behind the quoted shares, in the three outcomes
+  const sy = g.T;
+  for (let i = 0; i < TR.length; i++) { const p = TR[i], n = TR[i + 1]; const x0 = tlX(g, p.t), x1 = n && n.t - p.t < 0.7 ? tlX(g, n.t) : x0 + 1.5; x.fillStyle = css(KIND_VAR[p.strip || p.path]); x.fillRect(x0, sy, Math.max(1, x1 - x0 + .5), g.strip); }
+  x.font = `15px ${css('--font-head')}`; x.fillStyle = css('--ink-2');
+  for (let m = 6; m >= 0; m--) { const t = -60 * m; if (t < T0 || (g.w < 560 && m % 2 && m)) continue; /* every other minute on phones */ x.textAlign = m === 0 ? 'right' : 'center'; x.fillText(m === 0 ? 'shot' : m + ' min', Math.min(tlX(g, t), g.w - g.R), g.h - 12); }
+}
+function drawTimeline(t) {
+  const dpr = devicePixelRatio || 1, g = tlGeom();
+  if (tl.width !== Math.round(g.w * dpr) || !bg) { tl.width = Math.round(g.w * dpr); tl.height = Math.round(g.h * dpr); drawTimelineBG(); }
+  const x = tl.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, tl.width, tl.height); x.drawImage(bg, 0, 0); x.scale(dpr, dpr);
+  const px = tlX(g, Math.max(T0, Math.min(T1, t)));
+  x.strokeStyle = css('--ink'); x.lineWidth = 3; x.beginPath(); x.moveTo(px, g.T - 6); x.lineTo(px, g.T + g.strip + 6); x.stroke();
+  
+}
+$('legend').innerHTML = ['ear', 'kill', 'miss'].map(k => `<span><i style="background:var(${KIND_VAR[k]})"></i>${CONTENT.legend[k]}</span>`).join('');
+
+// ---------- video ----------
+const vid = $('vid');
+
+// ---------- sound: on by default, unlocked by the reader's first tap anywhere ----------
+const soundBar = $('soundbar');
+function soundOn() { vid.muted = false; vid.volume = 1; soundBar.hidden = true; $('mute').hidden = false; $('mute').textContent = CONTENT.mute; if (vid.paused) vid.play().catch(() => {}); }
+$('soundOn').onclick = e => { e.stopPropagation(); soundOn(); };
+if (!Spine.embedded) { // inside the spine, the spine's one prompt decides sound for the whole piece
+  document.addEventListener('pointerdown', () => { if (!soundBar.hidden) soundOn(); }, { once: true, capture: true });
+  document.addEventListener('keydown', () => { if (!soundBar.hidden) soundOn(); }, { once: true, capture: true });
+}
+$('mute').onclick = () => { vid.muted = !vid.muted; $('mute').textContent = vid.muted ? CONTENT.unmute : CONTENT.mute; };
+let rate = 2;
+const seekT = t => { vid.currentTime = Math.max(0, Math.min((vid.duration || 388) - 0.05, CRACK + t)); };
+$('play').onclick = () => { if (vid.paused) { vid.playbackRate = rate; vid.play(); } else vid.pause(); };
+vid.addEventListener('play', () => $('play').textContent = CONTENT.pause); vid.addEventListener('pause', () => $('play').textContent = CONTENT.play);
+const scrub = e => { const r = tl.getBoundingClientRect(), g = tlGeom(); const t = T0 + (e.clientX - r.left - g.L) / (g.w - g.L - g.R) * (T1 - T0); seekT(Math.max(T0, Math.min(T1, t))); };
+let dragging = false;
+tl.addEventListener('pointerdown', e => { dragging = true; tl.setPointerCapture(e.pointerId); scrub(e); });
+tl.addEventListener('pointermove', e => { if (dragging) scrub(e); });
+tl.addEventListener('pointerup', () => dragging = false);
+const startAt = () => { if (vid.currentTime < 1) seekT(-62); vid.playbackRate = rate; vid.play().catch(() => {}); };
+const whenMeta = f => { if (vid.readyState >= 1) f(); else vid.addEventListener('loadedmetadata', f, { once: true }); };
+if (!Spine.embedded) whenMeta(startAt);
+else { // inside the spine: hold on the last minute's first frame until the reader scrolls here, and play only while on screen
+  vid.muted = !Spine.sound; whenMeta(() => { if (vid.currentTime < 1) seekT(-62); });
+  let onScreen = false;
+  Spine.register({
+    kind: 'scroll',
+    sound(on) { vid.muted = !on; },
+    // the reader's click on the spine's prompt: play and pause once with sound, so the browser lets the broadcast speak later
+    unlock() { const m = vid.muted; vid.muted = false; const pr = vid.play(); if (pr) pr.then(() => { if (!onScreen) vid.pause(); vid.muted = m; }).catch(() => { vid.muted = m; }); },
+    enter() { onScreen = true; whenMeta(startAt); },
+    leave() { onScreen = false; vid.pause(); }
+  });
+}
+
+// ---------- quoted figures, all from data.json (RESULTS.md's sources) ----------
+const M = D.margin.real, MQ = D.quoted.three_outcomes.margin_at_his_turn_mm, R = D.range_m, mmq = v => v.toFixed(1) + ' mm', degq = v => Math.round(Math.abs(v)) + (Math.round(Math.abs(v)) === 1 ? ' degree' : ' degrees');
+const sideq = v => Math.abs(v) < 0.5 ? 'straight at the rifle' : `${degq(v)} ${v > 0 ? 'short of' : 'past'} the rifle`;
+const Q = {
+  // the margin at his turn under the three outcomes (speech_luck.json quoted.three_outcomes): to his skull and to the skin of his scalp
+  skull: MQ.skull.toFixed(1) + ' mm', skin: MQ.skin.toFixed(1) + ' mm', offsetDeg: degq(D.offset_deg),
+  range: R[0] === R[1] ? `${Math.round(R[0])} metres` : `${Math.round(R[0])} to ${Math.round(R[1])} metres`,
+  offset: Math.abs(D.offset_deg) < 2 ? `checked against the wound, which moves it by only about ${degq(D.offset_deg)}` : `shifted about ${degq(D.offset_deg)} ${D.offset_deg > 0 ? 'toward' : 'away from'} the rifle to match the wound`,
+};
+document.querySelectorAll('[data-q]').forEach(el => el.textContent = Q[el.dataset.q]);
+$('marginNote').textContent = CONTENT.marginNote(sideq(M.rel_deg), Q.skull, Q.skin);
+
+// ---------- title from the path shares, as RESULTS.md quotes them ----------
+const S = D.quoted.three_outcomes.real_path_over_speech; // the 3D thread's own trace of the path over the speech (speech_luck.json, quoted)
+$('tlTitle').textContent = CONTENT.tlTitle(S.ear_only, S.serious_wound_or_death);
+
+// ---------- loop ----------
+function frame() {
+  const t = vid.currentTime - CRACK;
+  if (!vid.paused && t > TR[TR.length - 1].t + 1.2) seekT(T0 + 0.5); // loop once he is down and the tracking ends
+  const fr = frameAt(t);
+  if (fr) lastGood = fr.f;
+  const show = fr || { rel: lastGood.rel, f: lastGood };
+  drawViews(show.rel, show.f); readout(t, fr, show); drawTimeline(t);
+  requestAnimationFrame(frame);
+}
+const themeChange = () => { bg = null; };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeChange);
+new MutationObserver(themeChange).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+window.addEventListener('resize', () => { bg = null; });
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+{
+ "what": "Recipe for the top-down figure top_down_bullet_path.png (Sam's benchmark visual), so the dashboard can reproduce it live.",
+ "pose": {
+  "rel_deg": 10.0,
+  "head_yaw_deg": 80.0,
+  "pitch_deg": 0,
+  "roll_deg": 0,
+  "note": "The combined video (RSBN) and wound estimate from results/summary.json, rounded to the nearest rendered view. Head yaw = 90 - rel, applied about the pivot as in README.md."
+ },
+ "camera": {
+  "type": "orthographic",
+  "position": "straight above the head, looking down -y",
+  "view_direction_torso_frame": [
+   0,
+   -1,
+   0
+  ],
+  "screen_up_torso_frame": [
+   0,
+   0,
+   1
+  ],
+  "screen_right_torso_frame": [
+   -1,
+   0,
+   0
+  ],
+  "screen_note": "Screen up = the way his torso faced (the crowd); screen right = his right, where the rifle is.",
+  "center_mm": [
+   0,
+   0,
+   0
+  ],
+  "half_width_mm": 135.0
+ },
+ "layers": {
+  "opaque_anatomy": {
+   "skull+jaw_teeth+spine": [
+    0.92,
+    0.89,
+    0.8
+   ],
+   "brain": [
+    0.86,
+    0.5,
+    0.6
+   ],
+   "vessels": [
+    0.82,
+    0.12,
+    0.14
+   ],
+   "airway": [
+    0.45,
+    0.7,
+    0.8
+   ],
+   "eyes": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "ear_right": [
+    0.9,
+    0.25,
+    0.25
+   ],
+   "ear_left": [
+    0.93,
+    0.72,
+    0.6
+   ]
+  },
+  "translucent_skin": {
+   "meshes": [
+    "skin",
+    "ear_right",
+    "ear_left"
+   ],
+   "colour": [
+    0.93,
+    0.72,
+    0.6
+   ],
+   "opacity": 0.3,
+   "note": "Composited over the anatomy: pixel = 0.30 * skin + 0.70 * anatomy wherever skin covers it."
+  },
+  "hidden": [
+   "hair (strand cards leave the crown looking bald from above)",
+   "suit/torso (would cover the view)"
+  ],
+  "background": "#fcfcfb"
+ },
+ "lighting": {
+  "model": "light = normalise(-view + 0.6*screen_up + 0.4*screen_right); shade = 0.25 + 0.7*max(0, n.light); plus 0.15*specular^30 (Blinn, half vector of light and -view)",
+  "note": "Flat-ish studio light from the viewer, slightly from the top right of the screen."
+ },
+ "bullet": {
+  "colour": "#2a78d6",
+  "line_width_px": 2.5,
+  "arrowhead": "at the far end (direction of travel)",
+  "path_torso_frame_mm": {
+   "start": [
+    -184.7,
+    9.3,
+    -104.4
+   ],
+   "end": [
+    135.3,
+    4.8,
+    -104.4
+   ],
+   "direction": [
+    0.9999,
+    -0.014,
+    -0.0
+   ]
+  },
+  "path_head_frame_mm": {
+   "start": [
+    -120.1,
+    9.3,
+    151.4
+   ],
+   "end": [
+    -64.5,
+    4.8,
+    -163.8
+   ],
+   "direction": [
+    0.1736,
+    -0.014,
+    -0.9847
+   ],
+   "note": "The same segment in the neutral head frame (head unrotated); use this if you pose the head mesh, since it moves with the head."
+  },
+  "how_chosen": "The centre of the right-ear-only zone in the shooter's-eye hit map at this pose, extended 170 mm toward the rifle and 150 mm past the head along the line of fire."
+ },
+ "annotations": [
+  "'His face' arrow along the face direction, 105-130 mm from the origin",
+  "'Toward the crowd' arrow pointing screen-up",
+  "'Bullet from Crooks's rifle, 135 m away' at the rifle end of the path"
+ ],
+ "source_code": "model/figures_views.py fig_top_down(); renderer model/render.py; x-ray compositing model/figures_3d.py xray()"
+}

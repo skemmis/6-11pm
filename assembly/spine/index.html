@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Is Trump Trapped in a Time Loop?</title>
+<meta name="description" content="A Pulitzer-worthy analysis">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* The spine: one page that joins every section of the piece.
+   Each section is its own page, loaded into a frame on one fixed stage when the reader nears it and removed when the reader is far away,
+   so the page never holds every 3D scene and video at once. The flow below the stage is a set of empty spacers, one per section,
+   whose heights set how much scrolling each section gets; interludes are ordinary text that scrolls up over the stage.
+   The piece is a film at night with daylight chapters for the charts, so the spine itself has a single dark look by choice. */
+html { background: var(--night); color-scheme: dark; }
+body { margin: 0; background: var(--night); color: var(--ink-on-night); font-family: var(--font-text); }
+body.gated { overflow: hidden; }
+html { scrollbar-gutter: stable; }
+html.held { overflow: hidden; }
+#stage { position: fixed; inset: 0; background: var(--night); overflow: hidden; }
+#stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; color-scheme: dark; visibility: hidden; }
+#stage iframe.on { visibility: visible; }
+#flow { position: relative; z-index: 2; pointer-events: none; }
+.spacer { pointer-events: none; }
+
+/* interludes: the connecting questions between chapters, on paper, sliding up over the stage like a page turning */
+.interlude { pointer-events: auto; position: relative; min-height: calc(var(--vh, 1vh) * 100); display: grid; place-items: center; background: var(--paper); color: var(--ink-on-paper); box-shadow: 0 -24px 60px rgba(0, 0, 0, .45); padding: 12vh max(16px, env(safe-area-inset-left, 0px)) 14vh max(16px, env(safe-area-inset-right, 0px)); box-sizing: border-box; }
+.interlude .inner { width: min(100%, 1100px); text-align: center; }
+.interlude .kicker { margin: 0 0 1.2em; font-family: var(--font-head); font-weight: 600; font-size: var(--fs-label); letter-spacing: .14em; text-transform: uppercase; color: var(--shot); }
+.interlude h2 { margin: 0 auto; max-width: 15ch; font-family: var(--font-head); font-weight: 800; font-size: var(--fs-h1); line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
+.interlude .note { margin: 1.6em auto 0; max-width: 44ch; font-size: var(--fs-text); line-height: 1.55; color: var(--dim-on-paper); }
+/* question cards over a still (proposal assembly/review/cards-with-stills.jpg, applied for Sam's demo, Oct 17): the photo fills the card, the question sits low on a dark gradient */
+.interlude.still { background: #0b0d10; color: #f3efe6; place-items: end start; overflow: hidden; }
+.interlude.still .bg { position: absolute; inset: 0; background: center / cover no-repeat; filter: grayscale(.55) sepia(.12) brightness(.82); }
+.interlude.still::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(11,13,16,.85) 0%, rgba(11,13,16,.35) 45%, rgba(11,13,16,0) 70%); }
+.interlude.still .inner { position: relative; z-index: 1; text-align: left; padding-inline: max(0px, 6vw - 16px); }
+.interlude.still h2 { margin: 0; color: #f3efe6; }
+.interlude.still .kicker { color: #f0583c; }
+@media (min-aspect-ratio: 1/1) { .interlude.still .bg.zoom { background-size: var(--zoom, cover); } }
+
+/* one prompt for sound, set inside the first picture rather than over it: the 5:59 clock stays in full view, and the choice sits
+   below it as the way in, the way The Guardian's "Firestorm" makes its Enter button part of the cover. The choice holds for every section. */
+/* the open screen: Sam's poster, after the Snow Fall open (design/snowfall-open/final). Trump at the left third, never mirrored, the title in the sky to his right; on a phone the title sits at the bottom.
+   It covers the stage like a card, so the teaser is already there underneath as it slides away. The sound prompt sits under the byline. */
+.open { pointer-events: auto; position: relative; height: calc(var(--vh, 1vh) * 100); overflow: hidden; background: linear-gradient(#171717, #262626 60%, #303030); box-shadow: 0 24px 60px rgba(0, 0, 0, .45); }
+.open img { position: absolute; top: 0; height: 100%; --h: calc(var(--vh, 1vh) * 100); width: calc(var(--h) * 1.7778); left: calc(30vw - var(--h) * .853); object-fit: fill; -webkit-mask-image: linear-gradient(90deg, #000 84%, transparent 94%); mask-image: linear-gradient(90deg, #000 84%, transparent 94%); }
+.open .title { position: absolute; right: 3%; top: 14%; width: min(26rem, 29%); text-align: center; color: #fff; }
+.open h1 { margin: 0; font: 400 clamp(40px, 4.4vw, 64px)/1.02 "Source Serif 4", Georgia, serif; letter-spacing: -.01em; text-wrap: balance; }
+.open .sub { margin: .45em 0 0; font: 300 clamp(18px, 1.8vw, 27px)/1.25 "Source Serif 4", Georgia, serif; color: rgba(255, 255, 255, .85); }
+.open hr { width: 64px; border: 0; border-top: 2px solid rgba(255, 255, 255, .8); margin: 22px auto 18px; }
+.open .by { margin: 0; font: 400 14px/1 var(--font-head); }
+.open .by b { font-weight: 500; letter-spacing: .02em; text-transform: uppercase; }
+@media (max-width: 700px), (max-aspect-ratio: 4/5) {
+  .open img { left: 0; width: 100%; object-fit: cover; object-position: 42% 0; -webkit-mask-image: none; mask-image: none; }
+  .open::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 62%; background: linear-gradient(to top, rgba(10, 10, 10, .88) 35%, rgba(10, 10, 10, 0)); }
+  .open .title { z-index: 1; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: auto; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 4vh); text-shadow: 0 1px 12px rgba(0, 0, 0, .5); }
+  .open h1 { font-size: clamp(34px, 9.4vw, 44px); }
+}
+#gate { display: grid; justify-items: center; gap: 10px; margin-top: clamp(26px, 6vh, 56px); text-shadow: none; transition: opacity var(--t-fade) var(--ease); }
+@media (max-width: 700px), (max-aspect-ratio: 4/5) { #gate { margin-top: 22px; gap: 6px; } }
+#gate.out { opacity: 0; pointer-events: none; }
+#gate .k { text-wrap: balance; font-family: var(--font-head); font-weight: 600; font-size: var(--fs-label); letter-spacing: .14em; text-transform: uppercase; color: var(--dim-on-night); }
+#soundOn { display: inline-flex; align-items: center; gap: .7em; font-family: var(--font-head); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; font-size: clamp(15px, 1.4vw, 18px); color: var(--night); background: var(--ink-on-night); border: 0; border-radius: 999px; padding: .85em 1.5em; cursor: pointer; animation: pulse 2s ease-out infinite; }
+#soundOn svg { width: 1.2em; height: 1.2em; }
+#soundOff { font-family: var(--font-head); font-size: 15px; color: var(--dim-on-night); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(243, 239, 230, .45); } 100% { box-shadow: 0 0 0 24px rgba(243, 239, 230, 0); } }
+
+/* the spine's own controls: a sound switch, a thin progress line with a tick at each chapter, and a cue to scroll on */
+#snd { position: fixed; z-index: 20; top: calc(env(safe-area-inset-top, 0px) + 14px); right: max(16px, env(safe-area-inset-right, 0px)); display: inline-flex; align-items: center; gap: .5em; font-family: var(--font-head); font-weight: 600; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-on-night); background: rgba(11, 13, 16, .6); border: 1px solid var(--rule-on-night); border-radius: 999px; padding: .5em .85em; cursor: pointer; opacity: 0; transition: opacity var(--t-fade) var(--ease); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+#snd.on { opacity: .8; }
+#snd:hover { opacity: 1; }
+#snd svg { width: 15px; height: 15px; }
+#snd[aria-pressed="false"] .w { display: none; }
+#snd[aria-pressed="true"] .x { display: none; }
+#bar { position: fixed; z-index: 20; top: 0; left: 0; right: 0; height: 3px; pointer-events: none; opacity: 0; transition: opacity var(--t-slow) var(--ease); }
+#bar.on { opacity: 1; }
+#bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: var(--shot-on-night); transform-origin: 0 50%; transform: scaleX(0); }
+#bar b { position: absolute; top: 0; width: 2px; height: 3px; background: var(--ink-on-night); opacity: .6; }
+#more { position: fixed; z-index: 20; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; font-family: var(--font-head); font-weight: 600; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-on-night); text-shadow: 0 1px 3px #000; opacity: 0; transition: opacity var(--t-fade) var(--ease); pointer-events: none; }
+#more.on { opacity: .9; }
+#more i { width: 1px; height: 34px; background: linear-gradient(var(--ink-on-night), transparent); animation: drop 1.6s ease-in-out infinite; }
+@keyframes drop { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+#wait { position: fixed; z-index: 19; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: var(--font-head); font-size: var(--fs-label); letter-spacing: .12em; text-transform: uppercase; color: var(--dim-on-night); opacity: 0; transition: opacity var(--t-fade); pointer-events: none; }
+#wait.on { opacity: 1; }
+.sources { pointer-events: auto; position: relative; min-height: calc(var(--vh, 1vh) * 100); background: var(--paper); color: var(--ink-on-paper); border-top: 1px solid var(--rule-on-paper); padding-block: 14vh 18vh; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); box-sizing: border-box; }
+.sources .inner { max-width: 62ch; margin: 0 auto; }
+.sources h2 { margin: 0 0 1.4em; font-family: var(--font-head); font-weight: 800; font-size: var(--fs-h2); letter-spacing: -.01em; }
+.sources h3 { margin: 2em 0 .5em; font-family: var(--font-head); font-weight: 600; font-size: var(--fs-label); letter-spacing: .14em; text-transform: uppercase; color: var(--dim-on-paper); }
+.sources p { margin: 0 0 .9em; font-size: 17px; line-height: 1.55; }
+/* the method notes: one accordion, closed until a reader asks for it */
+.sources details.method { margin-top: 3em; border-top: 1px solid var(--rule-on-paper); }
+.sources details.method summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 1.1em 0; font-family: var(--font-head); font-weight: 800; font-size: var(--fs-h2); letter-spacing: -.01em; }
+.sources details.method summary::-webkit-details-marker { display: none; }
+.sources details.method summary::after { content: "+"; font-weight: 400; font-size: 1.2em; line-height: 1; transition: transform var(--t-fade) var(--ease); }
+.sources details.method[open] summary::after { transform: rotate(45deg); }
+.sources details.method summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.sources details.method h3:first-of-type { margin-top: .5em; }
+button:focus-visible { outline: 2px solid var(--shot-on-night); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { #soundOn, #more i { animation: none; } }
+</style>
+</head>
+<body class="gated">
+
+
+<div id="stage" aria-live="off"></div>
+
+<!-- The order of the piece. Each spacer is one section: data-src is its page, data-kind says whether the reader's scrolling drives it
+     ("scroll") or it plays on its own clock once it is on screen ("play"), data-span is how much scrolling it gets (in screen heights x 100),
+     data-handoff is how much scrolling the hand-off from the section before it takes, and data-mount is how many screens ahead it starts loading. -->
+<main id="flow">
+  <header class="open" data-title="Is Trump Trapped in a Time Loop?">
+    <img src="open.jpg" alt="Donald Trump raises his fist after the shooting at Butler, Pennsylvania, his face replaced by a see-through skull.">
+    <div class="title">
+      <h1>Is Trump Trapped in a Time Loop?</h1>
+      <p class="sub">A Pulitzer-worthy analysis</p>
+      <hr>
+      <p class="by">By <b>Sam Kemmis</b></p>
+      <div id="gate" role="dialog" aria-label="Sound">
+        <span class="k">This story has sound, including gunfire</span>
+        <button id="soundOn" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Begin with sound</button>
+        <button id="soundOff" type="button">Begin without sound</button>
+      </div>
+    </div>
+  </header>
+  <!-- the teaser is left out for now (Sam, Oct 16 02:45); to bring it back, restore this spacer, its build.py line and sources-panel/parked/10-teaser.md, and set the opening's data-handoff back to 110:
+  <div class="spacer" data-section="teaser" data-src="sections/teaser/index.html" data-kind="scroll" data-span="1200" data-mount="3" data-title="Stuck in the loop"></div> -->
+  <div class="spacer" data-section="opening" data-src="sections/opening/index.html" data-kind="play" data-span="140" data-mount="9" data-title="Butler, 6:11 p.m." data-chapter></div>
+  <div class="spacer" data-section="earbyarea" data-src="sections/earbyarea/index.html" data-kind="scroll" data-handoff="60" data-span="460" data-autospan data-mount="3" data-title="The Ear by Area" data-chapter></div>
+  <!-- The Loop Hypothesis right after The Ear by Area, with its card (Sam, Oct 18 15:24) -->
+  <section class="interlude still" data-chapter data-title="Stuck in the loop">
+    <div class="bg zoom" style="background-image: url(cards/loop.jpg); background-position: 78% 62%; --zoom: 135%"></div>
+    <div class="inner">
+      <h2>What does a man stuck in a time loop look like?</h2>
+    </div>
+  </section>
+  <div class="spacer" data-section="loop" data-src="sections/loop/index.html" data-kind="scroll" data-span="680" data-autospan data-mount="3" data-title="The Loop Hypothesis" data-chapter></div>
+  <section class="interlude still" data-chapter data-title="What are the chances?">
+    <div class="bg zoom" style="background-image: url(cards/chances.jpg); background-position: 55% 0%; --zoom: 125%"></div>
+    <div class="inner">
+      <h2>What are the chances he would get hit in the ear?</h2>
+    </div>
+  </section>
+  <!-- The Margin is left out (Sam, Oct 17 21:22); to bring it back, restore this spacer, its build.py line and sources-panel/parked/30-chances.md:
+  <div class="spacer" data-section="margin" data-src="sections/margin/index.html" data-kind="scroll" data-span="800" data-autospan data-mount="3" data-title="The Margin" data-chapter></div> -->
+  <div class="spacer" data-section="ear" data-src="sections/ear/index.html" data-kind="scroll" data-span="200" data-autospan data-mount="3" data-title="Only the Ear" data-chapter></div>
+  <div class="spacer" data-section="target" data-src="sections/target/index.html" data-kind="scroll" data-span="160" data-autospan data-mount="3" data-title="Moving Target" data-chapter></div>
+  <div class="spacer" data-section="chartminute" data-src="sections/chartminute/index.html" data-kind="scroll" data-handoff="60" data-span="900" data-autospan data-mount="3" data-title="The chart minute" data-chapter></div>
+  <section class="interlude still" data-chapter data-title="Did it matter?">
+    <div class="bg" style="background-image: url(cards/matter.jpg); background-position: 50% 30%"></div>
+    <div class="inner">
+      <h2>Did it matter?</h2>
+    </div>
+  </section>
+  <div class="spacer" data-section="bump" data-src="sections/bump/index.html" data-kind="scroll" data-span="210" data-autospan data-mount="3" data-title="The Bump" data-chapter></div>
+  <!-- the piece ends on The Loops' "President of the United States" (Oct 17, for Sam's demo); a conclusion could follow here -->
+  <div class="spacer" data-section="loops" data-src="sections/loops/index.html" data-kind="scroll" data-span="540" data-autospan data-mount="3" data-title="The Loops" data-chapter></div>
+  <!-- the piece's sources, in one place: build.py fills this from sources-panel/*.md. It is at least a screen tall, so the last section can be scrolled to its end -->
+  <section class="sources" id="sources" data-chapter data-title="Sources">
+    <div class="inner"><h2>Sources</h2><!-- SOURCES --></div>
+  </section>
+</main>
+
+<button id="snd" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="sndText">Sound off</span></button>
+<div id="bar" aria-hidden="true"><i></i></div>
+<div id="more" aria-hidden="true">Scroll<i></i></div>
+<div id="wait">Loading</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+// ---- screen height: taken once per width, so a phone's toolbar sliding in and out does not reflow the whole piece ----
+let VH = innerHeight, lastW = innerWidth;
+function setVH() { VH = innerHeight; document.documentElement.style.setProperty('--vh', VH / 100 + 'px'); }
+setVH();
+
+// ---- the sections, read from the spacers ----
+const SECS = [...document.querySelectorAll('.spacer[data-section]')].map((el, i) => ({
+  el, i, id: el.dataset.section, src: el.dataset.src, kind: el.dataset.kind, title: el.dataset.title,
+  span: +el.dataset.span || 100, autoSpan: 'autospan' in el.dataset, hand: +el.dataset.handoff || 0, mount: +el.dataset.mount || 3,
+  frame: null, hooks: null, loaded: false, on: false, top: 0, k: 0, p: 0, lastP: -1, lastK: -1, done: false
+}));
+const INTERLUDES = [...document.querySelectorAll('.open, .interlude, .sources')];
+function layout() {
+  // a scrolling section followed by a card gets a tail: it reaches its end, holds it for a quarter screen, and only then does the card slide over it
+  SECS.forEach(s => { const next = s.el.nextElementSibling; s.tail = s.kind === 'scroll' && next && next.matches('.interlude, .sources') ? 125 : 0;
+    s.el.style.height = (s.hand + s.span + s.tail) * VH / 100 + 'px'; });
+  SECS.forEach(s => { s.top = s.el.offsetTop; s.hPx = s.hand * VH / 100; s.sPx = s.span * VH / 100;
+    // a section that follows an interlude is switched in while the interlude covers the screen, so it is already there as the interlude slides away
+    const prev = s.el.previousElementSibling; s.cover = prev && prev.matches('.open, .interlude') ? prev.offsetTop : null; });
+  // ticks on the progress line, one per chapter, measured from where the opening begins
+  const start = articleStart(), max = document.documentElement.scrollHeight - VH;
+  $('bar').querySelectorAll('b').forEach(b => b.remove());
+  document.querySelectorAll('[data-chapter]').forEach(el => { const s = SECS.find(x => x.el === el), y = s ? s.top + s.hPx : el.offsetTop - VH;
+    const b = document.createElement('b'); b.style.left = (100 * clamp((y - start) / (max - start))).toFixed(2) + '%'; b.title = el.dataset.title || ''; $('bar').appendChild(b); });
+  computeStops();
+}
+// ---- stops: a hard fling halts at the start of the next section or card, so a fast reader never overshoots a chapter (Sam, Oct 16) ----
+let STOPS = [], anchor = 0, idleT = 0, holding = false, heldAt = 0, lastInput = 0;
+function computeStops() { STOPS = [...new Set([...SECS.map(s => Math.round(s.top + s.hPx)), ...INTERLUDES.filter(el => !el.matches('.open')).map(el => el.offsetTop)])].filter(y => y > 0).sort((a, b) => a - b); }
+function jumpTo(y) { anchor = y; scrollTo(0, y); }   // a deliberate jump (review hooks, links) is not a fling
+function halt(stop) {
+  cancelAnimationFrame(coast); vel = 0; target = null; cancelAnimationFrame(raf); raf = 0;
+  holding = stop; anchor = stop; scrollTo(0, stop);
+  document.documentElement.classList.add('held');   // overflow hidden kills the browser's own momentum, a phone's included
+  clearTimeout(idleT); heldAt = lastInput = performance.now(); requestAnimationFrame(release);
+}
+// the hold lasts until the gesture that hit the stop is spent: the wheel or finger has been quiet for a moment, so a trackpad's or phone's coasting cannot carry on past it
+function release() {
+  const now = performance.now();
+  // but never longer than 900 ms, so a reader who keeps scrolling moves on (Sam, Oct 17 21:52: a long hold felt stuck)
+  if (now - heldAt < 900 && (now - heldAt < 450 || now - lastInput < 250)) { requestAnimationFrame(release); return; }
+  holding = false; document.documentElement.classList.remove('held'); anchor = scrollY;
+}
+function checkStops() {
+  const y = scrollY;
+  if (holding !== false) { if (Math.abs(y - holding) > 1) scrollTo(0, holding); return; }
+  const lo = Math.min(anchor, y), hi = Math.max(anchor, y), crossed = STOPS.filter(v => v > lo + 2 && v < hi - 2);
+  if (crossed.length) { halt(y > anchor ? crossed[0] : crossed[crossed.length - 1]); return; }
+  clearTimeout(idleT); idleT = setTimeout(() => { anchor = scrollY; }, 200);   // a gesture ends when the page has been still for a moment
+}
+addEventListener('wheel', e => { if (holding !== false) { lastInput = performance.now(); e.preventDefault(); } }, { passive: false });
+addEventListener('touchmove', e => { if (holding !== false) { lastInput = performance.now(); e.preventDefault(); } }, { passive: false });
+const articleStart = () => { const s = SECS.find(x => 'chapter' in x.el.dataset); return s ? s.top + s.hPx : 0; };
+
+// ---- the host that each section's section.js talks to ----
+let SOUND = false, CHOSEN = false;
+const SpineHost = window.SpineHost = {
+  get sound() { return SOUND; },
+  get chosen() { return CHOSEN; },   // the reader has answered the sound prompt and the piece has begun
+  register(frame, hooks) {
+    const s = SECS.find(x => x.frame === frame); if (!s) return;
+    s.hooks = hooks; s.lastP = s.lastK = -1;
+    // sections' own stops (hooks.stops) are not used: halting at every hold made The Ear by Area too sticky to scroll through (Sam, Oct 17 21:52)
+    // data-autospan: a scrolling page gets as much of the spine's scrolling as its own page is long, so it scrolls at its natural pace
+    if (s.autoSpan && hooks.kind === 'scroll') { try { const w = frame.contentWindow, span = (w.document.documentElement.scrollHeight - w.innerHeight) / VH * 100;
+      if (span > 50 && Math.abs(span - s.span) / s.span > 0.02 && s.top + s.hPx >= scrollY) { s.span = Math.round(span); layout(); } } catch (e) {} }
+    hooks.sound && hooks.sound(SOUND);
+    Promise.resolve(hooks.ready).catch(() => {}).then(() => { s.ready = true; update(true); });
+    update(true);
+  },
+  done(frame) { const s = SECS.find(x => x.frame === frame); if (s) { s.done = true; update(true); } },
+  wheel(dy) { glide(dy); },
+  touch(phase, dy) { touchScroll(phase, dy); },
+  key(key, shift) {
+    const step = { ' ': shift ? -0.85 : 0.85, PageDown: 0.85, PageUp: -0.85, ArrowDown: 0.12, ArrowUp: -0.12 }[key];
+    if (step !== undefined) { glide(step * VH); return true; }
+    if (key === 'Home') { jumpTo(0); return true; } if (key === 'End') { jumpTo(document.documentElement.scrollHeight - innerHeight); return true; }
+    return false;
+  }
+};
+
+// ---- scrolling passed up from a section: a short glide for the wheel and keys, momentum for a finger ----
+let target = null, pos = 0, raf = 0;
+function glide(dy) {
+  if (holding !== false) { lastInput = performance.now(); return; }
+  const max = document.documentElement.scrollHeight - innerHeight;
+  if (target === null) pos = scrollY;
+  target = clamp((target === null ? scrollY : target) + dy, 0, max);
+  if (REDUCED) { scrollTo(0, target); target = null; return; }
+  if (!raf) raf = requestAnimationFrame(step);
+}
+function step() { raf = 0; if (target === null) return;
+  if (Math.abs(scrollY - pos) > 3) { target = null; return; }   // something else moved the page (the scroll bar, a link): stop gliding
+  const d = target - pos;
+  if (Math.abs(d) < 1) { scrollTo(0, target); target = null; return; }
+  pos += d * 0.22; scrollTo(0, pos); raf = requestAnimationFrame(step); }
+let vel = 0, lastT = 0, coast = 0;
+function touchScroll(phase, dy) {
+  const now = performance.now();
+  if (phase === 'start') { cancelAnimationFrame(coast); target = null; vel = 0; lastT = now; return; }
+  if (holding !== false) { lastInput = performance.now(); return; }
+  if (phase === 'move') { scrollTo(0, scrollY + dy); const dt = Math.max(1, now - lastT); vel = 0.8 * (dy / dt) + 0.2 * vel; lastT = now; return; }
+  if (phase === 'end') { if (now - lastT > 80) vel = 0; let prev = now;
+    const run = t => { const dt = t - prev; prev = t; vel *= Math.pow(0.995, dt); if (Math.abs(vel) < 0.02) return; scrollTo(0, scrollY + vel * dt); coast = requestAnimationFrame(run); };
+    coast = requestAnimationFrame(run); }
+}
+
+// ---- mounting: a section's page loads when the reader is within data-mount screens of it, and is removed beyond two more ----
+function mountFrame(s) {
+  const f = document.createElement('iframe');
+  f.setAttribute('data-spine', ''); f.setAttribute('allow', 'autoplay; fullscreen'); f.title = s.title || s.id; f.tabIndex = -1;
+  f.style.zIndex = 100 - s.i;   // an earlier section sits above the next, so it can clear away to reveal it
+  f.addEventListener('load', () => { s.loaded = true; update(true); });
+  f.src = s.src; s.frame = f; s.loaded = false; s.hooks = null; s.ready = false; s.done = false; s.on = false; s.lastP = s.lastK = -1;
+  $('stage').appendChild(f);
+}
+function unmountFrame(s) { if (s.on && s.hooks && s.hooks.leave) s.hooks.leave(); s.frame.remove(); s.frame = null; s.hooks = null; s.loaded = false; s.on = false; }
+
+// ---- the frame loop: where the reader is decides every section's state ----
+function update(force) {
+  const y = scrollY, max = document.documentElement.scrollHeight - VH;
+  // how far into each section the reader is: k is the hand-off from the section before (0 to 1), p is the section's own progress (0 to 1)
+  SECS.forEach(s => { const local = y - s.top; s.k = s.cover !== null ? (y >= s.cover ? 1 : 0) : s.hPx ? clamp(local / s.hPx) : (local >= 0 ? 1 : 0); s.p = clamp((local - s.hPx) / s.sPx); });
+  // an interlude that fills the screen hides the stage, so the sections under it can stop
+  const covered = INTERLUDES.some(el => { const r = el.getBoundingClientRect(); return r.top <= 1 && r.bottom >= VH - 1; });
+  SECS.forEach((s, i) => {
+    const next = SECS[i + 1], nk = next ? next.k : 0;
+    const dist = Math.max(0, s.top - (y + VH), y - (s.top + s.hPx + s.sPx + VH)) / VH;
+    if (!s.frame && dist <= s.mount) mountFrame(s);
+    else if (s.frame && dist > s.mount + 2) { unmountFrame(s); return; }
+    if (!s.frame) return;
+    const shown = s.k > 0 && nk < 1 && !covered;
+    s.frame.classList.toggle('on', shown && s.loaded);
+    if (!s.hooks) return;
+    // a scroll-driven section is moved by setting its own page's scroll position, so its scroll code runs unchanged
+    if (s.kind === 'scroll' && (force || s.p !== s.lastP)) { s.lastP = s.p; try { const w = s.frame.contentWindow, d = w.document.documentElement; w.scrollTo(0, s.p * Math.max(0, d.scrollHeight - w.innerHeight)); } catch (e) {} }
+    // the hand-off to the next section: the section's own exit if it has one, then a short fade; otherwise a plain cross-fade
+    if (force || nk !== s.lastK) { s.lastK = nk; if (s.hooks.handoff) { s.hooks.handoff(nk); s.frame.style.opacity = 1 - ss(0.85, 1, nk); s.frame.style.transform = ''; }
+      // no exit of its own: the section lifts away as it fades, over the first part of the hand-off, so two pages of text never sit on top of each other for long
+      else { s.frame.style.opacity = 1 - ss(0, 0.4, nk); s.frame.style.transform = nk > 0 ? `translateY(${(-nk * VH * 0.25).toFixed(1)}px)` : ''; } }
+    // a section is "on" (playing, listening) once the hand-off into it is half done, until the next is half done or an interlude covers it
+    const on = s.k >= 0.5 && nk < 0.5 && !covered && s.loaded && (s.kind !== 'play' || s.ready);
+    if (on !== s.on) { s.on = on; on ? s.hooks.enter && s.hooks.enter() : s.hooks.leave && s.hooks.leave(); }
+  });
+  // a played section that is on screen but still loading says so
+  const loading = SECS.find(s => s.k >= 0.5 && (SECS[s.i + 1] ? SECS[s.i + 1].k < 0.5 : true) && !covered && (!s.loaded || (s.kind === 'play' && !s.ready)));
+  $('wait').classList.toggle('on', !!loading && !document.body.classList.contains('gated'));
+  // the progress line belongs to the article proper, after the teaser
+  const start = articleStart(); $('bar').classList.toggle('on', y >= start - VH * 0.5);
+  $('bar').firstElementChild.style.transform = `scaleX(${clamp((y - start) / (max - start)).toFixed(4)})`;
+  // once a played section has finished, invite the reader on
+  const fin = SECS.find(s => s.on && s.kind === 'play' && s.done);
+  $('more').classList.toggle('on', (!!fin && !covered) || (CHOSEN && y < VH * 0.15));   // and on the open screen, once the sound prompt is answered
+}
+let ticking = false;
+addEventListener('scroll', () => { checkStops(); if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; update(); }); } }, { passive: true });
+addEventListener('resize', () => { if (innerWidth !== lastW || Math.abs(innerHeight - VH) > 160) { lastW = innerWidth; setVH(); } layout(); update(true); });
+
+// ---- sound: asked once, at the top; the click also unlocks sound in every section already loaded ----
+function setSound(on) {
+  SOUND = on; $('snd').setAttribute('aria-pressed', on); $('sndText').textContent = on ? 'Sound on' : 'Sound off';
+  SECS.forEach(s => s.hooks && s.hooks.sound && s.hooks.sound(on));
+}
+function choose(on) {
+  CHOSEN = true; setSound(on);
+  SECS.forEach(s => s.hooks && s.hooks.unlock && s.hooks.unlock());   // inside the click, where browsers allow it
+  $('gate').classList.add('out'); document.body.classList.remove('gated'); $('snd').classList.add('on');
+  setTimeout(() => { $('gate').inert = true; }, 700);
+  update(true);
+}
+$('soundOn').addEventListener('click', () => choose(true));
+$('soundOff').addEventListener('click', () => choose(false));
+$('snd').addEventListener('click', () => { setSound(!SOUND); if (SOUND) SECS.forEach(s => s.hooks && s.hooks.unlock && s.on === false && s.hooks.unlock()); });
+
+// ---- review hooks: #opening jumps to a section once the sound prompt is answered; __spine.at(id, p) holds a section at a point ----
+window.__spine = {
+  secs: SECS,
+  at(id, p, k = 1) { target = null; const s = SECS.find(x => x.id === id); jumpTo( s.top + s.hPx * k + (k >= 1 ? s.sPx * p : 0)); update(true); }
+};
+$('soundOn').focus({ preventScroll: true });
+document.querySelectorAll('details.method').forEach(d => d.addEventListener('toggle', () => layout()));   // the page grows when the methodology opens
+layout(); scrollTo(0, 0);
+// the piece always opens on the title screen, even if the browser or the viewer restores an old scroll position after load (Sam, Oct 17 22:01)
+let begun = false; ['soundOn', 'soundOff'].forEach(id => $(id).addEventListener('click', () => { begun = true; }, true));
+const atTop = () => { if (!begun && !location.hash) jumpTo(0); };
+addEventListener('load', atTop); addEventListener('pageshow', atTop); setTimeout(atTop, 600);
+const jump = location.hash.slice(1), js = SECS.find(s => s.id === jump);
+if (js) { const go = () => { layout(); jumpTo(js.top + js.hPx); update(true); }; $('soundOn').addEventListener('click', go); $('soundOff').addEventListener('click', go); }
+update(true);
+</script>
+</body>
+</html>

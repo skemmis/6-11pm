@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../assembly/tokens.css">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700;800;900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:var(--night);color:var(--ink-on-night)}
+#stage{position:fixed;inset:0;overflow:hidden}
+svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{position:absolute;left:50%;transform:translateX(-50%);bottom:7vh;width:min(560px,86vw);font:400 var(--fs-caption)/1.3 var(--font-text)}
+.cap b{font-weight:500}
+.lab{font:600 13px var(--font-head);letter-spacing:.12em;text-transform:uppercase;fill:var(--dim-on-night)}
+.lab.ink{fill:var(--ink-on-night)}
+</style></head><body><div id="stage"></div>
+<script>
+// Concept D: our time runs straight; Trump's runs in loops and comes out stronger.
+// Lap counts drawn are symbolic; the caption carries the quoted figure (about 690, RESULTS.md).
+const P=new URLSearchParams(location.search),B=+P.get('b')||1;
+const W=innerWidth,H=innerHeight,phone=W<600,S=document.getElementById('stage');
+const NS='http://www.w3.org/2000/svg';
+const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);S.appendChild(svg);
+function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e}
+function txt(x,y,s,cls,anchor){const t=el('text',{x,y,class:'lab '+(cls||''),'text-anchor':anchor||'start'});t.textContent=s;return t}
+function cap(h){const d=document.createElement('div');d.className='cap';d.innerHTML=h;S.appendChild(d)}
+const ourY=phone?H*0.56:H*0.6, gap=14;
+// our line
+el('line',{x1:0,y1:ourY,x2:W,y2:ourY,stroke:'#b4afa4','stroke-width':2,'stroke-opacity':.55});
+// Trump's line: straight runs joined by climbing coils at each knot
+function coil(x0,y0,laps,pitch,r,rise,w0,w1){ // returns end point
+  const N=laps*48;let px=x0,py=y0;
+  for(let i=1;i<=N;i++){const th=i/48*2*Math.PI;
+    const x=x0+pitch*th/(2*Math.PI)+r*Math.sin(th), y=y0-rise*th/(2*Math.PI)-r*(1-Math.cos(th));
+    el('line',{x1:px,y1:py,x2:x,y2:y,stroke:'#f3efe6','stroke-width':w0+(w1-w0)*i/N,'stroke-linecap':'round','stroke-opacity':.9});px=x;py=y}
+  return [px,py];
+}
+function seg(x1,y1,x2,y2,w){el('line',{x1,y1,x2,y2,stroke:'#f3efe6','stroke-width':w,'stroke-linecap':'round'})}
+if(B===1){ // the Butler knot alone
+  const k=W*(phone?0.22:0.36), laps=phone?14:22, pitch=phone?11:14, r=phone?48:Math.min(90,H*0.1), rise=phone?7:6;
+  let y=ourY-gap; seg(0,y,k,y,1.5);
+  const [ex,ey]=coil(k,y,laps,pitch,r,rise,1.5,6);
+  seg(ex,ey,W,ey,6);
+  el('line',{x1:k,y1:ourY-6,x2:k,y2:ourY+6,stroke:'#b4afa4','stroke-width':2});
+  txt(k,ourY+28,'July 13, 2024','', 'middle');
+  txt(16,ourY+(phone?56:28),'Our time');
+  txt(W-16,ey-14,'Trump','ink','end');
+  cap('We lived July 13 once. Trump, on this theory, lived it about <b>690 times</b>, and left each lap a little better at it.');
+} else { // the wide view: several loops across his career, each one leaves him higher
+  const knots=phone?[[0.12,'?',8],[0.32,'?',10],[0.54,'July 13, 2024',16]]:[[0.18,'?',8],[0.42,'?',10],[0.7,'July 13, 2024',16]];
+  let x=0,y=ourY-gap,w=1.5;
+  for(const [f,label,laps] of knots){const k=W*f; seg(x,y,k,y,w);
+    const [ex,ey]=coil(k,y,laps,phone?4:7,phone?20:Math.min(46,H*0.05),phone?4:6,w,w+1.8);
+    el('line',{x1:k,y1:ourY-6,x2:k,y2:ourY+6,stroke:'#b4afa4','stroke-width':2});
+    txt(k,ourY+28,label,'','middle'); x=ex;y=ey;w+=1.8}
+  seg(x,y,W,y,w);
+  txt(16,ourY+(phone?56:28),'Our time');
+  txt(W-16,y-14,'Trump','ink','end');
+  cap('Butler may not be his only loop. Every time he comes out, he is harder to stop.');
+}
+</script></body></html>
