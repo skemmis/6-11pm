@@ -1,0 +1,593 @@
+[
+ {
+  "kind": "v",
+  "clip": "alarm-day1",
+  "i": 8.0,
+  "o": 13.0,
+  "at": 0.0,
+  "mute": true,
+  "part": "pass1"
+ },
+ {
+  "kind": "v",
+  "clip": "wake-1",
+  "i": 12.5,
+  "o": 17.0,
+  "at": 5.0,
+  "mute": true,
+  "part": "pass1"
+ },
+ {
+  "kind": "v",
+  "clip": "electro-anaheim",
+  "i": 10.0,
+  "o": 12.466666666666667,
+  "at": 9.5,
+  "mute": false,
+  "part": "pass1"
+ },
+ {
+  "kind": "v",
+  "clip": "electro-anaheim",
+  "i": 18.1,
+  "o": 21.3,
+  "at": 11.966666666666667,
+  "mute": false,
+  "part": "pass1"
+ },
+ {
+  "kind": "v",
+  "clip": "electro-anaheim",
+  "i": 22.85,
+  "o": 26.316666666666666,
+  "at": 15.166666666666668,
+  "mute": false,
+  "part": "pass1"
+ },
+ {
+  "kind": "v",
+  "clip": "own-rules",
+  "i": 12.6,
+  "o": 18.4,
+  "at": 18.633333333333333,
+  "mute": false,
+  "part": "pass1"
+ },
+ {
+  "kind": "v",
+  "clip": "shove",
+  "i": 0.6,
+  "o": 5.0,
+  "at": 24.433333333333334,
+  "mute": false,
+  "part": "pass1"
+ },
+ {
+  "kind": "v",
+  "clip": "no-tomorrow",
+  "i": 10.0,
+  "o": 20.0,
+  "at": 28.833333333333336,
+  "mute": false,
+  "part": "pass1"
+ },
+ {
+  "kind": "v",
+  "clip": "fifth-avenue",
+  "i": 18.2,
+  "o": 23.0,
+  "at": 38.833333333333336,
+  "mute": false,
+  "part": "pass1"
+ },
+ {
+  "kind": "v",
+  "clip": "find-me",
+  "i": 15.0,
+  "o": 19.0,
+  "at": 43.63333333333333,
+  "mute": false,
+  "part": "pass1"
+ },
+ {
+  "kind": "v",
+  "clip": "find-me",
+  "i": 21.6,
+  "o": 23.5,
+  "at": 47.63333333333333,
+  "mute": false,
+  "part": "pass1"
+ },
+ {
+  "kind": "v",
+  "clip": "butler-speech",
+  "i": 28.5,
+  "o": 38.0,
+  "at": 49.53333333333333,
+  "mute": false,
+  "part": "pass1"
+ },
+ {
+  "kind": "v",
+  "clip": "clock-flip-b",
+  "i": 11.5,
+  "o": 14.6,
+  "at": 59.03333333333333,
+  "mute": true,
+  "part": "pass2"
+ },
+ {
+  "kind": "v",
+  "clip": "wake-4",
+  "i": 12.6,
+  "o": 15.6,
+  "at": 62.13333333333333,
+  "mute": true,
+  "part": "pass2"
+ },
+ {
+  "kind": "v",
+  "clip": "electro-grandrapids",
+  "i": 19.2,
+  "o": 22.299999999999997,
+  "at": 65.13333333333333,
+  "mute": false,
+  "part": "pass2"
+ },
+ {
+  "kind": "v",
+  "clip": "electro-ankeny",
+  "i": 9.3,
+  "o": 11.0,
+  "at": 68.23333333333332,
+  "mute": false,
+  "part": "pass2"
+ },
+ {
+  "kind": "v",
+  "clip": "own-rules",
+  "i": 13.2,
+  "o": 16.6,
+  "at": 69.93333333333332,
+  "mute": false,
+  "part": "pass2"
+ },
+ {
+  "kind": "v",
+  "clip": "shove",
+  "i": 1.4,
+  "o": 3.0,
+  "at": 73.33333333333333,
+  "mute": false,
+  "part": "pass2"
+ },
+ {
+  "kind": "v",
+  "clip": "head-turn",
+  "i": 1.0,
+  "o": 3.0,
+  "at": 74.93333333333332,
+  "mute": true,
+  "part": "pass2"
+ },
+ {
+  "kind": "a",
+  "clip": "no-tomorrow",
+  "i": 12.0,
+  "o": 14.0,
+  "at": 74.93333333333332,
+  "gain": -3,
+  "fade": 0,
+  "fadeout": 0,
+  "part": "pass2"
+ },
+ {
+  "kind": "v",
+  "clip": "no-tomorrow",
+  "i": 14.0,
+  "o": 16.0,
+  "at": 76.93333333333332,
+  "mute": false,
+  "part": "pass2"
+ },
+ {
+  "kind": "v",
+  "clip": "fifth-avenue",
+  "i": 19.6,
+  "o": 21.6,
+  "at": 78.93333333333332,
+  "mute": false,
+  "part": "pass2"
+ },
+ {
+  "kind": "v",
+  "clip": "find-me",
+  "i": 15.0,
+  "o": 17.0,
+  "at": 80.93333333333332,
+  "mute": false,
+  "part": "pass2"
+ },
+ {
+  "kind": "v",
+  "clip": "butler-speech",
+  "i": 30.0,
+  "o": 33.5,
+  "at": 82.93333333333332,
+  "mute": false,
+  "part": "pass2"
+ },
+ {
+  "kind": "v",
+  "clip": "whiteout-cut",
+  "i": 1.6,
+  "o": 4.0,
+  "at": 86.43333333333332,
+  "mute": true,
+  "part": "pass2"
+ },
+ {
+  "kind": "a",
+  "clip": "butler-speech",
+  "i": 33.5,
+  "o": 35.9,
+  "at": 86.43333333333332,
+  "gain": -6,
+  "fade": 0,
+  "fadeout": 0,
+  "part": "pass2"
+ },
+ {
+  "kind": "v",
+  "clip": "flyover",
+  "i": 1.5,
+  "o": 4.5,
+  "at": 88.83333333333333,
+  "mute": true,
+  "part": "pass2"
+ },
+ {
+  "kind": "a",
+  "clip": "butler-speech",
+  "i": 35.9,
+  "o": 38.9,
+  "at": 88.83333333333333,
+  "gain": -9,
+  "fade": 0,
+  "fadeout": 0,
+  "part": "pass2"
+ },
+ {
+  "kind": "v",
+  "clip": "skull-path",
+  "i": 1.5,
+  "o": 4.0,
+  "at": 91.83333333333333,
+  "mute": true,
+  "part": "pass2"
+ },
+ {
+  "kind": "a",
+  "clip": "butler-speech",
+  "i": 38.9,
+  "o": 41.4,
+  "at": 91.83333333333333,
+  "gain": -12,
+  "fade": 0,
+  "fadeout": 0,
+  "part": "pass2"
+ },
+ {
+  "kind": "v",
+  "clip": "margin-path",
+  "i": 1.5,
+  "o": 3.5,
+  "at": 94.33333333333333,
+  "mute": true,
+  "part": "pass2"
+ },
+ {
+  "kind": "a",
+  "clip": "never-seen",
+  "i": 23.0,
+  "o": 24.8,
+  "at": 94.33333333333333,
+  "gain": -3,
+  "fade": 0,
+  "fadeout": 0,
+  "part": "pass2"
+ },
+ {
+  "kind": "v",
+  "clip": "never-seen",
+  "i": 24.8,
+  "o": 26.900000000000002,
+  "at": 96.33333333333333,
+  "mute": false,
+  "part": "pass2"
+ },
+ {
+  "kind": "v",
+  "clip": "close-gap",
+  "i": 1.0,
+  "o": 3.0,
+  "at": 98.43333333333332,
+  "mute": true,
+  "part": "pass2"
+ },
+ {
+  "kind": "v",
+  "clip": "alarm-day2",
+  "i": 15.5,
+  "o": 16.3,
+  "at": 100.43333333333332,
+  "mute": true,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "wake-2",
+  "i": 12.4,
+  "o": 13.1,
+  "at": 101.23333333333332,
+  "mute": true,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "electro-ankeny",
+  "i": 10.0,
+  "o": 10.9,
+  "at": 101.93333333333332,
+  "mute": false,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "own-rules",
+  "i": 16.0,
+  "o": 16.7,
+  "at": 102.83333333333333,
+  "mute": false,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "shove",
+  "i": 1.2,
+  "o": 1.7999999999999998,
+  "at": 103.53333333333333,
+  "mute": false,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "no-tomorrow",
+  "i": 24.5,
+  "o": 25.2,
+  "at": 104.13333333333333,
+  "mute": false,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "fifth-avenue",
+  "i": 19.8,
+  "o": 20.4,
+  "at": 104.83333333333333,
+  "mute": false,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "find-me",
+  "i": 15.0,
+  "o": 15.6,
+  "at": 105.43333333333332,
+  "mute": false,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "butler-speech",
+  "i": 30.9,
+  "o": 31.5,
+  "at": 106.03333333333332,
+  "mute": false,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "flyover",
+  "i": 5.0,
+  "o": 5.5,
+  "at": 106.63333333333331,
+  "mute": true,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "sight-shots",
+  "i": 1.5,
+  "o": 2.1,
+  "at": 107.13333333333331,
+  "mute": true,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "skull-path",
+  "i": 2.0,
+  "o": 2.5,
+  "at": 107.7333333333333,
+  "mute": true,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "turn-fire",
+  "i": 2.0,
+  "o": 2.5,
+  "at": 108.2333333333333,
+  "mute": true,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "electro-grandrapids",
+  "i": 19.6,
+  "o": 20.6,
+  "at": 108.7333333333333,
+  "mute": false,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "never-seen",
+  "i": 11.1,
+  "o": 11.7,
+  "at": 109.7333333333333,
+  "mute": false,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "head-turn",
+  "i": 2.5,
+  "o": 3.0,
+  "at": 110.3333333333333,
+  "mute": true,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "close-gap",
+  "i": 1.5,
+  "o": 1.9,
+  "at": 110.8333333333333,
+  "mute": true,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "butler-speech",
+  "i": 31.0,
+  "o": 31.4,
+  "at": 111.2333333333333,
+  "mute": false,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "margin-path",
+  "i": 3.0,
+  "o": 3.4,
+  "at": 111.63333333333331,
+  "mute": true,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "electro-vegas",
+  "i": 11.6,
+  "o": 12.0,
+  "at": 112.03333333333332,
+  "mute": false,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "electro-anaheim",
+  "i": 20.4,
+  "o": 21.200000000000003,
+  "at": 112.43333333333332,
+  "mute": false,
+  "part": "pass3"
+ },
+ {
+  "kind": "grid",
+  "d": 1.6,
+  "src": [
+   [
+    "butler-speech",
+    31.0
+   ],
+   [
+    "sight-shots",
+    2.0
+   ],
+   [
+    "electro-vegas",
+    11.3
+   ],
+   [
+    "find-me",
+    15.0
+   ]
+  ],
+  "at": 113.23333333333332,
+  "part": "pass3"
+ },
+ {
+  "kind": "v",
+  "clip": "alarm-smash",
+  "i": 13.8,
+  "o": 15.0,
+  "at": 114.83333333333331,
+  "mute": false,
+  "part": "pass3"
+ },
+ {
+  "kind": "a",
+  "clip": "butler-speech",
+  "i": 31.3,
+  "o": 46.89999999999999,
+  "at": 100.43333333333332,
+  "gain": -8,
+  "fade": 10.919999999999995,
+  "part": "pass3"
+ },
+ {
+  "kind": "gap",
+  "d": 1.0,
+  "at": 116.03333333333332,
+  "part": "end"
+ },
+ {
+  "kind": "v",
+  "clip": "butler-fist",
+  "i": 4.0,
+  "o": 10.0,
+  "at": 117.03333333333332,
+  "mute": true,
+  "part": "end"
+ },
+ {
+  "kind": "a",
+  "clip": "butler-fist",
+  "i": 4.0,
+  "o": 10.0,
+  "at": 117.03333333333332,
+  "gain": -14,
+  "fade": 0,
+  "fadeout": 0,
+  "part": "end"
+ },
+ {
+  "kind": "hold",
+  "clip": "butler-fist",
+  "i": 10.0,
+  "d": 4.5,
+  "at": 123.03333333333332,
+  "part": "end"
+ },
+ {
+  "kind": "bed",
+  "clip": "song-bed",
+  "up1": 5.0,
+  "up2": 117.03333333333332,
+  "total": 127.53333333333332,
+  "duck": -16,
+  "part": "all"
+ }
+]

@@ -1,0 +1,389 @@
+<title>The Loop Hypothesis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@500;600&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+/* A film, not a page: every scene fills the screen and snaps into place. One thing on screen at a time
+   (Sam, Oct 15, 23:13; design/LOOK.md): the exhibit's title alone on a still, then each clip full screen
+   with one line on it. Single dark world by choice. */
+:root {
+  /* The piece's shared tokens (assembly/tokens.css), repeated here so the page also works on its own. */
+  --night: #0b0d10; --ink-on-night: #f3efe6; --dim-on-night: #b4afa4; --rule-on-night: rgba(243, 239, 230, .24); --led: #ff3b2f;
+  --font-head: "Libre Franklin", "Franklin Gothic Medium", "Helvetica Neue", Arial, sans-serif;
+  --font-text: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-clock: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --fs-display: clamp(44px, 8vw, 128px); --fs-caption: clamp(18px, 2.2vw, 30px); --fs-label: clamp(12px, 1.05vw, 14px); --fs-small: 12px;
+  /* this page's names for them */
+  --black: var(--night); --white: var(--ink-on-night); --dim: var(--dim-on-night); --faint: var(--rule-on-night);
+  --red: var(--led); --amber: var(--ink-on-night); --shade: rgba(0, 0, 0, .55);
+  --font-mono: var(--font-clock);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-snap-type: y mandatory; background: var(--black); }
+body { background: var(--black); color: var(--white); font-family: var(--font-head); overflow-x: hidden; }
+a { color: inherit; }
+button { font-family: var(--font-head); cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+/* Heads-up display */
+.hud { position: fixed; z-index: 20; left: 0; right: 0; top: 0; padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 0; display: flex; justify-content: flex-end; align-items: flex-start; pointer-events: none; }
+.hud > * { pointer-events: auto; }
+.hud-r { display: flex; gap: 8px; align-items: center; }
+.gate { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: rgba(7,7,7,.86); backdrop-filter: blur(8px); text-align: center; padding: 24px 16px; }
+.gate[hidden] { display: none; }
+.gate .in { display: grid; gap: 18px; justify-items: center; max-width: 520px; }
+.gate .k { font-family: var(--font-mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); margin: 0; }
+.gate .go { display: inline-flex; align-items: center; gap: 14px; border: 0; border-radius: 999px; background: var(--white); color: var(--black); font-size: clamp(22px, 5vw, 34px); font-weight: 900; padding: 22px 40px; letter-spacing: -.01em; box-shadow: 0 0 0 0 rgba(246,244,239,.5); animation: pulse 1.8s ease-out infinite; }
+.gate .go svg { width: 1.2em; height: 1.2em; }
+.gate .quiet { background: none; border: 0; color: var(--dim); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(246,244,239,.45); } 100% { box-shadow: 0 0 0 26px rgba(246,244,239,0); } }
+@media (prefers-reduced-motion: reduce) { .gate .go { animation: none; } }
+.pill { border: 1px solid var(--faint); background: rgba(0,0,0,.6); color: var(--white); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; backdrop-filter: blur(6px); }
+.pill.on { background: var(--white); color: var(--black); }
+
+/* Inside the 6:11 p.m. spine (assembly/CONTRACT.md) */
+html.in-spine { scroll-snap-type: none; }
+:root.in-spine body { overflow: visible !important; }  /* section.js hides body overflow, which would stop the scenes sticking */
+.in-spine #gate, .in-spine .hud-r, .in-spine .xlinks { display: none !important; }
+.in-spine .scene { position: sticky; top: 0; margin-bottom: 70vh; margin-bottom: 70svh; }  /* each scene holds while the next slides over it */
+.in-spine .scene.credits { display: none !important; }  /* credits live in the spine's sources panel (CONTRACT.md 3, 9) */
+.in-spine .scene.last { margin-bottom: 0; }  /* the last exhibit holds its final frame and scrolls away */
+
+/* Scenes */
+.scene { position: relative; height: 100vh; height: 100svh; min-height: 480px; scroll-snap-align: start; overflow: hidden; background: var(--black); }
+.media { position: absolute; inset: 0; overflow: hidden; background: #000; }
+.media video, .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.media .load { position: absolute; z-index: 4; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 4vh); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(246,244,239,.8); text-shadow: 0 1px 8px rgba(0,0,0,.7); transition: opacity .4s; pointer-events: none; }
+.media .load i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(246,244,239,.3); border-top-color: rgba(246,244,239,.9); animation: spin .9s linear infinite; }
+.media.ready .load { opacity: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+/* A calm dark patch at the foot of the frame for the one line */
+.media .grade { position: absolute; inset: auto 0 0 0; height: 55%; pointer-events: none; background: linear-gradient(180deg, rgba(11,13,16,0), rgba(11,13,16,.72) 45%, rgba(11,13,16,.9)); transition: opacity .5s; }
+.label { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 9vh); width: min(560px, calc(100vw - 48px)); display: flex; flex-direction: column; gap: 10px; transition: opacity .5s; }
+.label .q { font-family: var(--font-text); font-size: clamp(22px, 2.4vw, 34px); font-style: italic; font-weight: 400; line-height: 1.3; text-wrap: pretty; text-shadow: 0 1px 12px rgba(0,0,0,.7); }
+.label .q.desc { font-style: normal; }  /* a clip with no quote gets one line saying what happens */
+.label .att { font-size: 14px; font-weight: 600; line-height: 1.3; letter-spacing: .08em; text-transform: uppercase; color: rgba(246,244,239,.78); text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+
+/* Split layout: each side plays full screen in turn. Between them the two sit side by side for under a
+   second (.beat), the only time two things are on screen. The film starts under the exhibit's title
+   (.titling), which lifts after a few seconds. */
+.split .media { transition: left .35s cubic-bezier(.3,.8,.2,1), right .35s cubic-bezier(.3,.8,.2,1), top .35s cubic-bezier(.3,.8,.2,1), bottom .35s cubic-bezier(.3,.8,.2,1), opacity .35s; }
+.split .media.b { opacity: 0; }
+.split.play-b .media.a { opacity: 0; } .split.play-b .media.b { opacity: 1; }
+.split.beat .media.a { right: 50%; opacity: 1; } .split.beat .media.b { left: 50%; opacity: 1; }
+.split .media .label, .split .media .grade { opacity: 0; }
+.split.play-a:not(.beat):not(.titling) .media.a .label, .split.play-a:not(.beat):not(.titling) .media.a .grade,
+.split.play-b:not(.beat) .media.b .label, .split.play-b:not(.beat) .media.b .grade { opacity: 1; }
+.split .seam { position: absolute; z-index: 2; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: var(--black); opacity: 0; transition: opacity .3s; }
+.split.beat .seam { opacity: 1; }
+@media (max-aspect-ratio: 1/1) {
+  .split.beat .media.a { right: 0; bottom: 50%; } .split.beat .media.b { left: 0; top: 50%; }
+  .split .seam { left: 0; right: 0; top: 50%; bottom: auto; width: auto; height: 3px; margin: -1.5px 0 0; }
+}
+
+/* Big overlaid type */
+.over { position: absolute; z-index: 6; pointer-events: none; padding: 0 20px; opacity: 0; transition: opacity .6s; }
+.split.titling .over { opacity: 1; }
+.split.titling .media.a::after { content: ""; position: absolute; inset: 0; background: rgba(11,13,16,.45); }  /* quiet the film under the title */
+.over.center { inset: 0; display: grid; place-content: center; text-align: center; }
+.over.top { left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 70px); }
+.over h2 { margin: 0 auto; font-weight: 900; font-size: var(--fs-display); line-height: .92; letter-spacing: -.03em; text-transform: uppercase; max-width: 15ch; text-wrap: balance; text-shadow: 0 2px 30px rgba(0,0,0,.65); }
+.over.top h2 { margin: 0; }
+.over p.sub { font-family: var(--font-text); font-size: var(--fs-caption); font-weight: 400; max-width: 36ch; margin: 14px auto 0; line-height: 1.3; text-shadow: 0 1px 14px rgba(0,0,0,.8); }
+.over.top p.sub { margin-left: 0; }
+
+/* Opening */
+.open { display: grid; place-content: center; text-align: center; padding: 0 20px; }
+.open .clock { font-family: var(--font-mono); font-weight: 600; color: var(--red); font-size: clamp(90px, 22vw, 260px); line-height: 1; letter-spacing: .02em; text-shadow: 0 0 40px rgba(255,59,48,.35); }
+.open .clock small { font-size: .2em; color: var(--dim); vertical-align: top; margin-left: .2em; }
+.open h1 { margin: 26px auto 0; font-weight: 900; font-size: clamp(30px, 5.4vw, 72px); line-height: .95; letter-spacing: -.03em; text-transform: uppercase; max-width: 16ch; text-wrap: balance; }
+.open .sub { margin: 18px auto 0; max-width: 40ch; color: var(--dim); font-size: clamp(15px, 1.6vw, 19px); line-height: 1.4; font-weight: 500; }
+.open .cue { position: absolute; left: 0; right: 0; bottom: 28px; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); animation: bob 2s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(6px); } }
+
+
+/* Credits roll */
+.credits { height: auto; min-height: 100svh; padding: 90px 16px 80px; scroll-snap-align: start; }
+.credits .inner { max-width: 640px; margin: 0 auto; text-align: center; }
+.credits h3 { font-size: var(--fs-label); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--white); margin: 34px 0 10px; }
+.credits p, .credits li { font-family: var(--font-text); font-size: 16px; line-height: 1.55; color: var(--dim); }
+.credits ul { list-style: none; padding: 0; margin: 0; }
+.credits li { margin-bottom: 6px; }
+.credits .links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.credits .links a { border: 1px solid var(--faint); border-radius: 999px; padding: 7px 14px; text-decoration: none; font-size: 13px; font-weight: 700; color: var(--white); }
+/* Cork board (Sam, Oct 16, 17:29 and 17:43): each exhibit is pinned to a board as two instant photos, the
+   title on an index card, the line on a taped note. Board photo generated with Gemini; pins rendered in 3D;
+   paper is ambientCG CC0 (board/). The playing photo is lit, the other dims; on a phone one photo at a time. */
+.scene.split { background: #3a2a1c url(board/board-wide.jpg) center/cover no-repeat; }
+.split .grade, .split .seam { display: none !important; }
+.split .media { --ph: min(54vh, 30vw, calc(95vh - 340px)); inset: auto; top: max(19vh, calc(5vh + 136px)); height: var(--ph); width: calc(var(--ph) * .8); opacity: 1 !important; overflow: visible; transition: none;
+  background: #efe9dc url(board/paper.jpg) center/400px; padding: 12px 12px 44px; box-sizing: content-box;
+  box-shadow: 0 1px 1px rgba(0,0,0,.25), 6px 10px 14px rgba(0,0,0,.35), 14px 26px 40px rgba(0,0,0,.35); }
+.split .media video { top: 12px; left: 12px; width: calc(100% - 24px); height: calc(100% - 56px); background: #111; transition: filter .4s; }
+.split .media::after, .split.titling .media.a::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.10), rgba(255,255,255,0) 40%, rgba(0,0,0,.08)); }
+.split .media.a { left: calc(50% - var(--ph) * .8 - 4vw); transform: rotate(-2.2deg); }
+.split .media.b { left: calc(50% + 3vw); transform: rotate(1.4deg); }
+.split.beat .media.a, .split.beat .media.b { right: auto; bottom: auto; }
+.split.play-b:not(.beat) .media.a video, .split.play-a:not(.beat) .media.b video { filter: grayscale(.7) brightness(.55); }
+.split .media::before { content: ""; position: absolute; z-index: 6; top: -34px; left: calc(50% - 26px); width: 110px; height: 150px; background: url(board/pin-red.png) 0 0/contain no-repeat; }
+.split .media.b::before { background-image: url(board/pin-cream.png); }
+.split .media.b .label { left: calc(12px - 3.5vw); }
+.split .media .load { bottom: 64px; }
+.split .media .label { top: calc(100% + 34px); bottom: auto; left: calc(100% + 3.5vw - 12px); width: min(640px, 44vw); padding: 18px 20px 14px; gap: 8px;
+  background: #efe9dc url(board/paper.jpg) center/400px; transform: translateX(-50%) rotate(.8deg); box-shadow: 4px 8px 14px rgba(0,0,0,.35); }
+.split .media .label::before { content: ""; position: absolute; top: -16px; left: calc(50% - 60px); width: 120px; height: 32px; background: url(board/tape.png) center/100% 100% no-repeat; transform: rotate(-3deg); }
+.split .media .label .q { color: #1d1b18; text-shadow: none; font-size: clamp(20px, 1.5vw, 30px); }
+.split .media .label .att { color: #4a453d; text-shadow: none; font-family: "Special Elite", var(--font-clock); font-weight: 400; letter-spacing: .03em; text-transform: none; font-size: clamp(15px, 1vw, 19px); }
+.split .over { opacity: 1; inset: auto; top: max(5vh, calc(env(safe-area-inset-top, 0px) + 56px)); left: 50%; right: auto; transform: translateX(-50%) rotate(-1.2deg); display: block; padding: 16px 34px 34px 58px; text-align: left;
+  background: repeating-linear-gradient(transparent 0 23px, rgba(70,110,170,.35) 23px 24px) 0 calc(100% - 14px)/100% 26px no-repeat, #f4efe4 url(board/paper.jpg) center/400px; box-shadow: 3px 6px 12px rgba(0,0,0,.4); }
+.split .over::before { content: ""; position: absolute; top: -26px; left: -34px; width: 96px; height: 130px; background: url(board/pin-black.png) 0 0/contain no-repeat; }
+.split .over h2 { margin: 0; color: #1d1b18; text-shadow: none; font-family: "Special Elite", var(--font-clock); font-weight: 400; font-size: clamp(22px, 2.3vw, 44px); letter-spacing: .01em; max-width: none; line-height: 1.2; text-transform: none; white-space: nowrap; border-bottom: 2px solid rgba(201,74,66,.8); padding-bottom: 8px; }
+.split .over p.sub { display: none; }
+@media (max-aspect-ratio: 1/1) {
+  .scene.split { background-image: url(board/board-tall.jpg); }
+  /* a narrow desktop window is wide enough to be short: the photo takes the width or half the height, whichever is less */
+  .split .media, .split .media.a, .split .media.b, .split.beat .media.a, .split.beat .media.b { --pw: min(calc(78vw - 24px), calc(50vh * .8)); top: max(23vh, calc(5vh + 120px)); height: auto; width: var(--pw); aspect-ratio: 4/5; padding-bottom: 12px; left: calc(50% - var(--pw) / 2 - 12px); right: auto; bottom: auto; }
+  .split .media video { height: calc(100% - 24px); }
+  .split .media .load { bottom: 28px; }
+  .split.play-b .media.a, .split.play-a .media.b { visibility: hidden; }
+  .split .media .label, .split .media.b .label { width: 82vw; left: 50%; top: calc(100% + 30px); }
+  .split .over { width: 82vw; text-align: center; padding: 14px 16px 30px 40px; }
+  .split .over h2 { font-size: 20px; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="Sound">
+  <div class="in"><p class="k">This page plays sound</p>
+  <button class="go" id="gateOn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>Turn on sound</button>
+  <button class="quiet" id="gateOff" type="button">Continue without sound</button></div>
+</div>
+<div class="hud">
+  <div class="hud-r"><button class="pill" id="soundBtn" type="button" aria-pressed="false">Turn on sound</button><button class="pill" id="pauseBtn" type="button">Pause</button></div>
+</div>
+<main id="film"></main>
+
+<script src="../../section.js"></script>
+<script>
+/* ===== CONTENT: Sam edits everything in this block. Empty strings hide a line. =====
+   On screen each clip shows one line: quote (or desc, when the clip has no quote) and att, the small
+   name line. tag, who and credit no longer show on the clip; they feed the credits roll and the sources panel.
+   layout: "split" (the film plays, then the Trump clip, side by side).
+   hold: seconds each side shows when it has no video yet (default 6).
+   file: a video published beside the page, e.g. "clips/ex1-film.mp4". Its first frame, posters/<same name>.jpg,
+   shows with a small loading mark until the clip can play. pos: where to anchor a clip that is cropped to fill the
+   screen (CSS object-position). endAt: on the last exhibit, the second to stop and hold on (the raised fist). */
+const CONTENT = {
+  open: {
+    title: "Is Donald Trump living the same day over and over?",
+    sub: "",
+    cue: "Scroll to wake up"
+  },
+  scenes: [
+    // Oct 16 (Sam): "Same day, same lines" (Ned and the shark story) cut; the Edge of Tomorrow pair moved to second.
+    // Oct 16 (Sam): exhibit 1 retitled with a Palm Springs film side, then swapped with "No consequences".
+    { id: "consequences", layout: "split", kicker: "Exhibit 1", title: "No consequences", sub: "", pos: "center",
+      film:  { file: "clips/consequences-film.mp4",  yt: "ZHpXxAW3p_o", att: "Phil Connors · Groundhog Day, 1993", tag: "Groundhog Day (1993)", who: "Phil, drunk at the wheel, asks two locals what they would do if there were no tomorrow", quote: "What if there were no tomorrow?", credit: "Columbia Pictures, 1993" },
+      trump: { file: "clips/consequences-trump.mp4", yt: "iTACH1eVIaA", att: "Trump · Sioux Center, Iowa · Jan. 23, 2016", tag: "Sioux Center, Iowa, Jan. 23, 2016", who: "Trump, seeking the nomination, at Dordt College", quote: "I could stand in the middle of Fifth Avenue and shoot somebody, and I wouldn't lose any voters.", credit: "CNN, via the Internet Archive TV News Archive", src: "https://archive.org/details/CNNW_20160123_230000_Smerconish" } },
+    { id: "butler", layout: "split", kicker: "Exhibit 2", title: "Again. Again. Again.", sub: "", pos: "center",
+      film:  { file: "clips/butler-film.mp4",  yt: "z1bVCdT5kso", att: "Cage · Edge of Tomorrow, 2014", tag: "Edge of Tomorrow (2014)", who: "Tom Cruise as Cage, a soldier who wakes again each time he dies, is shot in training and tries again", quote: "", credit: "Warner Bros., 2014" },
+      // Until Oct 16 (Sam: Trump on how he'd have died, here): the moment of the shot. To bring it back:
+      // trump: { file: "clips/butler-trump.mp4", yt: "LAk6dXEzIUo", att: "Trump · Butler, Pa. · July 13, 2024", tag: "Butler, Pa., July 13, 2024", who: "Trump's rally, the moment of the first shot", quote: "", credit: "Right Side Broadcasting Network, via the Internet Archive", src: "https://archive.org/details/youtube-vDxodBcJNgQ", crack: 10.0 } },
+      trump: { file: "clips/reaction-trump-rnc.mp4", yt: "", pos: "50% 15%", att: "Trump · Milwaukee · July 18, 2024", tag: "Republican National Convention, Milwaukee, July 18, 2024", who: "Five days after the shot, Trump accepts the nomination", quote: "If I had not moved my head at that very last instant, the assassin's bullet would have perfectly hit its mark, and I would not be here tonight.", credit: "C-SPAN, via the Internet Archive TV News Archive", src: "https://archive.org/details/CSPAN_20240719_023100_Campaign_2024_Republican_National_Convention_Day_4" } },
+    { id: "rules", layout: "split", kicker: "Exhibit 3", title: "Bizarre disregard for social norms", sub: "", pos: "center",
+      // Until Oct 16 (Sam: Nyles drinking other people's drinks instead): Phil and the train. To bring it back:
+      // film:  { file: "clips/rules-film.mp4",  yt: "50jZVcRgkno", att: "Phil Connors · Groundhog Day, 1993", tag: "Groundhog Day (1993)", who: "Bill Murray as Phil Connors, a weatherman doomed to relive one day", quote: "I'm not going to live by their rules anymore!", credit: "Columbia Pictures, 1993" },
+      film:  { file: "clips/rules-film-ps.mp4", yt: "", att: "Nyles · Palm Springs, 2020", tag: "Palm Springs (2020)", who: "Nyles (Andy Samberg) drinks from other wedding guests' glasses", quote: "", credit: "Hulu and Neon, 2020" },
+      trump: { file: "clips/rules-trump.mp4", yt: "Iimj0j4NYME", att: "NATO summit · Brussels · May 25, 2017", desc: "Trump shoves past Montenegro's prime minister to the front of the photo.", tag: "NATO summit, Brussels, May 25, 2017", who: "Trump shoves past Duško Marković, Montenegro's prime minister, to the front of a photo", quote: "", credit: "MSNBC, via the Internet Archive TV News Archive", src: "https://archive.org/details/MSNBCW_20170525_160000_Andrea_Mitchell_Reports" } },
+    { id: "ennui", layout: "split", kicker: "Exhibit 4", title: "Ennui", sub: "", pos: "center",
+      film:  { file: "clips/ennui-film.mp4",  yt: "vBeGQAvabOE", att: "Phil Connors · Groundhog Day, 1993", tag: "Groundhog Day (1993)", who: "Phil gives the same Groundhog Day forecast, again", quote: "It's gonna last you for the rest of your life.", credit: "Columbia Pictures, 1993" },
+      trump: { file: "clips/ennui-trump.mp4", yt: "OgAKS23TCXY", att: "Town hall · Oaks, Pa. · Oct. 14, 2024", desc: "Trump stops taking questions and sways to the music.", tag: "Oaks, Pa., Oct. 14, 2024", who: "Trump stops taking questions at a town hall and sways to music for 39 minutes", quote: "", credit: "C-SPAN, via the Internet Archive TV News Archive", src: "https://archive.org/details/CSPAN_20241014_200000_Public_Affairs_Events" } },
+    // CUT (Sam, Nov 8: "cut the death has no fear section altogether, since the palm springs clip doesn't work"); restore by uncommenting the three lines below.
+    // { id: "reaction", layout: "split", kicker: "Exhibit 5", title: "Death holds no fear", sub: "", pos: "center",
+    // film:  { file: "clips/reaction-film.mp4",  yt: "7FS56uRsnjo", att: "Nyles · Palm Springs, 2020", tag: "Palm Springs (2020)", who: "Andy Samberg as Nyles, a wedding guest stuck in a loop, takes an arrow and lies back on his float", quote: "Today, tomorrow, yesterday. So insane.", credit: "Hulu and Neon, 2020" },
+    // trump: { file: "clips/reaction-trump.mp4", yt: "LAk6dXEzIUo", pos: "0% 8%",  /* Sam's Nov 6 cut ends at the fist, so the clip plays to its end and holds its last frame (was endAt: 11.0) */ att: "Trump · Butler, Pa. · July 13, 2024", tag: "Butler, Pa., July 13, 2024", who: "A minute after the shot, Trump rises, ear bleeding, and raises his fist", quote: "Fight! Fight! Fight!", credit: "Right Side Broadcasting Network, via the Internet Archive", src: "https://archive.org/details/youtube-vDxodBcJNgQ" } }
+
+
+  ]
+};
+/* ===== END CONTENT ===== */
+
+const film = document.getElementById("film");
+const TITLE = 3000, BEAT = 900;  // ms: the title alone on its still; the side-by-side beat at each switch
+const players = [];  // { scene, v (video or null), frames, side }
+let paused = false, current = -1, userPaused = false, away = false;  // paused = the reader paused, or the spine has moved on (away)
+
+function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function media(c, cls, scene, side) {
+  const m = document.createElement("div"); m.className = "media " + cls;
+  const p = { scene, side, v: null };
+  const v = document.createElement("video"); v.muted = true; v.loop = false; v.playsInline = true; v.preload = "metadata"; v.setAttribute("playsinline", "");
+  v.poster = c.file.replace("clips/", "posters/").replace(/\.mp4$/, ".jpg");  // the clip's first frame while it loads
+  if (c.pos) v.style.objectPosition = c.pos;
+  p.endAt = c.endAt;
+  v.addEventListener("loadeddata", () => { p.v = v; m.classList.add("ready"); });
+  v.addEventListener("canplay", () => m.classList.add("ready"));
+  v.addEventListener("waiting", () => { if (p.active) m.classList.remove("ready"); });
+  v.addEventListener("playing", () => m.classList.add("ready"));
+  const s = document.createElement("source"); s.src = c.file; s.type = "video/mp4";
+  s.addEventListener("error", () => m.classList.add("ready"));  // no clip: the still holds for the scene's hold time
+  v.appendChild(s); m.prepend(v);
+  m.insertAdjacentHTML("beforeend", `<div class="load"><i></i>Loading</div>`);
+  const line = c.quote ? `<span class="q">“${esc(c.quote)}”</span>` : c.desc ? `<span class="q desc">${esc(c.desc)}</span>` : "";
+  m.insertAdjacentHTML("beforeend", `<div class="grade"></div><div class="label">${line}${c.att ? `<span class="att">${esc(c.att)}</span>` : ""}</div>`);
+  v.addEventListener("ended", () => { if (scene.onEnded) scene.onEnded(p); });
+  p.vEl = v; players.push(p); return m;
+}
+// Sound is on by default, but browsers allow it only after a click, so the page opens on one big prompt.
+let sound = false;
+// A browser that refuses to start a clip with sound (Safari, or a section mounted after the reader's last click) still
+// lets it play muted, so a refusal never leaves a still frame on screen; the sound button can unmute it later.
+function play(v) { const pr = v.play(); if (pr) pr.catch(() => { if (!v.muted) { v.muted = true; v.play().catch(() => {}); } }); }
+const soundBtn = document.getElementById("soundBtn");
+function setSound(on) {
+  sound = on; soundBtn.textContent = on ? "Mute sound" : "Turn on sound"; soundBtn.classList.toggle("on", on); soundBtn.setAttribute("aria-pressed", on);
+  players.forEach(q => { if (!q.vEl) return; q.vEl.muted = !(on && q.active); if (on && q.active && !paused && sections[current] === q.scene) play(q.vEl); });
+}
+soundBtn.addEventListener("click", () => setSound(!sound));
+const gate = document.getElementById("gate");
+// Safari and strict browsers unlock sound one video at a time, so the click starts and stops each clip once.
+function unlockAll() {
+  players.forEach(q => { const v = q.vEl; if (!v) return; const live = q.active && !paused && sections[current] === q.scene;
+    v.muted = false; const pr = v.play(); if (pr) pr.then(() => { if (!live) { v.pause(); v.currentTime = 0; } v.muted = !(sound && q.active); }).catch(() => {}); });
+}
+document.getElementById("gateOn").addEventListener("click", () => { gate.hidden = true; sound = true; unlockAll(); setSound(true); });
+document.getElementById("gateOff").addEventListener("click", () => { gate.hidden = true; });
+if (!(window.Spine && Spine.embedded)) document.getElementById("gateOn").focus();
+function overlay(sc) {
+  return `<div class="over ${sc.pos || "center"}">${sc.title ? `<h2>${esc(sc.title)}</h2>` : ""}${sc.sub ? `<p class="sub">${esc(sc.sub)}</p>` : ""}</div>`;
+}
+
+
+// The title holds alone on the film's first frame, then the film plays full screen, a short side-by-side
+// beat, the Trump clip full screen, a beat, and the film again. A side without video holds its preview frames.
+// Timers count only while playing (el, in ms), so a pause holds the title or the beat where it is.
+function warm(p) { if (p.vEl && p.vEl.preload !== "auto") { p.vEl.preload = "auto"; p.vEl.load(); } }
+function sequencer(s, sc) {
+  const [pa, pb] = players.filter(p => p.scene === s);
+  let phase = null, el = 0, next = null;
+  const set = (cls) => { s.classList.toggle("titling", cls === "title"); s.classList.toggle("beat", cls === "beat"); };
+  s.go = which => {
+    phase = which; el = 0; set(which);
+    s.classList.toggle("play-a", which === "a"); s.classList.toggle("play-b", which === "b");
+    [pa, pb].forEach(p => {
+      p.active = (p === (which === "a" ? pa : pb));
+      if (!p.vEl) return;
+      p.vEl.muted = !(sound && p.active);
+      if (p.active) { p.vEl.currentTime = 0; if (!paused) play(p.vEl); } else p.vEl.pause();
+    });
+  };
+  const beat = to => {  // both sides on their last and first frames, side by side, then the next side plays
+    phase = "beat"; next = to; el = 0; set("beat");
+    [pa, pb].forEach(p => { p.active = false; if (!p.vEl) return; p.vEl.pause(); if (p === (to === "a" ? pa : pb)) p.vEl.currentTime = 0; });
+  };
+  // Inside the spine the last exhibit ends on its final frame, a calm picture before the sources panel.
+  s.onEnded = p => { if (!p.active || (phase !== "a" && phase !== "b")) return; if (phase === "b" && s.classList.contains("last")) { phase = null; return; } beat(phase === "a" ? "b" : "a"); };
+  // The last exhibit must end on the fist (Sam). If its clip can't play here (a browser that blocks autoplay,
+  // a clip that never loads), the still switches to the clip's last frame when its hold runs out.
+  const endOn = p => { if (!p.v && p.vEl) { p.vEl.poster = p.vEl.poster.replace(/\.jpg$/, "-end.jpg"); p.vEl.parentNode.classList.add("ready"); } };
+  // The film starts at once under the title, so something moves the moment the exhibit arrives (Sam, Oct 16:
+  // "I'm worried they'll just scroll by because nothing happens"). The title lifts after TITLE ms.
+  let tEl = -1;
+  s.start = () => {
+    [pa, pb].forEach(warm);
+    const i = sections.indexOf(s); [1, 2].forEach(d => { const nx = sections[i + d]; if (nx) players.filter(q => q.scene === nx).forEach(warm); });  // and the next two exhibits'
+    s.go("a"); s.classList.add("titling"); tEl = 0;
+  };
+  s.stop = () => { [pa, pb].forEach(p => { p.active = false; if (p.vEl) p.vEl.pause(); }); phase = null; tEl = -1; s.classList.remove("titling"); };
+  s.tick = dt => {
+    if (!phase || paused) return;
+    el += dt;
+    if (tEl >= 0) { if (pa.v && !pa.vEl.paused) tEl += dt; else if (!pa.v && el > 10000) tEl = TITLE + 1;  // the title counts only while the film plays
+      if (tEl > TITLE) { tEl = -1; s.classList.remove("titling"); } }
+    if (phase === "beat") { if (el > BEAT) s.go(next); return; }
+    const p = phase === "a" ? pa : pb;
+    if (phase === "b" && p.v && p.endAt && s.classList.contains("last") && p.vEl.currentTime >= p.endAt) { p.vEl.pause(); phase = null; return; }  // hold on the fist
+    if (!p.v && tEl < 0 && el > (sc.hold || 6) * 1000) { if (phase === "b" && s.classList.contains("last")) { endOn(p); phase = null; return; } beat(phase === "a" ? "b" : "a"); }
+  };
+}
+
+// The piece opens with the teaser (00-teaser), so this page starts straight on its first exhibit (Sam, Oct 15: one continuous page).
+const sections = [];
+CONTENT.scenes.forEach((sc, idx) => {
+  const s = document.createElement("section"); s.className = "scene " + sc.layout; s.id = sc.id; s.dataset.idx = idx + 1;
+  s.appendChild(media(sc.film, "a", s, "film"));
+  s.appendChild(media(sc.trump, "b", s, "trump"));
+  s.insertAdjacentHTML("beforeend", `<div class="seam"></div>`);
+  sequencer(s, sc);
+  s.insertAdjacentHTML("beforeend", overlay(sc));
+
+  film.appendChild(s); sections.push(s);
+});
+
+// Credits roll
+const credits = document.createElement("section"); credits.className = "scene credits"; credits.id = "credits";
+credits.innerHTML = `<div class="inner"><div class="xlinks"><h3>The Butler analysis</h3><div class="links">
+  <a href="https://claude.ai/artifact/JGEfKhHho4XZzHSed5YfBg" target="_blank" rel="noopener">Only the Ear</a>
+  <a href="https://claude.ai/artifact/5WaijmmetS7uG2dVGBsheb" target="_blank" rel="noopener">The Margin</a>
+  <a href="https://claude.ai/artifact/97TVEKUAy91vTmbmpXCyzn" target="_blank" rel="noopener">Moving Target</a>
+  <a href="https://claude.ai/artifact/4WAhWVqreAhn28htr9EcpB" target="_blank" rel="noopener">The chart minute</a>
+  <a href="https://claude.ai/artifact/6mqn5mzxwPv78qwL8KAzJh" target="_blank" rel="noopener">The Bump</a></div></div>
+  <h3>Clips</h3><ul id="clipList"></ul>
+  <p style="margin-top:22px">Clips are shown for commentary in a personal, non-commercial project and belong to their owners.</p></div>`;
+film.appendChild(credits);
+const inSpine = !!(window.Spine && Spine.embedded);
+if (inSpine) sections[sections.length - 1].classList.add("last"); else sections.push(credits);
+{ const seen = new Set();  // each source once (Butler and the fist share one broadcast)
+  CONTENT.scenes.filter(sc => sc.film).forEach(sc => [sc.film, sc.trump].forEach(c => { const url = c.src || "https://www.youtube.com/watch?v=" + c.yt; if (seen.has(url)) return; seen.add(url);
+    document.getElementById("clipList").insertAdjacentHTML("beforeend", `<li>${esc(c.tag)}: ${esc(c.credit)} · <a href="${url}" target="_blank" rel="noopener">${url.replace("https://", "")}</a></li>`); })); }
+
+// Play only the scene on screen.
+function show(sc, on) {
+  const i = sections.indexOf(sc);
+  if (on) {
+    current = i;
+  }
+  if (sc.start) { if (on) sc.start(); else sc.stop(); }
+  else players.filter(p => p.scene === sc).forEach(p => { if (!p.vEl) return; if (on && !paused) play(p.vEl); else p.vEl.pause(); });
+}
+if (window.Spine && Spine.embedded) {
+  // Inside the spine the scenes stack: each holds still while the next slides up over it, so the one on screen
+  // is the last whose top has passed 40% of the screen (covered scenes still count as visible to an observer).
+  let on = -1;
+  const pick = () => { let k = 0; sections.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .4) k = i; });
+    if (k !== on) { if (on >= 0) show(sections[on], false); on = k; show(sections[k], true); } };
+  addEventListener("scroll", pick, { passive: true }); addEventListener("resize", pick); requestAnimationFrame(pick);
+} else {
+  const io = new IntersectionObserver(es => es.forEach(en => show(en.target, en.isIntersecting)), { threshold: 0.6 });
+  sections.forEach(s => io.observe(s));
+}
+
+// Start fetching the first exhibit's clips as soon as the page loads (inside the joined page that is a few screens
+// before the reader arrives), so the film is ready to move when they get there.
+players.filter(p => p.scene === sections[0]).forEach(warm);
+
+// Sequencer clock
+{ let last = performance.now(); (function tick(t) { const dt = Math.min(100, t - last); last = t; const s = sections[current]; if (s && s.tick) s.tick(dt); requestAnimationFrame(tick); })(last); }
+
+document.getElementById("pauseBtn").addEventListener("click", e => {
+  userPaused = !userPaused; paused = userPaused || away; e.target.textContent = userPaused ? "Play" : "Pause"; e.target.classList.toggle("on", userPaused);
+  players.forEach(p => { if (!p.vEl) return; if (paused) p.vEl.pause(); else if (sections[current] === p.scene && (p.active || !p.scene.start)) play(p.vEl); });
+});
+
+// Inside the 6:11 p.m. spine (assembly/CONTRACT.md): the spine asks about sound once for the whole piece
+// and says when this section is on screen. Opened on its own, the page ignores all of this.
+if (window.Spine && Spine.embedded) {
+  gate.hidden = true; away = true; paused = true; setSound(Spine.sound);
+  Spine.register({
+    kind: "scroll",
+    sound(on) { setSound(on); },
+    unlock() { unlockAll(); },
+    enter() {
+      away = false; paused = userPaused; const s = sections[current]; if (!s || paused) return;
+      if (s.start) s.start(); else players.filter(p => p.scene === s).forEach(p => { if (p.vEl) play(p.vEl); });
+    },
+    leave() { away = true; paused = true; sections.forEach(s => { if (s.stop) s.stop(); }); players.forEach(p => { if (p.vEl) p.vEl.pause(); }); }
+  });
+}
+</script>
