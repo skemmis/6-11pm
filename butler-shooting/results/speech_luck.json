@@ -1,0 +1,272 @@
+{
+ "pitch_averaged": {
+  "zone_share": {
+   "mean": 0.21690540963101937,
+   "p05": 0.12320200125078173,
+   "p95": 0.3389618511569731
+  },
+  "grazed_shot": {
+   "mean": 0.015552503084451512,
+   "p05": 0.011616782011983039,
+   "p95": 0.01739116051702715
+  },
+  "grazed_avg": {
+   "mean": 0.009505920940378557,
+   "p05": 0.008970266982900387,
+   "p95": 0.010325049728239456
+  },
+  "ear_shot": {
+   "mean": 0.007385198498997333,
+   "p05": 0.0030079123982017387,
+   "p95": 0.009561503433225173
+  },
+  "ear_avg": {
+   "mean": 0.0010099492501747292,
+   "p05": 0.0004673186055029515,
+   "p95": 0.0018377349432719004
+  },
+  "grazed_pct_frames_higher": {
+   "mean": 0.04408771106941838,
+   "p05": 0.008755472170106316,
+   "p95": 0.08317698561601
+  },
+  "ear_pct_frames_higher": {
+   "mean": 0.0440301751094434,
+   "p05": 0.008755472170106316,
+   "p95": 0.08317698561601
+  },
+  "grazed_lift": {
+   "mean": 1.6326326876114767,
+   "p05": 1.2882955739644804,
+   "p95": 1.7811984408959236
+  },
+  "ear_lift": {
+   "mean": 7.718679870001439,
+   "p05": 4.340050567242762,
+   "p95": 9.449983677303944
+  },
+  "frames": 1599,
+  "span_s": [
+   -379.72,
+   -0.32
+  ],
+  "track_rel_median": 65.8,
+  "track_rel_quartiles": [
+   40.05,
+   86.3
+  ],
+  "offset_posterior_mean": -1.0585499397525109
+ },
+ "level_head": {
+  "zone_share": {
+   "mean": 0.2174518449030644,
+   "p05": 0.1244215134459037,
+   "p95": 0.3395872420262664
+  },
+  "grazed_shot": {
+   "mean": 0.015815613222926603,
+   "p05": 0.011920664119715957,
+   "p95": 0.017605964259363394
+  },
+  "grazed_avg": {
+   "mean": 0.009595201374107028,
+   "p05": 0.0090255380129132,
+   "p95": 0.010456412580677048
+  },
+  "ear_shot": {
+   "mean": 0.007676160475569,
+   "p05": 0.003282232461511691,
+   "p95": 0.009794803378885409
+  },
+  "ear_avg": {
+   "mean": 0.0010631311188153308,
+   "p05": 0.0004900066352099552,
+   "p95": 0.0019312025222656308
+  },
+  "grazed_pct_frames_higher": {
+   "mean": 0.04348671044402751,
+   "p05": 0.008755472170106316,
+   "p95": 0.08380237648530331
+  },
+  "ear_pct_frames_higher": {
+   "mean": 0.04317651657285804,
+   "p05": 0.008755472170106316,
+   "p95": 0.0832082551594745
+  },
+  "grazed_lift": {
+   "mean": 1.6450540234801705,
+   "p05": 1.319085778149297,
+   "p95": 1.7816821745025953
+  },
+  "ear_lift": {
+   "mean": 7.645166655516449,
+   "p05": 4.244591926629187,
+   "p95": 9.241507923460318
+  },
+  "frames": 1599,
+  "span_s": [
+   -379.72,
+   -0.32
+  ],
+  "track_rel_median": 65.8,
+  "track_rel_quartiles": [
+   40.05,
+   86.3
+  ],
+  "offset_posterior_mean": -0.7689423928509871
+ },
+ "video_only_pitch_averaged": {
+  "zone_share": {
+   "mean": 0.21707348342714197,
+   "p05": 0.11944965603502189,
+   "p95": 0.37335834896810505
+  },
+  "grazed_shot": {
+   "mean": 0.0149789764444584,
+   "p05": 0.009857073014665046,
+   "p95": 0.017379662827396523
+  },
+  "grazed_avg": {
+   "mean": 0.009517934376584705,
+   "p05": 0.008950035958309557,
+   "p95": 0.010560471272578394
+  },
+  "ear_shot": {
+   "mean": 0.006749095552538307,
+   "p05": 0.0011098226714469624,
+   "p95": 0.009548334573484212
+  },
+  "ear_avg": {
+   "mean": 0.001021986757701137,
+   "p05": 0.000445449762770574,
+   "p95": 0.002081986463084951
+  },
+  "grazed_pct_frames_higher": {
+   "mean": 0.06049108818011257,
+   "p05": 0.010631644777986242,
+   "p95": 0.17761100687929957
+  },
+  "ear_pct_frames_higher": {
+   "mean": 0.06217604752970607,
+   "p05": 0.010631644777986242,
+   "p95": 0.1575984990619137
+  },
+  "grazed_lift": {
+   "mean": 1.569971019422198,
+   "p05": 1.0891718994428081,
+   "p95": 1.7809007661517107
+  },
+  "ear_lift": {
+   "mean": 7.019122925325109,
+   "p05": 1.9256244015923836,
+   "p95": 9.440851911764803
+  },
+  "frames": 1599,
+  "span_s": [
+   -379.72,
+   -0.32
+  ],
+  "track_rel_median": 65.8,
+  "track_rel_quartiles": [
+   40.05,
+   86.3
+  ],
+  "offset_posterior_mean": -0.06268471709840225
+ },
+ "notes": "How unusual was his head angle at shot 1? Combine the video thread's whole-speech head track\n(RSBN, 5 fps) with the sweep's outcome-by-turn curves. The track's 14 deg error is mostly one shared\ncamera-bearing offset, so we draw that offset once per sample, weighted by how well it explains the\nwound (right ear only), and shift the whole track by it.",
+ "quoted": {
+  "wound_corrected": {
+   "share_of_speech_as_lucky": "4%",
+   "share_of_speech_as_lucky_90pct": [
+    "1%",
+    "8%"
+   ],
+   "ear_only_lift": "8x",
+   "ear_only_lift_90pct": [
+    "4",
+    "9"
+   ],
+   "ear_only_at_shot": "0.75%",
+   "ear_only_speech_average": "0.10%",
+   "ear_only_speech_average_one_in": "1 in 990",
+   "shots_for_even_chance_ear_only": 690
+  },
+  "video_only": {
+   "share_of_speech_as_lucky": "6%",
+   "share_of_speech_as_lucky_90pct": [
+    "1%",
+    "16%"
+   ],
+   "ear_only_lift": "7x",
+   "ear_only_lift_90pct": [
+    "2",
+    "9"
+   ],
+   "ear_only_at_shot": "0.67%",
+   "ear_only_speech_average": "0.10%",
+   "ear_only_speech_average_one_in": "1 in 980",
+   "shots_for_even_chance_ear_only": 680
+  },
+  "final_turn": {
+   "definition": "Before the chart = more than 51 s before the shot; the chart minute = the last 51 s. 'Within 35 degrees' = face within 35 degrees of the rifle line either way. Ear-only chance = one head-aimed shot hitting only an ear, averaged over the frames.",
+   "before_chart_share_within_35deg": "10%",
+   "before_chart_closest_deg": 10,
+   "chart_minute_share_within_35deg": "96%",
+   "chart_minute_share_of_speech_time": "13%",
+   "chart_minute_share_of_ear_only_chance": "71%",
+   "chart_minute_ear_only_average": "0.50%",
+   "before_chart_ear_only_average": "0.031%",
+   "chart_minute_vs_before_ratio": "16x"
+  },
+  "face_angle_at_shot": {
+   "quote": "about 10 degrees short of the rifle",
+   "degrees_short_of_rifle": 10,
+   "source": "the camera, at its solved position, give or take 12 degrees",
+   "not_quoted": "8 degrees short is the combined video-and-wound estimate (90% range 5 past to 25 short). It is not a caption figure: it only centres the weighting behind the at-turn odds, which average over the uncertainty in his turn (at exactly 10 degrees a graze would be 1.64% and ear-only 0.82%)."
+  },
+  "three_outcomes": {
+   "outcome_names": [
+    "Ear only",
+    "Serious wound or death",
+    "Miss"
+   ],
+   "margin_at_his_turn_mm": {
+    "skull": 6.1,
+    "skin": 0.7
+   },
+   "at_his_turn": {
+    "ear_only": "0.75%",
+    "serious_wound_or_death": "29.4%",
+    "miss": "69.9%",
+    "ear_only_one_in": "about 1 in 135",
+    "shots_for_even_chance_ear_only": 92
+   },
+   "random_moment": {
+    "ear_only": "0.10%",
+    "ear_only_one_in": "1 in 990",
+    "serious_wound_or_death": "32.2%",
+    "miss": "67.7%"
+   },
+   "facing_crowd": {
+    "ear_only": "0.0%",
+    "serious_wound_or_death": "33.7%",
+    "miss": "66.3%"
+   },
+   "area_circle_19cm": {
+    "ear_only": "1.5%",
+    "serious_wound_or_death": "36.8%",
+    "miss": "61.7%"
+   },
+   "area_head_alone": {
+    "ear_only": "4.3%",
+    "serious_wound_or_death": "95.7%",
+    "miss": "0.0%"
+   },
+   "real_path_over_speech": {
+    "ear_only": "20%",
+    "serious_wound_or_death": "72%",
+    "miss": "8%"
+   }
+  }
+ }
+}
