@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+node_modules/
+
+# Archives and raw source footage stay in the project's shared folder, not in git
+*.zip
+*.rar
+time-loop/sources/
+time-loop/media/
+
+# Large generated / third-party meshes (rebuild with butler-shooting/model/build_head.py;
+# the bust source zip lives in the project's shared folder)
+butler-shooting/assets/bust/
+butler-shooting/assets/head_model/
+butler-shooting/results/maps/
+butler-shooting/results/views/
