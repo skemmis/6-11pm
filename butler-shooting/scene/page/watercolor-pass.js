@@ -225,8 +225,9 @@
     world.background = makeWatercolorSky();
     world.fog = new THREE.Fog(0xf3ede1, 280, 1200);
 
-    // Luminous golden afternoon sunlight + cool slate sky fill
-    world.traverse(o => {
+    // Luminous golden afternoon sunlight + cool slate sky fill (apply to both world and overlay if split)
+    const lightScenes = overlay && overlay !== world ? [world, overlay] : [world];
+    lightScenes.forEach(sc => sc.traverse(o => {
       if (o.isHemisphereLight) {
         o.color.setHex(0xe2ebf2);
         o.groundColor.setHex(0xc9ac84);
@@ -235,13 +236,22 @@
         o.color.setHex(0xfff3d9);
         o.intensity = 0.96;
       }
-    });
+    }));
 
     if (O.ground) regradeGroundTexture(O.ground);
     world.traverse(o => {
       if (o.isMesh && o.geometry && o.geometry.type === 'PlaneGeometry' && o !== O.ground && o.position.y < -0.1) {
         o.material = new THREE.MeshLambertMaterial({ color: new THREE.Color('#eee1c7').convertSRGBToLinear() });
       }
+    });
+    // Harmonize podium/lectern in slate indigo-grey whether it sits in world or overlay
+    lightScenes.forEach(sc => {
+      const pod = sc.getObjectByName && sc.getObjectByName('podium');
+      if (pod) pod.traverse(o => {
+        if (o.isMesh && o.material && o.material.color) {
+          o.material.color.set('#3c4959').convertSRGBToLinear();
+        }
+      });
     });
 
     // Lighter, luminous Thomas Schaller crowd washes (indigo-slate + warm sienna)
@@ -351,20 +361,24 @@
 
     // Stylize bullet trajectory in rich vermilion ink (#b83422) and counter-sniper in Prussian blue
     if (O.shot && O.shot.userData.mat) {
-      O.shot.userData.mat.color.set('#c4321e');
+      O.shot.userData.mat.color.set('#b83422').convertSRGBToLinear();
+    }
+    if (O.tracer && O.tracer.material && O.tracer.material.color) {
+      O.tracer.material.color.set('#c4321e').convertSRGBToLinear();
     }
     if (O.counter && O.counter.userData.mat) {
-      O.counter.userData.mat.color.set('#2c668f');
+      O.counter.userData.mat.color.set('#1e6091').convertSRGBToLinear();
     }
-    if (O.pinTrump) O.pinTrump.material.color.set('#c4321e');
-    if (O.pinCrooks) O.pinCrooks.material.color.set('#c4321e');
-    if (O.pinCS) O.pinCS.material.color.set('#2c668f');
+    if (O.pinTrump) O.pinTrump.material.color.set('#b83422').convertSRGBToLinear();
+    if (O.pinCrooks) O.pinCrooks.material.color.set('#b83422').convertSRGBToLinear();
+    if (O.pinCS) O.pinCS.material.color.set('#1e6091').convertSRGBToLinear();
   }
 
   // ---- 2. Fullscreen WebGL Architectural Watercolor & Iron-Gall Ink Post-Processor ----
   class WatercolorPipeline {
-    constructor(renderer) {
+    constructor(renderer, opts = {}) {
       this.renderer = renderer;
+      this.alphaMode = !!opts.alpha;
       this.width = 1;
       this.height = 1;
 
@@ -394,7 +408,8 @@
         uWashAmt:   { value: 0.85 },
         uHatchAmt:  { value: 0.55 },
         uPaperAmt:  { value: 0.72 },
-        uFrameBorder: { value: 1.0 },
+        uFrameBorder: { value: this.alphaMode ? 0.0 : 1.0 },
+        uAlphaMode: { value: this.alphaMode ? 1.0 : 0.0 },
         uBoilFrame: { value: 0.0 }
       };
 
@@ -420,6 +435,7 @@
           uniform float uHatchAmt;
           uniform float uPaperAmt;
           uniform float uFrameBorder;
+          uniform float uAlphaMode;
           uniform float uBoilFrame;
           varying vec2 vUv;
 
@@ -463,28 +479,53 @@
             vec2 wobble = vec2(nX, nY) * texel * 1.45 * uWashAmt;
             vec2 uv = clamp(vUv + wobble, texel, 1.0 - texel);
 
-            vec3 centerCol = texture2D(tColor, uv).rgb;
+            vec4 centerSample = texture2D(tColor, uv);
+            vec3 centerCol = centerSample.rgb;
+            float centerAlpha = centerSample.a;
             float centerDepth = getLinearDepth(uv);
             float skyMask = smoothstep(uFar * 0.45, uFar * 0.85, centerDepth);
+
+            // Alpha-edge silhouette check for transparent overlay canvas (cOver)
+            float aTL = texture2D(tColor, uv + texel * vec2(-1.0,  1.0)).a;
+            float aTC = texture2D(tColor, uv + texel * vec2( 0.0,  1.0)).a;
+            float aTR = texture2D(tColor, uv + texel * vec2( 1.0,  1.0)).a;
+            float aML = texture2D(tColor, uv + texel * vec2(-1.0,  0.0)).a;
+            float aMR = texture2D(tColor, uv + texel * vec2( 1.0,  0.0)).a;
+            float aBL = texture2D(tColor, uv + texel * vec2(-1.0, -1.0)).a;
+            float aBC = texture2D(tColor, uv + texel * vec2( 0.0, -1.0)).a;
+            float aBR = texture2D(tColor, uv + texel * vec2( 1.0, -1.0)).a;
+            float maxA = max(centerAlpha, max(max(max(aTL, aTC), max(aTR, aML)), max(max(aMR, aBL), max(aBC, aBR))));
+            if (uAlphaMode > 0.5 && maxA < 0.005) {
+              gl_FragColor = vec4(0.0);
+              return;
+            }
+            float gxA = -aTL - 2.0 * aML - aBL + aTR + 2.0 * aMR + aBR;
+            float gyA = -aTL - 2.0 * aTC - aTR + aBL + 2.0 * aBC + aBR;
+            float alphaEdge = length(vec2(gxA, gyA));
 
             // 1. Painterly wash smoothing + wider blur for capillary wet-edge darkening
             vec3 washCol = centerCol * 0.28;
             vec3 wideCol = vec3(0.0);
             float wSum = 0.28;
+            float wideSum = 0.0;
             for (int j = -1; j <= 1; j++) {
               for (int i = -1; i <= 1; i++) {
                 if (i == 0 && j == 0) continue;
                 vec2 off = vec2(float(i), float(j)) * texel * 1.8;
-                vec3 s = texture2D(tColor, uv + off).rgb;
-                float d = abs(luma(s) - luma(centerCol));
-                float w = exp(-d * 14.0) * 0.14;
-                washCol += s * w;
+                vec4 s4 = texture2D(tColor, uv + off);
+                float d = abs(luma(s4.rgb) - luma(centerCol));
+                float am = mix(1.0, s4.a, uAlphaMode);
+                float w = exp(-d * 14.0) * 0.14 * am;
+                washCol += s4.rgb * w;
                 wSum += w;
-                wideCol += texture2D(tColor, uv + vec2(float(i), float(j)) * texel * 4.5).rgb;
+                vec4 sw4 = texture2D(tColor, uv + vec2(float(i), float(j)) * texel * 4.5);
+                float aw = mix(1.0, sw4.a, uAlphaMode);
+                wideCol += sw4.rgb * aw;
+                wideSum += aw;
               }
             }
-            washCol /= wSum;
-            wideCol /= 8.0;
+            washCol /= max(wSum, 0.001);
+            wideCol = wideSum > 0.001 ? (wideCol / wideSum) : centerCol;
 
             vec3 col = mix(centerCol, washCol, 0.72 * uWashAmt);
 
@@ -530,6 +571,10 @@
               smoothstep(0.64, 1.55, normalEdge) * 0.72,
               smoothstep(0.16, 0.58, depthEdge) * 1.02
             ) * distFade * (1.0 - skyMask) * nibNoise * uInkWeight;
+            if (uAlphaMode > 0.5) {
+              float silEdge = smoothstep(0.28, 1.10, alphaEdge) * 0.92 * nibNoise * uInkWeight;
+              edge = max(edge * centerAlpha, silEdge);
+            }
 
             // Preserve luminous vermilion accent (do not muddy the red bullet path with black ink!)
             float redness = clamp(centerCol.r - max(centerCol.g, centerCol.b), 0.0, 1.0);
@@ -540,7 +585,7 @@
             vec2 pxCoord = vUv * uRes;
             float diag1 = sin((pxCoord.x + pxCoord.y) * 0.95 + nX * 5.0) * 0.5 + 0.5;
             float diag2 = sin((pxCoord.x - pxCoord.y) * 0.95 + nY * 5.0) * 0.5 + 0.5;
-            float shadowMask = smoothstep(0.44, 0.16, l) * (1.0 - skyMask) * distFade;
+            float shadowMask = smoothstep(0.44, 0.16, l) * (1.0 - skyMask) * distFade * mix(1.0, centerAlpha, uAlphaMode);
             float hatch = (smoothstep(0.72, 0.94, diag1) * 0.42 + smoothstep(0.76, 0.96, diag2) * smoothstep(0.28, 0.12, l) * 0.30) * shadowMask * uHatchAmt;
 
             vec3 ironGall = vec3(0.15, 0.12, 0.10);
@@ -557,11 +602,13 @@
             col = mix(col, col * paperTex * 1.04, uPaperAmt);
 
             // 5. Subtle warm paper vignette & optional crisp 19th-century plate margin hairline
-            vec2 dv = (vUv - 0.5) * vec2(1.0, 1.0);
-            float vig = smoothstep(0.46, 0.82, length(dv));
-            col = mix(col, col * vec3(0.92, 0.89, 0.83), vig * 0.45);
+            if (uAlphaMode < 0.5) {
+              vec2 dv = (vUv - 0.5) * vec2(1.0, 1.0);
+              float vig = smoothstep(0.46, 0.82, length(dv));
+              col = mix(col, col * vec3(0.92, 0.89, 0.83), vig * 0.45);
+            }
 
-            if (uFrameBorder > 0.5) {
+            if (uFrameBorder > 0.5 && uAlphaMode < 0.5) {
               // Soft cream paper mat + crisp thin iron-gall architectural border frame
               vec2 margin = vec2(26.0, 26.0) * texel;
               vec2 inEdge = min(vUv, 1.0 - vUv);
@@ -577,9 +624,11 @@
               col = mix(col, ironGall, onLine * 0.78);
             }
 
-            gl_FragColor = vec4(col, 1.0);
+            float outAlpha = uAlphaMode > 0.5 ? clamp(max(centerAlpha, edge * 0.85 * maxA), 0.0, 1.0) : 1.0;
+            gl_FragColor = vec4(col, outAlpha);
           }
         `,
+        transparent: this.alphaMode,
         depthTest: false,
         depthWrite: false
       });
@@ -601,32 +650,66 @@
 
     render(scene, cam, opts = {}) {
       const r = this.renderer;
+      const keep = opts.keep || null;
+      const keepVis = keep ? keep.map(o => o.visible) : null;
+      if (keep) keep.forEach(o => { o.visible = false; });
+
       this.uniforms.uNear.value = cam.near;
       this.uniforms.uFar.value = cam.far;
       if (opts.boilFrame != null) this.uniforms.uBoilFrame.value = opts.boilFrame;
 
       // Pass 1: Stylized Color + Depth
       r.setRenderTarget(this.rtColor);
+      if (this.alphaMode) r.setClearColor(0x000000, 0);
       r.clear();
       r.render(scene, cam);
 
       // Pass 2: View-Space Normals for crisp interior ink creases & skull sutures
+      // Skip fine hair strands (renderOrder === 4) and faded transparent shells so they don't speckle
+      const skipNorm = [];
+      scene.traverse(o => {
+        if (!o.isMesh || !o.visible) return;
+        const m = o.material;
+        const lowAlpha = m && !Array.isArray(m) && m.transparent && m.opacity < 0.65;
+        if (o.renderOrder === 4 || lowAlpha) {
+          skipNorm.push(o);
+          o.visible = false;
+        }
+      });
       const prevBg = scene.background;
       const prevFog = scene.fog;
       scene.background = null;
       scene.fog = null;
       scene.overrideMaterial = this.normalMat;
       r.setRenderTarget(this.rtNormal);
-      r.setClearColor(0x8080ff, 1);
+      r.setClearColor(0x8080ff, this.alphaMode ? 0 : 1);
       r.clear();
       r.render(scene, cam);
       scene.overrideMaterial = null;
       scene.background = prevBg;
       scene.fog = prevFog;
+      skipNorm.forEach(o => { o.visible = true; });
 
       // Pass 3: Fullscreen Watercolor & Iron-Gall Ink Composite to screen
       r.setRenderTarget(null);
+      if (this.alphaMode) {
+        r.setClearColor(0x000000, 0);
+        r.clear();
+      }
       r.render(this.fsScene, this.fsCam);
+
+      // Optional Pass 4: Crisp overlay elements (Da Vinci skull, vermilion bullet path, gap marks) on top
+      if (keep) {
+        const hide = scene.children.filter(o => !keep.includes(o) && !o.isLight && o.visible);
+        hide.forEach(o => { o.visible = false; });
+        keep.forEach((o, i) => { o.visible = keepVis[i]; });
+        r.autoClear = false;
+        r.clearDepth();
+        r.render(scene, cam);
+        r.autoClear = true;
+        hide.forEach(o => { o.visible = true; });
+      }
+      if (this.alphaMode) r.setClearColor(0x000000, 0);
     }
   }
 

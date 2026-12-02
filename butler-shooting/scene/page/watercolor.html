@@ -488,6 +488,9 @@ body.video-mode #tuner { display: none !important; }
       $('stampTitle').textContent = s3.title;
       Object.entries(LBL).forEach(([k2, v]) => { v.active = k2 === 'margin'; });
     }
+    cam.up.set(0, 1, 0);
+    cam.lookAt(ctl.target);
+    cam.updateMatrixWorld();
   }
 
   function resize() {

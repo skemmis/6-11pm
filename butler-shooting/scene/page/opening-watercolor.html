@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Butler, 6:11 p.m. — Watercolor Opening</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  --paper: #f4efe4;
+  --paper-deep: #ebe3d2;
+  --ink: #26201b;
+  --ink-soft: #5f554a;
+  --rule: rgba(38, 32, 27, 0.24);
+  --vermilion: #b83422;
+  --prussian: #1e6091;
+  --night: #141a24;
+  --ink-on-night: #f4efe4;
+  --dim-on-night: #b9b2a4;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --fs-caption: clamp(24px, 3.2vw, 46px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; padding: 0; }
+body {
+  background: var(--night);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#stage { position: fixed; inset: 0; display: grid; place-items: center; }
+#frame { position: absolute; inset: 0; overflow: hidden; background: var(--night); }
+#frame canvas, #frame .layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+#frame video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: fill; }
+
+/* Cold-press 300gsm cotton rag paper backing revealed behind the ghosted watercolor world during the Da Vinci skull close-up */
+#paperBg {
+  position: absolute;
+  inset: 0;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 50% 45%, rgba(255, 252, 246, 0.42) 0%, rgba(235, 226, 209, 0.45) 70%, rgba(219, 207, 186, 0.58) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.065'/%3E%3C/svg%3E");
+  opacity: 0;
+  pointer-events: none;
+}
+
+#world { opacity: 0; will-change: opacity, filter; }
+#over  { opacity: 0; }
+#zoom  { position: absolute; inset: 0; transform-origin: 50% 1%; }
+.layer { pointer-events: none; }
+
+/* Warm cotton-paper watercolor wash dissolve (replaces stark digital white flash) */
+#washFlash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 52% 38%, rgba(251, 248, 240, 0.98) 0%, rgba(244, 239, 228, 0.96) 58%, rgba(233, 223, 204, 0.98) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+}
+
+/* 3D Watercolor Architectural Plate Labels */
+.lbl {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(14px, 1.35vw, 20px);
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+  opacity: 0;
+  padding-bottom: 11px;
+  text-align: center;
+  will-change: transform, opacity;
+}
+.lbl::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 1px;
+  height: 10px;
+  background: currentColor;
+  opacity: 0.72;
+}
+.lbl .t {
+  display: inline-block;
+  background: rgba(244, 239, 228, 0.88);
+  border: 1px solid rgba(38, 32, 27, 0.28);
+  box-shadow: 0 2px 10px rgba(38, 32, 27, 0.09);
+  padding: 0.22em 0.62em 0.26em;
+  border-radius: 2px;
+  backdrop-filter: blur(2px);
+}
+.lbl small {
+  display: block;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ink-soft);
+  font-size: max(12px, 0.78em);
+  margin-top: 1px;
+}
+.lbl.shot {
+  color: var(--vermilion);
+}
+.lbl.shot .t {
+  border-color: rgba(184, 52, 34, 0.45);
+  background: rgba(250, 245, 236, 0.92);
+}
+.lbl.mono .t {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.lbl.gap {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: clamp(14px, 1.45vw, 21px);
+  letter-spacing: 0.02em;
+}
+.lbl.right {
+  padding: 0 0 0 32px;
+  text-align: left;
+}
+.lbl.right::after {
+  left: 0;
+  bottom: auto;
+  top: 50%;
+  width: 26px;
+  height: 1px;
+}
+.lbl.big {
+  font-size: clamp(16px, 1.85vw, 26px);
+  font-weight: 600;
+}
+.labels-off #labels { display: none !important; }
+
+/* Optional prose captions (hidden by default for narrated YouTube workflow; toggleable) */
+#cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding-left: max(24px, 5%);
+  padding-right: max(24px, 5%);
+  transition: opacity 0.25s ease;
+}
+.caps-off #cap { display: none !important; }
+#cap.low {
+  bottom: 0;
+  padding-top: max(10%, 110px);
+  padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, rgba(20, 26, 36, 0.78), rgba(20, 26, 36, 0.42) 52%, rgba(20, 26, 36, 0));
+}
+#cap.on-paper.low {
+  background: linear-gradient(to top, rgba(244, 239, 228, 0.90), rgba(244, 239, 228, 0.56) 52%, rgba(244, 239, 228, 0));
+}
+#cap p {
+  margin: 0;
+  max-width: 30ch;
+  text-align: left;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: var(--fs-caption);
+  line-height: 1.28;
+  text-wrap: balance;
+  color: var(--ink-on-night);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+  opacity: 0;
+  transition: color 0.35s ease, text-shadow 0.35s ease;
+}
+#cap.on-paper p {
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(244, 239, 228, 0.85);
+}
+
+/* End-card source note (only shown when captions/standalone end card isn't suppressed in video mode) */
+#note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 12%;
+  padding-left: max(20px, calc((100% - 46ch) / 2));
+  padding-right: max(20px, calc((100% - 46ch) / 2));
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-on-night);
+  background: rgba(20, 26, 36, 0.94);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.1s var(--ease);
+}
+#note b {
+  display: block;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim-on-night);
+  margin-bottom: 0.55em;
+}
+#note.on { opacity: 1; }
+.video-mode #note { display: none !important; }
+
+/* Replay button */
+#replay {
+  position: absolute;
+  z-index: 6;
+  right: max(18px, 2.5%);
+  top: 20px;
+  pointer-events: auto;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: rgba(244, 239, 228, 0.92);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.55em 1.05em;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease;
+}
+#replay.on { opacity: 1; visibility: visible; }
+#replay:hover { background: #fbf8f0; border-color: var(--ink); }
+
+/* Start prompt over RSBN poster */
+#start[hidden] { display: none; }
+#start {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 14px;
+  background: rgba(20, 26, 36, 0.72);
+  backdrop-filter: blur(2px);
+  text-align: center;
+  padding: 24px;
+}
+#start .kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim-on-night);
+}
+#start h1 {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(24px, 3.2vw, 40px);
+  color: var(--ink-on-night);
+  letter-spacing: -0.01em;
+}
+#start button {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+#soundOn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65em;
+  font-size: clamp(14px, 1.5vw, 18px);
+  color: var(--paper);
+  background: var(--vermilion);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 0.8em 1.65em;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+#soundOn:hover { transform: translateY(-1px); background: #c93b27; }
+#soundOn svg { width: 1.2em; height: 1.2em; }
+#soundOff {
+  font-size: 13px;
+  color: var(--dim-on-night);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#soundOff:hover { color: var(--paper); }
+#start p {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--dim-on-night);
+}
+
+#loading {
+  position: absolute;
+  z-index: 7;
+  right: max(18px, 2.5%);
+  top: 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: rgba(244, 239, 228, 0.88);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 5px 10px;
+}
+
+#err {
+  position: absolute;
+  inset: auto 0 40% 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  color: var(--paper);
+}
+
+/* Collapsible Bottom Director & Scrubber Dock */
+#dock {
+  position: absolute;
+  z-index: 9;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 14px 10px;
+  background: rgba(244, 239, 228, 0.90);
+  border: 1px solid rgba(38, 32, 27, 0.24);
+  border-radius: 6px;
+  box-shadow: 0 8px 28px rgba(20, 26, 36, 0.22);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.25s ease;
+  pointer-events: auto;
+}
+#dock:hover, #dock:focus-within, #dock.held, #dock.awake { opacity: 1; }
+.ui-hidden #dock, .video-mode #dock, .video-mode #replay, .video-mode #loading { display: none !important; }
+
+.dock-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dock-row.top-row { justify-content: space-between; }
+
+#dock button {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink);
+  background: rgba(255, 252, 245, 0.72);
+  border: 1px solid rgba(38, 32, 27, 0.24);
+  border-radius: 3px;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+#dock button:hover { background: #fff; border-color: var(--ink); }
+#dock button.active, #dock button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+#dock button.beat-btn {
+  padding: 3px 7px;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+#dock button.beat-btn:hover { color: var(--ink); }
+#dock button.beat-btn.cur {
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+  color: var(--paper);
+}
+#sPlay {
+  width: 34px;
+  text-align: center;
+  font-weight: 600;
+}
+#sBar {
+  flex: 1;
+  min-width: 140px;
+  accent-color: var(--vermilion);
+  cursor: pointer;
+}
+#sTime {
+  flex: none;
+  width: 9.2em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.beats-wrap, .toggles-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+/* Optional collapsible Shader Tweak Drawer */
+#tweakDrawer {
+  display: none;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(38, 32, 27, 0.22);
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#tweakDrawer.open { display: flex; }
+#tweakDrawer label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+#tweakDrawer input[type="range"] {
+  width: 78px;
+  accent-color: var(--prussian);
+}
+#tweakDrawer span.val {
+  min-width: 2.6em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+</style>
+</head>
+<body class="caps-off">
+<div id="stage">
+  <div id="frame">
+    <div id="zoom">
+      <video id="vid" muted playsinline preload="auto" poster="poster.jpg">
+        <source src="opening.webm" type="video/webm">
+        <source src="opening.mp4" type="video/mp4">
+      </video>
+      <audio id="mus" preload="auto" src="music.mp3"></audio>
+      <div id="paperBg"></div>
+      <canvas id="world"></canvas>
+      <canvas id="over"></canvas>
+      <div class="layer" id="labels"></div>
+    </div>
+
+    <div id="start" hidden>
+      <div class="kicker">Butler, Pa. · July 13, 2024 · 6:11 p.m.</div>
+      <h1>Opening Sequence — Watercolor Edition</h1>
+      <button id="soundOn" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M3 9v6h4l5 4V5L7 9H3z"/>
+          <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span id="soundOnText">Play with sound</span>
+      </button>
+      <p id="warn">You will hear gunfire.</p>
+      <button id="soundOff" type="button">Play without sound</button>
+    </div>
+
+    <div class="layer">
+      <div id="cap" class="low"><p id="capText"></p></div>
+      <div id="note"></div>
+    </div>
+
+    <div class="layer" id="washFlash"></div>
+    <div id="loading">Loading watercolor grounds…</div>
+    <button id="replay" type="button">Watch again</button>
+
+    <div id="dock">
+      <div class="dock-row">
+        <button id="sPlay" type="button" aria-label="Pause" title="Play / Pause (Space)">❚❚</button>
+        <input id="sBar" type="range" step="0.01" aria-label="Scrub through the opening">
+        <span id="sTime">−7.4 s / 37.0 s</span>
+      </div>
+      <div class="dock-row top-row">
+        <div class="beats-wrap" id="beatsWrap">
+          <button type="button" class="beat-btn" data-t="-7.39">Broadcast</button>
+          <button type="button" class="beat-btn" data-t="4.65">Dissolve</button>
+          <button type="button" class="beat-btn" data-t="8.6">Aerial</button>
+          <button type="button" class="beat-btn" data-t="11.6">139 m Roof</button>
+          <button type="button" class="beat-btn" data-t="16.2">Behind Ear</button>
+          <button type="button" class="beat-btn" data-t="19.6">6 mm Gap</button>
+          <button type="button" class="beat-btn" data-t="22.4">Skull Turn</button>
+          <button type="button" class="beat-btn" data-t="33.5">Fly Back</button>
+          <button type="button" class="beat-btn" data-t="34.6">Live Return</button>
+        </div>
+        <div class="toggles-wrap">
+          <button type="button" id="btnLabels" aria-pressed="true" title="Toggle 3D plate labels">Labels</button>
+          <button type="button" id="btnCaps" aria-pressed="false" title="Toggle original prose captions">Captions</button>
+          <button type="button" id="btnBoil" aria-pressed="true" title="Toggle 10fps paper boil">Boil</button>
+          <button type="button" id="btnSound" aria-pressed="false" title="Mute / Unmute">Muted</button>
+          <button type="button" id="btnTweak" aria-pressed="false" title="Adjust watercolor shader">Shader</button>
+          <button type="button" id="btnHideUI" title="Hide controls (press H to restore)">Hide UI (H)</button>
+        </div>
+      </div>
+      <div id="tweakDrawer">
+        <label>Ink <input id="slInk" type="range" min="0" max="1.8" step="0.05" value="1.05"><span class="val" id="vInk">1.05</span></label>
+        <label>Wash <input id="slWash" type="range" min="0" max="1.3" step="0.05" value="0.85"><span class="val" id="vWash">0.85</span></label>
+        <label>Hatch <input id="slHatch" type="range" min="0" max="1.2" step="0.05" value="0.55"><span class="val" id="vHatch">0.55</span></label>
+        <label>Paper <input id="slPaper" type="range" min="0" max="1.2" step="0.05" value="0.72"><span class="val" id="vPaper">0.72</span></label>
+        <label>Ghost Wash <input id="slGhost" type="range" min="0" max="0.65" step="0.02" value="0.26"><span class="val" id="vGhost">26%</span></label>
+      </div>
+    </div>
+
+    <div id="err" hidden></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="grounds.js"></script>
+<script src="watercolor-pass.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const PARAMS = new URLSearchParams(location.search);
+const VIDEO_MODE = PARAMS.get('mode') === 'video';
+if (VIDEO_MODE) document.body.classList.add('video-mode');
+if (PARAMS.get('labels') === '0') document.body.classList.add('labels-off');
+if (PARAMS.get('captions') === '1') document.body.classList.remove('caps-off');
+
+const CONTENT = {
+  captions: [
+    [-7.0, 'On a roof to his right, a shooter aims at Trump’s head.', 'low'],
+    [-1.2, '6:11 p.m. The first bullet reaches him.', 'low'],
+    [4.6, '', 'low'],
+    [8.0, 'The shooter lay on a factory roof 139 meters to Trump’s right.', 'low'],
+    [15.0, 'The first bullet’s edge passed about 6 millimeters from his skull, and less than 1 millimeter from his scalp.', 'low'],
+    [21.0, 'For most of the speech he faced the crowd. The same bullet would have blown through his skull in a forward-facing position.', 'low'],
+    [33.0, '', 'low']
+  ],
+  labels: {
+    ear: 'Through the top of his right ear',
+    trump: 'Donald Trump',
+    camera: 'The camera<small>on the press riser</small>',
+    north: 'North bleacher<small>Corey Comperatore was killed here</small>',
+    south: 'South bleacher<small>Two spectators were badly wounded here</small>',
+    chart: 'Chart screen',
+    roof: 'The shooter<small>on a factory roof</small>',
+    range: '139 meters',
+    gap: 'about 6 mm',
+    hit: 'through the skull'
+  },
+  noteHead: 'Sources',
+  note: "Video: Right Side Broadcasting Network. We built the grounds from a 2019 U.S. Geological Survey lidar survey, aerial photographs taken July 28, 2024, and a drone photograph released by the House task force that investigated the shooting; the stage, bleachers and riser are sized by estimate. The bullet's path comes from our 3D model of Trump's head, which assumes he held it level. His body is a model by 3designer94 (RenderHub); his cap, which we recoloured and lettered, is “Baseball Cap” by vanart (Sketchfab, CC BY 4.0). The crowd are stand-in figures by Quaternius. We slowed the bullet's trail so you can follow it. Music: “Interloper” by Kevin MacLeod (incompetech.com), CC BY 4.0."
+};
+$('note').innerHTML = '<b>' + CONTENT.noteHead + '</b>' + CONTENT.note;
+
+const { G, V, ARRIVAL, M, CS, BROADCAST, EARPT, SHOT_A, SHOT_B, SHOT_EAR_FRAC, screenSize } = Grounds;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SMALL = Math.min(screen.width, screen.height) < 700;
+const IMPACT_T = 15.016;
+const START = -7.39;
+
+// ---- Two WebGL renderers (world + transparent overlay), both wrapped in WatercolorPipeline ----
+const vid = $('vid'), cWorld = $('world'), cOver = $('over');
+let rW, rO, wcW, wcO;
+try {
+  rW = new THREE.WebGLRenderer({ canvas: cWorld, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  rO = new THREE.WebGLRenderer({ canvas: cOver, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  rW.outputEncoding = rO.outputEncoding = THREE.sRGBEncoding;
+  rW.shadowMap.enabled = true;
+  rW.shadowMap.type = THREE.PCFSoftShadowMap;
+  rO.setClearColor(0x000000, 0);
+  rO.localClippingEnabled = true;
+
+  wcW = new WatercolorPass.WatercolorPipeline(rW, { alpha: false });
+  wcO = new WatercolorPass.WatercolorPipeline(rO, { alpha: true });
+  // Full-bleed 16:9 YouTube video: disable archival border mat
+  wcW.uniforms.uFrameBorder.value = 0.0;
+  wcO.uniforms.uFrameBorder.value = 0.0;
+} catch (e) {
+  rW = rO = null;
+  $('err').hidden = false;
+  $('err').textContent = 'This browser cannot show the 3D model, so only the video will play.';
+}
+
+const world = new THREE.Scene(), over = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(BROADCAST.vfov, 16 / 9, 0.05, 6000);
+function setCam(pos, tgt, fov) {
+  cam.position.copy(pos);
+  cam.up.set(0, 1, 0);
+  cam.lookAt(tgt);
+  cam.fov = fov;
+  cam.near = Math.min(4, Math.max(0.05, pos.distanceTo(tgt) * 0.015));
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld();
+}
+
+// ---- Exact 11-key centripetal Catmull-Rom spline from index.html ----
+const BACK = V(-Math.sin(G.rifleBearing * Math.PI / 180), 0, Math.cos(G.rifleBearing * Math.PI / 180));
+const RIGHT = V(BACK.z, 0, -BACK.x);
+const HTH = Math.PI - (G.rifleBearing - G.headRel) * Math.PI / 180;
+const HF = V(Math.sin(HTH), 0, Math.cos(HTH));
+const HR = V(-Math.cos(HTH), 0, Math.sin(HTH));
+const lt = f => Math.log(Math.tan(f * Math.PI / 360));
+const unlt = x => 2 * Math.atan(Math.exp(x)) * 180 / Math.PI;
+
+const KEYS = [
+  { pos: BROADCAST.pos.clone(), tgt: BROADCAST.pos.clone().addScaledVector(BROADCAST.dir, 32.2), fov: BROADCAST.vfov },
+  { pos: BROADCAST.pos.clone().add(V(-0.6, 0.8, -0.2)), tgt: V(0, 2.4, 0), fov: 13 },
+  { pos: V(-54, 15, -19), tgt: V(3, 2, -3), fov: 30 },
+  { pos: V(-92, 52, 30), tgt: V(16, 2, -56), fov: 42 },
+  { pos: V(-150, 122, 72), tgt: V(18, 0, -62), fov: 35 },
+  { pos: V(-160, 116, 36), tgt: V(16, 0, -58), fov: 35 },
+  { pos: ARRIVAL.clone().addScaledVector(BACK, 28).addScaledVector(RIGHT, 8).add(V(0, 10, 0)), tgt: ARRIVAL.clone(), fov: 30 },
+  { pos: ARRIVAL.clone().addScaledVector(BACK, 1.0).addScaledVector(RIGHT, 0.1).add(V(0, 0.17, 0)), tgt: ARRIVAL.clone().addScaledVector(BACK, -0.6).add(V(0, 0.02, 0)), fov: 30 },
+  { pos: EARPT.clone().addScaledVector(HR, 0.7).addScaledVector(HF, -0.05).add(V(0, 0.1, 0)), tgt: EARPT.clone().addScaledVector(HF, 0.03), fov: 30 },
+  { pos: EARPT.clone().addScaledVector(HF, 0.42).addScaledVector(HR, 0.07).add(V(0, 0.04, 0)), tgt: EARPT.clone().addScaledVector(HF, 0.07).addScaledVector(HR, -0.04).add(V(0, 0.015, 0)), fov: 30 },
+  { pos: ARRIVAL.clone().addScaledVector(HF, 0.85).addScaledVector(HR, 0.12).add(V(0, 0.12, 0)), tgt: ARRIVAL.clone().add(V(0, 0.02, 0)), fov: 32 }
+];
+const cPos = new THREE.CatmullRomCurve3(KEYS.map(k => k.pos), false, 'centripetal');
+const cTgt = new THREE.CatmullRomCurve3(KEYS.map(k => k.tgt), false, 'centripetal');
+const cFov = new THREE.CatmullRomCurve3(KEYS.map((k, i) => V(lt(k.fov), i, 0)), false, 'catmullrom');
+function camAt(u, drift = 0) {
+  const p = cPos.getPoint(u), t = cTgt.getPoint(u);
+  if (drift) p.sub(t).applyAxisAngle(V(0, 1, 0), drift * Math.PI / 180).add(t);
+  setCam(p, t, unlt(cFov.getPoint(u).x));
+}
+
+const KT = [4.6, 11.9, 15.9, 20.3, 24.4, 27.8, 31.4, 34.8, 39.0, 41.2, 43.2, 46.6, 49.4];
+const KU = [0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 9, 9, 10].map(k => k / 10);
+const KM = (() => {
+  const n = KT.length, d = [], m = [];
+  for (let i = 0; i < n - 1; i++) d.push((KU[i + 1] - KU[i]) / (KT[i + 1] - KT[i]));
+  m[0] = d[0] * 1.5;
+  m[n - 1] = 0;
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 / (1 / d[i - 1] + 1 / d[i]);
+  return m;
+})();
+function uAt(T) {
+  if (T <= KT[0]) return 0;
+  if (T >= KT[KT.length - 1]) return 1;
+  let i = 0;
+  while (T > KT[i + 1]) i++;
+  const h = KT[i + 1] - KT[i], s = (T - KT[i]) / h, s2 = s * s, s3 = s2 * s;
+  return (2 * s3 - 3 * s2 + 1) * KU[i] + (s3 - 2 * s2 + s) * h * KM[i] + (-2 * s3 + 3 * s2) * KU[i + 1] + (s3 - s2) * h * KM[i + 1];
+}
+
+// ---- 3D Watercolor Plate Labels ----
+const LBL = [];
+function label(html, p, cls, win) {
+  const el = document.createElement('div');
+  el.className = 'lbl ' + (cls || '');
+  el.innerHTML = '<span class="t">' + html + '</span>';
+  $('labels').appendChild(el);
+  const o = { el, p: V(...p), win };
+  LBL.push(o);
+  return o;
+}
+label(CONTENT.labels.ear, [EARPT.x, EARPT.y + 0.02, EARPT.z], 'shot right', [35.2, 38.6]);
+label(CONTENT.labels.trump, [0, 4.6, 0], '', [13.2, 29.4]);
+label(CONTENT.labels.camera, [-30.4, 4.6, -10.5], '', [17.6, 24.2]);
+label(CONTENT.labels.north, [13.9, 5.6, -16.6], '', [13.6, 17.6]);
+label(CONTENT.labels.south, [0, 6.2, 20.1], '', [13.8, 17.6]);
+label(CONTENT.labels.chart, [18.43, 10.2, -19.05], '', [14.0, 17.6]);
+label(CONTENT.labels.roof, [M.x, M.y + 2.5, M.z], 'big', [18.6, 28.6]);
+label(CONTENT.labels.range, [M.x * 0.5, 7, M.z * 0.5], 'shot big mono', [19.2, 28.6]);
+
+// ---- Timing constants (identical to index.html) ----
+const CAPS = CONTENT.captions;
+const SWAP = 4.6;
+const RET0 = 33.0, RET1 = 34.2;
+const AFTER = 2.8, FADE0 = 2.2;
+const END_T = RET1 + AFTER;
+const FLY_OLD = [4.6, 11.9, 15.9, 20.3, 24.4, 27.8, 31.4, 34.8, 39.0, 43.2, 46.6, 49.4, 50.2];
+const FLY_NEW = [4.6, 6.0, 7.2, 8.6, 10.2, 11.6, 13.4, 15.2, 17.2, 19.4, 21.0, 22.6, 23.4];
+const FLY_M = (() => {
+  const n = FLY_NEW.length, d = [], m = [];
+  for (let i = 0; i < n - 1; i++) d.push((FLY_OLD[i + 1] - FLY_OLD[i]) / (FLY_NEW[i + 1] - FLY_NEW[i]));
+  m[0] = 1; m[n - 1] = 1;
+  for (let i = 1; i < n - 1; i++) m[i] = 2 / (1 / d[i - 1] + 1 / d[i]);
+  return m;
+})();
+function story(T) {
+  if (T <= FLY_NEW[0]) return T;
+  const n = FLY_NEW.length;
+  if (T >= FLY_NEW[n - 1]) return T + FLY_OLD[n - 1] - FLY_NEW[n - 1];
+  let i = 0;
+  while (T > FLY_NEW[i + 1]) i++;
+  const h = FLY_NEW[i + 1] - FLY_NEW[i], t = (T - FLY_NEW[i]) / h, t2 = t * t, t3 = t2 * t;
+  return (2 * t3 - 3 * t2 + 1) * FLY_OLD[i] + (t3 - 2 * t2 + t) * h * FLY_M[i] + (-2 * t3 + 3 * t2) * FLY_OLD[i + 1] + (t3 - t2) * h * FLY_M[i + 1];
+}
+const CHYRON = 0.19;
+const LIFT = 10;
+const TURN = 90, NOD = 10;
+
+// ---- Helpers ----
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const win = (T, a, b, f = 0.6) => ss(a, a + f, T) * (1 - ss(b - f, b, T));
+const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+let O = null;
+let curCap = -1;
+let ghostTarget = 0.26; // ~26% atmospheric wash behind Da Vinci skull
+let boilEnabled = PARAMS.get('boil') !== '0';
+
+function captions(Tc, onPaper) {
+  let i = -1;
+  for (let k = 0; k < CAPS.length; k++) if (Tc >= CAPS[k][0]) i = k;
+  const p = $('capText');
+  if (i !== curCap) {
+    curCap = i;
+    p.textContent = i >= 0 ? CAPS[i][1] : '';
+  }
+  $('cap').className = (i >= 0 ? CAPS[i][2] : 'low') + (onPaper ? ' on-paper' : '');
+  if (i < 0) { p.style.opacity = 0; return; }
+  const next = i + 1 < CAPS.length ? CAPS[i + 1][0] : 1e9;
+  p.style.opacity = (CAPS[i][1] ? 1 : 0) * ss(CAPS[i][0], CAPS[i][0] + 0.5, Tc) * (1 - ss(next - 0.35, next, Tc));
+}
+
+// ---- Gap caliper tick & skull entry mark (iron-gall ink & vermilion on cotton paper) ----
+let GAP = null;
+const gapLbl = label(CONTENT.labels.gap, [0, 0, 0], 'gap right', [43.4, 46.6]);
+const hitLbl = label(CONTENT.labels.hit, [0, 0, 0], 'shot right gap', [52.2, 99]);
+function gapMarks(T, Tc) {
+  if (!GAP) {
+    const tick = new THREE.Mesh(
+      new THREE.CylinderGeometry(1, 1, 1, 8),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color('#26201b').convertSRGBToLinear(), transparent: true, depthTest: false })
+    );
+    const hit = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 20, 14),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color('#b83422').convertSRGBToLinear(), transparent: true, depthTest: false })
+    );
+    tick.renderOrder = hit.renderOrder = 9;
+    over.add(tick, hit);
+    O.hd.userData.setTurn(G.headRel, 0);
+    const n = O.hd.userData.skullNear(SHOT_A, SHOT_B);
+    const dir = n.p.clone().sub(n.foot).normalize();
+    const a = n.foot.clone().addScaledVector(dir, 0.00285), len = a.distanceTo(n.p);
+    tick.position.copy(a).lerp(n.p, 0.5);
+    tick.quaternion.setFromUnitVectors(V(0, 1, 0), dir);
+    tick.scale.set(0.00075, len, 0.00075);
+    gapLbl.p.copy(a).lerp(n.p, 0.5);
+    GAP = { tick, hit, at: null };
+  }
+  const g = win(T, 43.4, 46.6);
+  GAP.tick.visible = g > 0.01;
+  GAP.tick.material.opacity = g;
+  const h = ss(55.7, 56.1, T);
+  GAP.hit.visible = h > 0.01 || (T > 50.2 && !GAP.at);
+  if (GAP.hit.visible) {
+    if (GAP.at) GAP.hit.position.copy(GAP.at);
+    GAP.hit.scale.setScalar(0.0058 * (1 + 0.18 * Math.sin(T * 6)));
+    GAP.hit.material.opacity = 0.90 * h * (1 - ss(RET0, RET0 + 0.3, Tc));
+  }
+}
+
+// ---- Viewport mapping ----
+const TRUMP_X = 0.52;
+function view(T, back = 0) {
+  const W = $('frame').clientWidth || innerWidth, H = $('frame').clientHeight || innerHeight, a = W / H;
+  const kc = Math.min(1, a / (16 / 9)), kw = Math.sqrt(kc), w = ss(4.6, 15.9, T);
+  const k = kc + (kw - kc) * w * (1 - back);
+  const cx = TRUMP_X + (0.5 - TRUMP_X) * ss(4.6, 15.9, T) * (1 - back);
+  const FW = W / k, FH = FW * 9 / 16;
+  const left = Math.min(0, Math.max(W - FW, W / 2 - cx * FW)), top = H / 2 - FH / 2;
+  return { W, H, FW, FH, left, top };
+}
+function applyView(T, back = 0) {
+  const v = view(T, back), st = vid.style;
+  st.width = v.FW.toFixed(1) + 'px';
+  st.height = v.FH.toFixed(1) + 'px';
+  st.transform = `translate(${v.left.toFixed(1)}px, ${v.top.toFixed(1)}px)`;
+  cam.setViewOffset(v.FW, v.FH, -v.left, -v.top, v.W, v.H);
+}
+
+// ---- Master State Function (single clock Tc) ----
+function state(Tc) {
+  const T = story(Tc);
+  const bk = ss(RET0, RET1 - 0.15, Tc);
+  const bq = ss(RET0, RET0 + 0.25, Tc);
+  const live = Tc >= RET1;
+
+  applyView(T, bk);
+  const inModel = Tc >= SWAP && !live;
+  captions(Tc, inModel);
+  $('zoom').style.transform = `scale(${(inModel ? 1 : 1 + CHYRON).toFixed(4)})`;
+
+  if (Tc < 0 || !O) {
+    $('paperBg').style.opacity = 0;
+    cWorld.style.opacity = 0;
+    cOver.style.opacity = 0;
+    $('washFlash').style.opacity = 0;
+    vid.style.opacity = 1;
+    LBL.forEach(o => o.el.style.opacity = 0);
+    return;
+  }
+
+  // Warm cotton-paper watercolor wash dissolve at SWAP = 4.6, plus crisp warm paper snap at RET1 = 34.2
+  const impactGlow = 0.42 * (1 - ss(0, 0.85, Tc));
+  const washDissolve = ss(SWAP - 0.42, SWAP + 0.02, Tc) * (1 - ss(SWAP + 0.06, SWAP + 0.92, Tc));
+  const returnSnap = ss(RET1 - 0.14, RET1, Tc) * (1 - ss(RET1, RET1 + 0.30, Tc));
+  $('washFlash').style.opacity = Math.max(impactGlow, washDissolve * 0.96, returnSnap * 0.94).toFixed(4);
+
+  // Smooth dissolve between RSBN broadcast and 3D watercolor world right under the warm paper bloom
+  const modelIn = ss(SWAP - 0.12, SWAP + 0.32, Tc);
+  const vidOut = 1 - ss(SWAP - 0.15, SWAP + 0.25, Tc);
+
+  // Da Vinci skull crossfade (T = 39.2 -> 41.8)
+  const xr = ss(39.2, 41.8, T) * (1 - bq);
+  O.hd.userData.setOpacity(xr);
+  gapMarks(T, Tc);
+
+  const tk = ss(47.2, 48.7, T);
+  const turn = G.headRel + (TURN - G.headRel) * tk * (1 - bk);
+  O.hd.userData.setTurn(turn, NOD * tk * (1 - bk));
+  O.body.userData.setTurn(turn, LIFT * Math.max(1 - ss(12, 20, T), bk) + NOD * tk * (1 - bk));
+
+  if (GAP.hit.visible && !GAP.at) {
+    const n = O.hd.userData.skullNear(SHOT_A, SHOT_B);
+    GAP.at = n.foot.clone().lerp(n.p, 0.5);
+    GAP.hit.position.copy(GAP.at);
+    hitLbl.p.copy(GAP.at);
+  }
+
+  O.setFocus(modelIn);
+  O.body.userData.setHead(modelIn * (1 - xr));
+  O.body.userData.setHair(1 - 0.85 * ss(31.6, 34.2, T) * (1 - bq));
+
+  // Paper backing sits opaque behind the watercolor world; cWorld washes back to ~26% atmospheric ghost wash during Da Vinci skull close-up
+  const mute = Math.max(ss(4.6, 7.4, T) * (1 - ss(12.5, 16.5, T)), ss(29.4, 32, T) * (1 - bq)) * 0.55;
+  const worldAlpha = live ? 0 : modelIn * (1 - (1 - ghostTarget) * xr);
+  $('paperBg').style.opacity = live ? 0 : modelIn;
+  cWorld.style.opacity = worldAlpha.toFixed(4);
+  cOver.style.opacity = live ? 0 : modelIn;
+
+  const blurPx = 2.4 * mute + 5.2 * xr;
+  const sat = Math.max(0.25, 1 - 0.35 * mute - 0.28 * xr);
+  const bri = 1 - 0.05 * mute + 0.07 * xr;
+  cWorld.style.filter = (blurPx > 0.05 || Math.abs(sat - 1) > 0.01)
+    ? `saturate(${sat.toFixed(3)}) brightness(${bri.toFixed(3)}) blur(${blurPx.toFixed(2)}px)`
+    : 'none';
+
+  vid.volume = live ? 1 - ss(RET1 + FADE0, END_T, Tc) : 1;
+  vid.style.opacity = live ? 1 - ss(RET1 + FADE0, END_T, Tc) : vidOut;
+
+  // Camera along the exact 11-key spline
+  const u = REDUCED ? KU[Math.max(0, KT.filter(k => k <= T).length - 1)] : uAt(T);
+  camAt(u);
+  if (bk > 0) {
+    const e = easeIO(bk), k0 = KEYS[0], fa = cam.fov;
+    const pa = cam.position.clone(), ta = cTgt.getPoint(u);
+    setCam(pa.lerp(k0.pos, e), ta.lerp(k0.tgt, e), unlt(lt(fa) + (lt(k0.fov) - lt(fa)) * e));
+  }
+
+  // Vermilion bullet trajectory & tracer
+  const H = $('frame').clientHeight || innerHeight;
+  O.pinTrump.visible = false;
+  O.pinCrooks.visible = false;
+  O.pinCS.visible = false;
+  O.counter.visible = false;
+
+  O.shot.userData.near = 0.25;
+  O.shot.visible = T > 22.0;
+  O.shot.userData.update(cam, H, 2.8, 0.00285, ss(22.0, 25.0, T));
+  O.shot.userData.mat.opacity = 1 - ss(RET0, RET0 + 0.3, Tc);
+
+  if (T > 22.6 && T < 27.6) {
+    const k = ((T - 22.6) % 2.4) / 1.3;
+    O.tracer.visible = k < 1;
+    const pos = SHOT_A.clone().lerp(EARPT, easeIO(clamp(k)));
+    O.tracer.position.copy(pos);
+    O.tracer.scale.setScalar(screenSize(cam, pos, 5.5, H));
+    O.tracer.material.opacity = 1 - ss(0.85, 1, k);
+  } else if (T > 31.0 && T < 32.8) {
+    const k = (T - 31.0) / 1.4;
+    O.tracer.visible = k < 1;
+    const pos = SHOT_A.clone().lerp(EARPT, k * k);
+    O.tracer.position.copy(pos);
+    O.tracer.scale.setScalar(screenSize(cam, pos, 6.5, H));
+    O.tracer.material.opacity = 1 - ss(0.9, 1, k);
+  } else if (T > 54.4 && T < 56.0 && GAP && GAP.at) {
+    const k = (T - 54.4) / 1.4;
+    O.tracer.visible = k < 1;
+    const pos = SHOT_A.clone().lerp(GAP.at, k * k);
+    O.tracer.position.copy(pos);
+    O.tracer.scale.setScalar(screenSize(cam, pos, 6.5, H));
+    O.tracer.material.opacity = 1 - ss(0.9, 1, k);
+  } else {
+    O.tracer.visible = false;
+  }
+
+  // Project 3D watercolor plate labels
+  const fw = $('frame').clientWidth, fh = $('frame').clientHeight, v = V();
+  for (const o of LBL) {
+    const a = live ? 0 : win(T, o.win[0], o.win[1]) * modelIn;
+    o.el.style.opacity = a.toFixed(4);
+    if (a < 0.01) continue;
+    v.copy(o.p).project(cam);
+    const on = v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02;
+    o.el.style.visibility = on ? 'visible' : 'hidden';
+    o.el.style.transform = `translate(${((v.x + 1) / 2 * fw).toFixed(1)}px, ${((1 - v.y) / 2 * fh).toFixed(1)}px) ${o.el.classList.contains('right') ? 'translate(18px, -50%)' : 'translate(-50%, -100%)'}`;
+  }
+
+  $('note').classList.toggle('on', !VIDEO_MODE && Tc > END_T + 1.5);
+  $('replay').classList.toggle('on', !VIDEO_MODE && Tc > END_T - 1);
+  highlightBeat(Tc);
+}
+
+// ---- Render both canvases through WatercolorPipeline ----
+function resize() {
+  if (!rW) return;
+  const w = $('frame').clientWidth || innerWidth;
+  const h = $('frame').clientHeight || innerHeight;
+  const pr = Math.min(SMALL ? 1.5 : 2, devicePixelRatio || 1);
+  [rW, rO].forEach(r => { r.setPixelRatio(pr); r.setSize(w, h, false); });
+  if (wcW) wcW.setSize(w, h, pr);
+  if (wcO) wcO.setSize(w, h, pr);
+}
+addEventListener('resize', resize);
+resize();
+
+let keepList = null;
+function draw(Tc) {
+  if (!rW || !O) return;
+  const boilFrame = boilEnabled ? (Math.floor(Math.max(0, Tc) * 10) % 4) : 0;
+  if (+cWorld.style.opacity > 0.002) {
+    wcW.render(world, cam, { boilFrame });
+  }
+  if (+cOver.style.opacity > 0.002) {
+    // Prevent fine hair strands from poking depth-buffer edge dots across his skin/ear
+    const hair = O.body && O.body.userData && O.body.userData.hairMesh;
+    if (hair) hair.traverse(o => { if (o.isMesh && o.renderOrder === 4 && o.material) o.material.depthWrite = false; });
+    // Keep non-figure items (Da Vinci skull, vermilion shot, tracer, gap marks) razor-sharp on top of watercolor figure
+    keepList = over.children.filter(o => !o.userData.figure && !o.isLight);
+    wcO.render(over, cam, { boilFrame, keep: keepList });
+  }
+}
+
+// ---- Clock & Playback ----
+let mode = 'video', t0 = 0, manual = null, stallAt = 0, lastVT = -1;
+function T_now(now) {
+  if (manual !== null) return manual;
+  if (mode === 'video') return vid.currentTime - IMPACT_T;
+  if (mode === 'back') return RET1 + vid.currentTime - IMPACT_T;
+  return (now - t0) / 1000;
+}
+
+const mus = $('mus');
+function music(now) {
+  const T = T_now(now);
+  const want = manual === null && mode === 'model' && !vid.muted && T >= SWAP && T < RET1;
+  if (!want) { if (!mus.paused) mus.pause(); return; }
+  const mt = T - SWAP;
+  if (mus.paused) { mus.currentTime = mt; mus.play().catch(() => {}); }
+  else if (Math.abs(mus.currentTime - mt) > 0.25) mus.currentTime = mt;
+}
+function unlockMusic() { const pr = mus.play(); if (pr) pr.then(() => mus.pause()).catch(() => {}); }
+
+function freeze(now) {
+  if (mode !== 'video') return;
+  vid.pause();
+  vid.currentTime = IMPACT_T;
+  if (!O) { mode = 'wait'; return; }
+  mode = 'model';
+  t0 = now - (SWAP - 0.35) * 1000;
+}
+function goBack(T) {
+  mode = 'back';
+  vid.playbackRate = 1;
+  vid.currentTime = IMPACT_T + (T - RET1);
+  lastVT = -1;
+  vid.play().catch(() => {});
+}
+function play() {
+  manual = null;
+  mode = 'video';
+  curCap = -1;
+  vid.playbackRate = 1;
+  vid.currentTime = IMPACT_T + START;
+  vid.style.opacity = 1;
+  lastVT = -1;
+  stallAt = performance.now();
+  vid.play().catch(() => {});
+  setPlayIcon();
+}
+function start(sound) {
+  if (sound) unlockMusic();
+  vid.muted = !sound;
+  syncSoundBtn();
+  $('start').hidden = true;
+  play();
+}
+
+function loop(now) {
+  if (manual === null && mode === 'video') {
+    const left = IMPACT_T - vid.currentTime;
+    if (left < 3 && !REDUCED) vid.playbackRate = Math.max(0.2, Math.min(1, left / 3));
+    if (vid.currentTime !== lastVT) { lastVT = vid.currentTime; stallAt = now; }
+    else if (now - stallAt > 4000 && O) left > 0 && (vid.currentTime = IMPACT_T, freeze(now));
+    if (left <= 0.035) freeze(now);
+  }
+  if (manual === null && mode === 'model' && T_now(now) >= RET1 && T_now(now) < END_T) goBack(T_now(now));
+  if (manual === null && mode === 'back' && (vid.ended || vid.currentTime >= IMPACT_T + AFTER)) {
+    vid.pause();
+    mode = 'model';
+    t0 = now - END_T * 1000;
+  }
+  music(now);
+  if (manual === null) {
+    const T = T_now(now);
+    state(T);
+    draw(T);
+    if (!scrubbing) { $('sBar').value = T; showTime(T); }
+  }
+  if (!VIDEO_MODE) requestAnimationFrame(loop);
+}
+
+// ---- Build Grounds & Apply Watercolor Styling ----
+const built = rW ? Grounds.build({ world, overlay: over, shadows: SMALL ? 2048 : 4096, focus: true }).then(o => {
+  O = o;
+  WatercolorPass.styleScene(world, over, O);
+  if ($('loading')) $('loading').remove();
+  if (mode === 'wait') { mode = 'model'; t0 = performance.now() - (SWAP - 0.35) * 1000; }
+  // Pre-compile shaders so there is zero frame hitch at SWAP or skull fade
+  const hidden = [];
+  [world, over].forEach(sc => sc.traverse(x => {
+    if (!x.visible) { hidden.push(x); x.visible = true; }
+    const ms = x.material ? [].concat(x.material) : [];
+    ms.forEach(m => { if (!m.visible) { hidden.push(m); m.visible = true; } });
+  }));
+  rW.compile(world, cam);
+  rO.compile(over, cam);
+  hidden.forEach(x => x.visible = false);
+}).catch(e => {
+  console.error(e);
+  $('err').hidden = false;
+  $('err').textContent = 'The 3D model did not load, so only the video will play.';
+}) : Promise.resolve();
+
+// ---- Interactive Scrubber, Beat Jumps & Director Controls ----
+let scrubbing = false;
+let wakeT = 0;
+['pointermove', 'pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => {
+  $('dock').classList.add('awake');
+  clearTimeout(wakeT);
+  wakeT = setTimeout(() => $('dock').classList.remove('awake'), 3200);
+}, { passive: true }));
+
+const showTime = T => {
+  const tc = Math.min(T, END_T);
+  $('sTime').textContent = (tc < 0 ? '−' : '') + Math.abs(tc).toFixed(1) + ' s / ' + END_T.toFixed(1) + ' s';
+};
+$('sBar').min = START.toFixed(2);
+$('sBar').max = END_T;
+$('sBar').value = START;
+
+const setPlayIcon = () => {
+  const p = (manual === null && !vid.paused) || (manual === null && (mode === 'model' || mode === 'back'));
+  $('sPlay').textContent = p ? '❚❚' : '▶';
+  $('sPlay').setAttribute('aria-label', p ? 'Pause' : 'Play');
+};
+
+const beatBtns = Array.from(document.querySelectorAll('.beat-btn'));
+function highlightBeat(Tc) {
+  let activeIdx = 0;
+  for (let i = 0; i < beatBtns.length; i++) {
+    if (Tc >= parseFloat(beatBtns[i].dataset.t) - 0.15) activeIdx = i;
+  }
+  beatBtns.forEach((b, i) => b.classList.toggle('cur', i === activeIdx));
+}
+
+let seekBusy = false, seekNext = null;
+async function seekTo(T) {
+  if (seekBusy) { seekNext = T; return; }
+  seekBusy = true;
+  $('start').hidden = true;
+  await window.__at(T);
+  $('sBar').value = T;
+  showTime(T);
+  seekBusy = false;
+  if (seekNext !== null) { const n = seekNext; seekNext = null; seekTo(n); }
+  setPlayIcon();
+}
+
+$('sBar').addEventListener('input', e => { scrubbing = true; $('dock').classList.add('held'); seekTo(+e.target.value); });
+$('sBar').addEventListener('change', () => { scrubbing = false; $('dock').classList.remove('held'); });
+
+function togglePlayPause() {
+  scrubbing = false;
+  $('dock').classList.remove('held');
+  const T = manual !== null ? manual : T_now(performance.now());
+  if (manual === null) {
+    manual = T;
+    vid.pause();
+  } else if (T < 0) {
+    manual = null; mode = 'video'; vid.playbackRate = 1; $('start').hidden = true;
+    vid.currentTime = IMPACT_T + T; lastVT = -1; stallAt = performance.now();
+    vid.play().catch(() => {});
+  } else if (T >= RET1 && T < END_T) {
+    manual = null; goBack(T);
+  } else {
+    manual = null; mode = 'model'; t0 = performance.now() - T * 1000;
+  }
+  setPlayIcon();
+}
+$('sPlay').addEventListener('click', togglePlayPause);
+$('replay').addEventListener('click', play);
+$('soundOn').addEventListener('click', () => start(true));
+$('soundOff').addEventListener('click', () => start(false));
+
+beatBtns.forEach(b => b.addEventListener('click', () => {
+  const t = parseFloat(b.dataset.t);
+  seekTo(t);
+}));
+
+// Toggles
+function syncSoundBtn() {
+  const on = !vid.muted;
+  $('btnSound').setAttribute('aria-pressed', on ? 'true' : 'false');
+  $('btnSound').textContent = on ? 'Sound On' : 'Muted';
+}
+$('btnSound').addEventListener('click', () => {
+  vid.muted = !vid.muted;
+  if (!vid.muted) unlockMusic();
+  syncSoundBtn();
+});
+$('btnLabels').addEventListener('click', () => {
+  const off = document.body.classList.toggle('labels-off');
+  $('btnLabels').setAttribute('aria-pressed', off ? 'false' : 'true');
+});
+$('btnLabels').setAttribute('aria-pressed', document.body.classList.contains('labels-off') ? 'false' : 'true');
+
+$('btnCaps').addEventListener('click', () => {
+  const off = document.body.classList.toggle('caps-off');
+  $('btnCaps').setAttribute('aria-pressed', off ? 'false' : 'true');
+});
+$('btnCaps').setAttribute('aria-pressed', document.body.classList.contains('caps-off') ? 'false' : 'true');
+
+$('btnBoil').addEventListener('click', () => {
+  boilEnabled = !boilEnabled;
+  $('btnBoil').setAttribute('aria-pressed', boilEnabled ? 'true' : 'false');
+  if (manual !== null) draw(manual);
+});
+$('btnBoil').setAttribute('aria-pressed', boilEnabled ? 'true' : 'false');
+
+$('btnTweak').addEventListener('click', () => {
+  const open = $('tweakDrawer').classList.toggle('open');
+  $('btnTweak').setAttribute('aria-pressed', open ? 'true' : 'false');
+});
+$('btnHideUI').addEventListener('click', () => document.body.classList.toggle('ui-hidden'));
+
+// Shader tweak sliders
+function bindShaderSlider(id, valId, cb, fmt = v => v.toFixed(2)) {
+  const inp = $(id), out = $(valId);
+  inp.addEventListener('input', () => {
+    const v = parseFloat(inp.value);
+    out.textContent = fmt(v);
+    cb(v);
+    if (manual !== null) { state(manual); draw(manual); }
+  });
+}
+bindShaderSlider('slInk', 'vInk', v => { if (wcW) wcW.uniforms.uInkWeight.value = v; if (wcO) wcO.uniforms.uInkWeight.value = v; });
+bindShaderSlider('slWash', 'vWash', v => { if (wcW) wcW.uniforms.uWashAmt.value = v; if (wcO) wcO.uniforms.uWashAmt.value = v; });
+bindShaderSlider('slHatch', 'vHatch', v => { if (wcW) wcW.uniforms.uHatchAmt.value = v; if (wcO) wcO.uniforms.uHatchAmt.value = v; });
+bindShaderSlider('slPaper', 'vPaper', v => { if (wcW) wcW.uniforms.uPaperAmt.value = v; if (wcO) wcO.uniforms.uPaperAmt.value = v; });
+bindShaderSlider('slGhost', 'vGhost', v => { ghostTarget = v; }, v => Math.round(v * 100) + '%');
+
+// Keyboard shortcuts
+addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); if (!$('start').hidden) start(false); else togglePlayPause(); }
+  else if (e.key === 'h' || e.key === 'H') { document.body.classList.toggle('ui-hidden'); }
+  else if (e.key === 'ArrowRight') { const cur = manual !== null ? manual : T_now(performance.now()); seekTo(Math.min(END_T, cur + 0.5)); }
+  else if (e.key === 'ArrowLeft') { const cur = manual !== null ? manual : T_now(performance.now()); seekTo(Math.max(START, cur - 0.5)); }
+});
+
+// ---- Deterministic Seek / Video-Editor Capture Hooks ----
+window.__ready = built;
+window.__at = async T => {
+  await built;
+  manual = T;
+  vid.pause();
+  if (T >= 0) {
+    const vt = T >= RET1 ? IMPACT_T + Math.min(T - RET1, AFTER) : IMPACT_T;
+    if (vid.readyState >= 1 && Math.abs(vid.currentTime - vt) > 0.01) {
+      vid.currentTime = vt;
+      await new Promise(r => {
+        const done = () => r();
+        vid.addEventListener('seeked', done, { once: true });
+        setTimeout(done, 1200);
+      });
+    }
+  } else if (vid.readyState >= 1) {
+    vid.currentTime = IMPACT_T + T;
+    await new Promise(r => {
+      const done = () => r();
+      vid.addEventListener('seeked', done, { once: true });
+      setTimeout(done, 1200);
+    });
+  }
+  state(T);
+  draw(T);
+  return T;
+};
+window.__seek = window.__at;
+
+// Launch behavior
+const initT = PARAMS.get('t');
+if (initT !== null) {
+  $('start').hidden = true;
+  built.then(() => seekTo(parseFloat(initT)));
+} else if (!VIDEO_MODE && !/^#test/.test(location.hash)) {
+  $('start').hidden = false;
+  $('soundOn').focus({ preventScroll: true });
+}
+if (!VIDEO_MODE) requestAnimationFrame(loop);
+</script>
+</body>
+</html>
