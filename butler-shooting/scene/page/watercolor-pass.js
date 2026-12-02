@@ -130,16 +130,16 @@
           vec3 col = mix(uBoneShad, uBoneMid, smoothstep(0.18, 0.62, w));
           col = mix(col, uPaperCol, smoothstep(0.62, 0.92, w));
 
-          // Silky Renaissance anatomical pen crosshatching in shadow areas (clean anti-aliased strokes)
-          float p1 = vPosL.x * 0.65 + vPosL.y * 0.85 + vPosL.z * 0.40;
-          float p2 = vPosL.x * 0.55 - vPosL.y * 0.75 + vPosL.z * 0.60;
-          float wobble1 = noise(vPosL.xy * 0.045) * 1.4;
-          float wobble2 = noise(vPosL.yz * 0.045) * 1.4;
-          float h1 = smoothstep(0.72, 0.94, sin(p1 * 0.72 + wobble1) * 0.5 + 0.5);
-          float h2 = smoothstep(0.76, 0.96, sin(p2 * 0.72 + wobble2) * 0.5 + 0.5);
-          float hatchMask1 = smoothstep(0.50, 0.20, ndl);
-          float hatchMask2 = smoothstep(0.32, 0.10, ndl);
-          float ink = clamp(h1 * hatchMask1 * 0.52 + h2 * hatchMask2 * 0.36, 0.0, 0.68);
+          // Delicate Renaissance engraving hairlines in deep shadow crevices
+          float p1 = vPosL.x * 1.9 + vPosL.y * 2.4 + vPosL.z * 1.1;
+          float p2 = vPosL.x * 1.6 - vPosL.y * 2.2 + vPosL.z * 1.5;
+          float wobble1 = noise(vPosL.xy * 0.08) * 1.2;
+          float wobble2 = noise(vPosL.yz * 0.08) * 1.2;
+          float h1 = smoothstep(0.86, 0.97, sin(p1 + wobble1) * 0.5 + 0.5);
+          float h2 = smoothstep(0.88, 0.98, sin(p2 + wobble2) * 0.5 + 0.5);
+          float hatchMask1 = smoothstep(0.46, 0.16, ndl);
+          float hatchMask2 = smoothstep(0.28, 0.08, ndl);
+          float ink = clamp(h1 * hatchMask1 * 0.34 + h2 * hatchMask2 * 0.24, 0.0, 0.48);
 
           // Delicate iron-gall rim contour
           float rim = smoothstep(0.60, 0.88, fres) * 0.72;
