@@ -38,9 +38,12 @@ body {
 #stage { position: fixed; inset: 0; display: grid; place-items: center; }
 #frame { position: absolute; inset: 0; overflow: hidden; background: var(--night); }
 #frame canvas, #frame .layer { position: absolute; inset: 0; width: 100%; height: 100%; }
-#frame video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: fill; }
+#vidWrap { position: absolute; left: 0; top: 0; width: 100%; height: 100%; will-change: opacity, transform; }
+#vidWrap video, #vidWrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+#isolateMask { opacity: 0; will-change: opacity; }
+#traceInk { opacity: 0; will-change: opacity, clip-path; }
 
-/* Cold-press 300gsm cotton rag paper backing revealed behind the ghosted watercolor world during the Da Vinci skull close-up */
+/* Cold-press 300gsm cotton rag paper backing revealed behind Trump & the ghosted watercolor world */
 #paperBg {
   position: absolute;
   inset: 0;
@@ -53,8 +56,8 @@ body {
 }
 
 #world { opacity: 0; will-change: opacity, filter; }
-#over  { opacity: 0; }
-#zoom  { position: absolute; inset: 0; transform-origin: 50% 1%; }
+#over  { opacity: 0; will-change: opacity; }
+#zoom  { position: absolute; inset: 0; transform-origin: 50% 1%; will-change: transform; }
 .layer { pointer-events: none; }
 
 /* Warm cotton-paper watercolor wash dissolve (replaces stark digital white flash) */
@@ -457,13 +460,17 @@ body {
 <div id="stage">
   <div id="frame">
     <div id="zoom">
-      <video id="vid" muted playsinline preload="auto" poster="poster.jpg">
-        <source src="opening.webm" type="video/webm">
-        <source src="opening.mp4" type="video/mp4">
-      </video>
-      <audio id="mus" preload="auto" src="music.mp3"></audio>
       <div id="paperBg"></div>
       <canvas id="world"></canvas>
+      <div id="vidWrap">
+        <video id="vid" muted playsinline preload="auto" poster="poster.jpg">
+          <source src="opening.webm" type="video/webm">
+          <source src="opening.mp4" type="video/mp4">
+        </video>
+        <img id="isolateMask" src="isolate_paper.png" alt="">
+        <img id="traceInk" src="trace_ink.png" alt="">
+      </div>
+      <audio id="mus" preload="auto" src="music.mp3"></audio>
       <canvas id="over"></canvas>
       <div class="layer" id="labels"></div>
     </div>
@@ -500,13 +507,15 @@ body {
       <div class="dock-row top-row">
         <div class="beats-wrap" id="beatsWrap">
           <button type="button" class="beat-btn" data-t="-7.39">Broadcast</button>
-          <button type="button" class="beat-btn" data-t="4.65">Dissolve</button>
+          <button type="button" class="beat-btn" data-t="0.85">Outline</button>
+          <button type="button" class="beat-btn" data-t="1.95">Isolate</button>
+          <button type="button" class="beat-btn" data-t="3.15">Trump Model</button>
+          <button type="button" class="beat-btn" data-t="4.55">World In</button>
           <button type="button" class="beat-btn" data-t="8.6">Aerial</button>
           <button type="button" class="beat-btn" data-t="11.6">139 m Roof</button>
           <button type="button" class="beat-btn" data-t="16.2">Behind Ear</button>
           <button type="button" class="beat-btn" data-t="19.6">6 mm Gap</button>
           <button type="button" class="beat-btn" data-t="22.4">Skull Turn</button>
-          <button type="button" class="beat-btn" data-t="33.5">Fly Back</button>
           <button type="button" class="beat-btn" data-t="34.6">Live Return</button>
         </div>
         <div class="toggles-wrap">
@@ -784,7 +793,7 @@ function view(T, back = 0) {
   return { W, H, FW, FH, left, top };
 }
 function applyView(T, back = 0) {
-  const v = view(T, back), st = vid.style;
+  const v = view(T, back), st = $('vidWrap').style;
   st.width = v.FW.toFixed(1) + 'px';
   st.height = v.FH.toFixed(1) + 'px';
   st.transform = `translate(${v.left.toFixed(1)}px, ${v.top.toFixed(1)}px)`;
@@ -799,11 +808,15 @@ function state(Tc) {
   const live = Tc >= RET1;
 
   applyView(T, bk);
-  const inModel = Tc >= SWAP && !live;
-  captions(Tc, inModel);
-  $('zoom').style.transform = `scale(${(inModel ? 1 : 1 + CHYRON).toFixed(4)})`;
+  const inPaperPhase = Tc >= 1.4 && !live;
+  captions(Tc, inPaperPhase);
 
   if (Tc < 0 || !O) {
+    $('zoom').style.transform = `scale(${(1 + CHYRON).toFixed(4)})`;
+    $('vidWrap').style.opacity = 1;
+    $('isolateMask').style.opacity = 0;
+    $('traceInk').style.opacity = 0;
+    $('traceInk').style.clipPath = 'circle(0% at 54% 26%)';
     $('paperBg').style.opacity = 0;
     cWorld.style.opacity = 0;
     cOver.style.opacity = 0;
@@ -813,15 +826,34 @@ function state(Tc) {
     return;
   }
 
-  // Warm cotton-paper watercolor wash dissolve at SWAP = 4.6, plus crisp warm paper snap at RET1 = 34.2
-  const impactGlow = 0.42 * (1 - ss(0, 0.85, Tc));
-  const washDissolve = ss(SWAP - 0.42, SWAP + 0.02, Tc) * (1 - ss(SWAP + 0.06, SWAP + 0.92, Tc));
-  const returnSnap = ss(RET1 - 0.14, RET1, Tc) * (1 - ss(RET1, RET1 + 0.30, Tc));
-  $('washFlash').style.opacity = Math.max(impactGlow, washDissolve * 0.96, returnSnap * 0.94).toFixed(4);
+  // ---- 4-Beat Editorial Transition (Tc = 0.0 s -> 4.6 s) ----
+  // Beat 1 (0.05 -> 1.05): Hand-drawn iron-gall outline traces Trump & lectern on the frozen RSBN frame
+  // Beat 2 (0.95 -> 2.15): Rally crowd washes into warm cotton paper (#F4EFE4), isolating Trump; zoom eases 1.19 -> 1.00 to lock 1:1 with 3D lens
+  // Beat 3 (2.15 -> 3.30): Solid 3D watercolor model of Trump & lectern fades over the isolated photo while the photo & trace dissolve away
+  // Beat 4 (3.25 -> 4.50): 3D watercolor bleachers & fairgrounds wash in behind Trump right as the 11-key flyover launches at 4.6 s
+  const traceDraw = easeIO(ss(0.05, 1.05, Tc));
+  const traceOut = 1 - ss(2.35, 3.10, Tc);
+  const isolateA = ss(0.95, 1.95, Tc);
+  const zoomUnwind = easeIO(ss(1.15, 2.15, Tc));
+  const trumpModelIn = ss(2.15, 3.20, Tc);
+  const vidWrapOut = 1 - ss(2.55, 3.30, Tc);
+  const worldIn = ss(3.25, 4.50, Tc);
+  const paperReady = ss(1.95, 2.35, Tc);
 
-  // Smooth dissolve between RSBN broadcast and 3D watercolor world right under the warm paper bloom
-  const modelIn = ss(SWAP - 0.12, SWAP + 0.32, Tc);
-  const vidOut = 1 - ss(SWAP - 0.15, SWAP + 0.25, Tc);
+  const zoomScale = live ? (1 + CHYRON) : (1 + CHYRON * (1 - zoomUnwind));
+  $('zoom').style.transform = `scale(${zoomScale.toFixed(4)})`;
+
+  // Subtle warm paper snap ONLY at the fast return to live RSBN footage (no confusing flash at freeze!)
+  const returnSnap = ss(RET1 - 0.16, RET1, Tc) * (1 - ss(RET1, RET1 + 0.30, Tc));
+  $('washFlash').style.opacity = (returnSnap * 0.92).toFixed(4);
+
+  // Broadcast + isolation cutout + ink outline layers
+  vid.style.opacity = 1;
+  vid.volume = live ? 1 - ss(RET1 + FADE0, END_T, Tc) : 1;
+  $('vidWrap').style.opacity = (live ? (1 - ss(RET1 + FADE0, END_T, Tc)) : vidWrapOut).toFixed(4);
+  $('isolateMask').style.opacity = (live ? 0 : isolateA).toFixed(4);
+  $('traceInk').style.opacity = (live ? 0 : (traceDraw > 0.005 ? traceOut : 0)).toFixed(4);
+  $('traceInk').style.clipPath = `circle(${(traceDraw * 96).toFixed(1)}% at 54% 26%)`;
 
   // Da Vinci skull crossfade (T = 39.2 -> 41.8)
   const xr = ss(39.2, 41.8, T) * (1 - bq);
@@ -840,16 +872,17 @@ function state(Tc) {
     hitLbl.p.copy(GAP.at);
   }
 
-  O.setFocus(modelIn);
-  O.body.userData.setHead(modelIn * (1 - xr));
+  // Keep Trump's 3D body & podium 100% solid inside WebGL (fading the whole cOver canvas instead prevents internal shirt/cap bleed!)
+  O.setFocus(1);
+  O.body.userData.setHead(1 - xr);
   O.body.userData.setHair(1 - 0.85 * ss(31.6, 34.2, T) * (1 - bq));
 
-  // Paper backing sits opaque behind the watercolor world; cWorld washes back to ~26% atmospheric ghost wash during Da Vinci skull close-up
+  // Paper backing sits opaque behind the watercolor world; cWorld washes in at Beat 4 and ghosts to ~26% behind the Da Vinci skull
   const mute = Math.max(ss(4.6, 7.4, T) * (1 - ss(12.5, 16.5, T)), ss(29.4, 32, T) * (1 - bq)) * 0.55;
-  const worldAlpha = live ? 0 : modelIn * (1 - (1 - ghostTarget) * xr);
-  $('paperBg').style.opacity = live ? 0 : modelIn;
+  const worldAlpha = live ? 0 : worldIn * (1 - (1 - ghostTarget) * xr);
+  $('paperBg').style.opacity = (live ? 0 : paperReady).toFixed(4);
   cWorld.style.opacity = worldAlpha.toFixed(4);
-  cOver.style.opacity = live ? 0 : modelIn;
+  cOver.style.opacity = (live ? 0 : trumpModelIn).toFixed(4);
 
   const blurPx = 2.4 * mute + 5.2 * xr;
   const sat = Math.max(0.25, 1 - 0.35 * mute - 0.28 * xr);
@@ -858,10 +891,7 @@ function state(Tc) {
     ? `saturate(${sat.toFixed(3)}) brightness(${bri.toFixed(3)}) blur(${blurPx.toFixed(2)}px)`
     : 'none';
 
-  vid.volume = live ? 1 - ss(RET1 + FADE0, END_T, Tc) : 1;
-  vid.style.opacity = live ? 1 - ss(RET1 + FADE0, END_T, Tc) : vidOut;
-
-  // Camera along the exact 11-key spline
+  // Camera along the exact 11-key spline (holds cleanly on KEYS[0] during the 4-beat transition 0 -> 4.6 s)
   const u = REDUCED ? KU[Math.max(0, KT.filter(k => k <= T).length - 1)] : uAt(T);
   camAt(u);
   if (bk > 0) {
@@ -910,7 +940,7 @@ function state(Tc) {
   // Project 3D watercolor plate labels
   const fw = $('frame').clientWidth, fh = $('frame').clientHeight, v = V();
   for (const o of LBL) {
-    const a = live ? 0 : win(T, o.win[0], o.win[1]) * modelIn;
+    const a = live ? 0 : win(T, o.win[0], o.win[1]) * worldIn;
     o.el.style.opacity = a.toFixed(4);
     if (a < 0.01) continue;
     v.copy(o.p).project(cam);
@@ -948,9 +978,25 @@ function draw(Tc) {
     // Prevent fine hair strands from poking depth-buffer edge dots across his skin/ear
     const hair = O.body && O.body.userData && O.body.userData.hairMesh;
     if (hair) hair.traverse(o => { if (o.isMesh && o.renderOrder === 4 && o.material) o.material.depthWrite = false; });
+
+    // Bracket near/far tightly around Trump & podium when zoomed from 32m away so suit/shirt/cap never Z-fight
+    const prevNear = cam.near, prevFar = cam.far;
+    const dist = cam.position.distanceTo(ARRIVAL);
+    if (!O.shot.visible && dist > 6) {
+      cam.near = Math.max(0.5, dist * 0.35);
+      cam.far = Math.max(40, dist * 2.2);
+      cam.updateProjectionMatrix();
+    }
+
     // Keep non-figure items (Da Vinci skull, vermilion shot, tracer, gap marks) razor-sharp on top of watercolor figure
     keepList = over.children.filter(o => !o.userData.figure && !o.isLight);
     wcO.render(over, cam, { boilFrame, keep: keepList });
+
+    if (cam.near !== prevNear || cam.far !== prevFar) {
+      cam.near = prevNear;
+      cam.far = prevFar;
+      cam.updateProjectionMatrix();
+    }
   }
 }
 
@@ -980,7 +1026,7 @@ function freeze(now) {
   vid.currentTime = IMPACT_T;
   if (!O) { mode = 'wait'; return; }
   mode = 'model';
-  t0 = now - (SWAP - 0.35) * 1000;
+  t0 = now;
 }
 function goBack(T) {
   mode = 'back';
@@ -996,6 +1042,7 @@ function play() {
   vid.playbackRate = 1;
   vid.currentTime = IMPACT_T + START;
   vid.style.opacity = 1;
+  $('vidWrap').style.opacity = 1;
   lastVT = -1;
   stallAt = performance.now();
   vid.play().catch(() => {});
@@ -1038,7 +1085,7 @@ const built = rW ? Grounds.build({ world, overlay: over, shadows: SMALL ? 2048 :
   O = o;
   WatercolorPass.styleScene(world, over, O);
   if ($('loading')) $('loading').remove();
-  if (mode === 'wait') { mode = 'model'; t0 = performance.now() - (SWAP - 0.35) * 1000; }
+  if (mode === 'wait') { mode = 'model'; t0 = performance.now(); }
   // Pre-compile shaders so there is zero frame hitch at SWAP or skull fade
   const hidden = [];
   [world, over].forEach(sc => sc.traverse(x => {

@@ -389,7 +389,7 @@
       };
       this.rtColor = new THREE.WebGLRenderTarget(1, 1, rtOpts);
       this.rtColor.depthTexture = new THREE.DepthTexture(1, 1);
-      this.rtColor.depthTexture.type = THREE.UnsignedShortType;
+      this.rtColor.depthTexture.type = THREE.UnsignedIntType;
 
       this.rtNormal = new THREE.WebGLRenderTarget(1, 1, rtOpts);
       this.normalMat = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
