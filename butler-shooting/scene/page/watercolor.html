@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Butler Grounds &amp; Da Vinci Skull — Live 3D Watercolor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --paper: #f4efe4;
+  --night-wash: #141a24;
+  --ink: #26201b;
+  --ink-soft: #63594f;
+  --vermilion: #b83422;
+  --prussian: #1e6091;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--night-wash);
+  font-family: var(--font-serif);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+}
+body.video-mode { background: var(--paper); }
+
+#viewport {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+}
+body.video-mode #viewport {
+  width: 100vw;
+  height: 100vh;
+  box-shadow: none;
+}
+
+#gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+#labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.lbl {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(14px, 1.45vw, 24px);
+  line-height: 1.15;
+  color: var(--ink);
+  background: rgba(244, 239, 228, 0.72);
+  padding: 3px 9px 4px;
+  border-bottom: 1px solid rgba(38, 32, 27, 0.28);
+  white-space: nowrap;
+  transform: translate(-50%, -125%);
+  will-change: transform, opacity;
+  backdrop-filter: blur(2px);
+}
+.lbl.shot {
+  color: var(--vermilion);
+  font-weight: 500;
+  border-bottom-color: rgba(184, 52, 34, 0.45);
+}
+.lbl.ear {
+  color: var(--prussian);
+  border-bottom-color: rgba(30, 96, 145, 0.45);
+}
+.lbl small {
+  display: block;
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 0.65em;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+/* Minimal Plate Stamp inside the 16:9 composition with soft cream paper wash backing */
+#plateStamp {
+  position: absolute;
+  left: 38px;
+  top: 34px;
+  padding: 10px 18px 12px 16px;
+  background: linear-gradient(135deg, rgba(244, 239, 228, 0.90) 0%, rgba(244, 239, 228, 0.72) 72%, rgba(244, 239, 228, 0.0) 100%);
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 4;
+}
+#plateStamp .k {
+  font-family: var(--font-mono);
+  font-size: clamp(10px, 0.85vw, 14px);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+#plateStamp h1 {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(20px, 2.2vw, 38px);
+  line-height: 1.08;
+  color: var(--ink);
+}
+
+#status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  z-index: 20;
+}
+
+/* Director Controls — hidden in ?mode=video */
+#director {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  max-width: calc(100vw - 24px);
+  background: rgba(244, 239, 228, 0.95);
+  border: 1px solid rgba(38, 32, 27, 0.24);
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink);
+}
+body.video-mode #director,
+body.video-mode #tuner { display: none !important; }
+
+#director button {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 5px 9px;
+  border: 1px solid rgba(38, 32, 27, 0.24);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+#director button:hover { background: rgba(38, 32, 27, 0.08); }
+#director button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+#director input[type="range"] { width: 130px; accent-color: var(--vermilion); }
+
+#tuner {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 30;
+  width: 230px;
+  padding: 10px 12px;
+  background: rgba(244, 239, 228, 0.94);
+  border: 1px solid rgba(38, 32, 27, 0.22);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.26);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink);
+}
+#tuner summary {
+  cursor: pointer;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  list-style: none;
+}
+#tuner .row {
+  display: grid;
+  grid-template-columns: 78px 1fr 34px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+}
+#tuner input[type="range"] { width: 100%; accent-color: var(--vermilion); }
+#tuner .val { text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <canvas id="gl"></canvas>
+  <div id="labels"></div>
+  <div id="plateStamp">
+    <div class="k" id="stampK">Plate I · Butler Farm Show Grounds · 6:11 p.m.</div>
+    <h1 id="stampTitle">139 metres from roof to lectern</h1>
+  </div>
+  <div id="status">Loading 3D LiDAR grounds &amp; anatomical model…</div>
+</div>
+
+<details id="tuner">
+  <summary>Watercolor Shader</summary>
+  <div class="row"><span>Ink</span><input id="uInk" type="range" min="0" max="2" step="0.05" value="1.05"><span class="val" id="vInk">1.05</span></div>
+  <div class="row"><span>Wash</span><input id="uWash" type="range" min="0" max="1.4" step="0.05" value="0.88"><span class="val" id="vWash">0.88</span></div>
+  <div class="row"><span>Hatch</span><input id="uHatch" type="range" min="0" max="1.2" step="0.05" value="0.52"><span class="val" id="vHatch">0.52</span></div>
+  <div class="row"><span>Paper</span><input id="uPaper" type="range" min="0" max="1.2" step="0.05" value="0.72"><span class="val" id="vPaper">0.72</span></div>
+  <div class="row"><span>Head °</span><input id="uHead" type="range" min="-25" max="90" step="1" value="10"><span class="val" id="vHead">10°</span></div>
+  <div class="row"><span>Frame</span><input id="uFrame" type="checkbox" checked><span></span></div>
+  <div class="row"><span>Boil</span><input id="uBoil" type="checkbox" checked><span></span></div>
+</details>
+
+<div id="director">
+  <button id="btnPlay" type="button">Play Reel</button>
+  <input id="scrub" type="range" min="0" max="18" step="0.02" value="0">
+  <span id="timeRead">0.0s</span>
+  <button data-shot="0" class="on" type="button">1. Aerial 139 m</button>
+  <button data-shot="1" type="button">2. Bleachers</button>
+  <button data-shot="2" type="button">3. Da Vinci Skull</button>
+  <button data-shot="3" type="button">4. Top-Down Margin</button>
+  <button data-shot="4" type="button">5. Overhead</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="grounds.js"></script>
+<script src="watercolor-pass.js"></script>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const VIDEO_MODE = params.get('mode') === 'video';
+  if (VIDEO_MODE) document.body.classList.add('video-mode');
+
+  const DURATION = 18.0;
+  const $ = id => document.getElementById(id);
+  const { G, V, ARRIVAL, M, CS, FACE, LAT, EARPT, SHOT_A, SHOT_B, dirShot, screenSize } = Grounds;
+
+  window.__meta = {
+    id: 'butler-grounds-watercolor',
+    title: 'Butler Grounds & Da Vinci Skull (3D Watercolor)',
+    duration: DURATION,
+    fps: 30,
+    width: 1920,
+    height: 1080,
+    beats: [
+      { t: 0.0,  label: 'Aerial 139 m establishing shot' },
+      { t: 5.5,  label: 'Bleachers & stage elevation' },
+      { t: 10.5, label: 'Da Vinci 3D skull — ear margin at 10°' },
+      { t: 14.2, label: 'Head turning smoothly into forward pose (80°)' },
+      { t: 16.5, label: 'Top-down anatomical margin plate' }
+    ]
+  };
+
+  const canvas = $('gl');
+  const vp = $('viewport');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.localClippingEnabled = true;
+
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(34, 16 / 9, 0.05, 6000);
+  const ctl = new THREE.OrbitControls(cam, canvas);
+  ctl.enableDamping = true;
+  ctl.dampingFactor = 0.08;
+  ctl.maxPolarAngle = Math.PI * 0.495;
+  ctl.minDistance = 0.25;
+  ctl.maxDistance = 1200;
+
+  const wc = new WatercolorPass.WatercolorPipeline(renderer);
+
+  // Curated 16:9 Camera Shots
+  const SHOTS = [
+    {
+      name: 'Aerial 139 m',
+      kicker: 'Plate I · Butler Farm Show Grounds · 6:11 p.m.',
+      title: '139 metres from factory roof to lectern',
+      pos: V(-88, 66, 36),
+      tgt: V(18, 2, -56),
+      fov: 32,
+      headRel: 10,
+      showXray: false,
+      labels: ['podium', 'roof', 'range', 'bleachers']
+    },
+    {
+      name: 'Bleachers',
+      kicker: 'Plate I-b · Stage & Crowd Elevation',
+      title: 'The lectern, crowd, and incoming trajectory',
+      pos: V(-26, 13, 18),
+      tgt: V(5, 3.2, -6),
+      fov: 32,
+      headRel: 10,
+      showXray: false,
+      labels: ['podium', 'bleachers', 'range']
+    },
+    {
+      name: 'Da Vinci Skull',
+      kicker: 'Plate II · Anatomical Forensics (Live 3D Mesh)',
+      title: '6.1 mm from the skull — smooth real-time turn',
+      pos: ARRIVAL.clone().add(V(0.46, 0.10, -0.52)),
+      tgt: EARPT.clone().add(V(-0.02, -0.02, 0.01)),
+      fov: 30,
+      headRel: 10,
+      showXray: true,
+      labels: ['margin']
+    },
+    {
+      name: 'Top-Down Margin',
+      kicker: 'Plate II-b · Superior Cranial Elevation',
+      title: 'The narrow gap beside his right ear',
+      pos: ARRIVAL.clone().add(V(-0.08, 0.72, 0.08)),
+      tgt: ARRIVAL.clone().add(V(-0.02, 0.0, -0.02)),
+      fov: 28,
+      headRel: 10,
+      showXray: true,
+      labels: ['margin']
+    },
+    {
+      name: 'Overhead',
+      kicker: 'Plate I-c · Survey Plan View',
+      title: 'The line of fire ran nearly square to the stage',
+      pos: V(14, 240, -60),
+      tgt: V(14, 0, -62),
+      fov: 38,
+      headRel: 10,
+      showXray: false,
+      labels: ['podium', 'roof', 'range']
+    }
+  ];
+
+  // Editorial projected labels (never naming the shooter!)
+  const LBL = {};
+  function addLabel(key, html, p, cls = '') {
+    const el = document.createElement('div');
+    el.className = 'lbl ' + cls;
+    el.innerHTML = html;
+    $('labels').appendChild(el);
+    LBL[key] = { el, p: p.clone(), active: false };
+  }
+  addLabel('podium', 'Stage &amp; lectern', V(0, 4.9, 0));
+  addLabel('roof', 'The shooter’s roof<small>AGR International building</small>', V(M.x, M.y + 3.0, M.z), 'shot');
+  addLabel('range', '139 m', V(M.x * 0.52, 6.2, M.z * 0.52), 'shot');
+  addLabel('bleachers', 'Bleachers', V(14.5, 7.6, 8.2));
+  addLabel('margin', '6.1 mm to skull<small>right ear-only corridor</small>', EARPT.clone().add(V(0, 0.09, 0)), 'ear');
+
+  let O = null;
+  let activeShot = 0;
+  let curT = parseFloat(params.get('t') || '0');
+  let playing = false;
+  let userOrbit = false;
+  let lastNow = performance.now();
+
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const ease = t => { t = clamp(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+
+  let bgObjects = [];
+  let skyBg = null;
+  const paperBg = new THREE.Color('#f4efe4');
+
+  function setXrayMode(isXray) {
+    if (!O) return;
+    O.hd.userData.setOpacity(isXray ? 1.0 : 0.0);
+    O.body.userData.setHead(isXray ? 0.0 : 1.0);
+    // In Da Vinci anatomical plate views, isolate the skull + bullet trajectory on pure cotton paper!
+    bgObjects.forEach(obj => { obj.visible = !isXray; });
+    scene.background = isXray ? paperBg : skyBg;
+    if (scene.fog) {
+      scene.fog.near = isXray ? 50 : 280;
+      scene.fog.far  = isXray ? 200 : 1200;
+    }
+    if (O.pinTrump) O.pinTrump.visible = !isXray;
+    if (O.pinCrooks) O.pinCrooks.visible = !isXray;
+    if (O.pinCS) O.pinCS.visible = false;
+    if (O.counter) O.counter.visible = false;
+    if (O.tracer) O.tracer.visible = false;
+  }
+
+  function applyShot(idx) {
+    activeShot = idx;
+    const s = SHOTS[idx];
+    cam.position.copy(s.pos);
+    ctl.target.copy(s.tgt);
+    cam.fov = s.fov;
+    cam.updateProjectionMatrix();
+    ctl.update();
+    $('stampK').textContent = s.kicker;
+    $('stampTitle').textContent = s.title;
+    Object.entries(LBL).forEach(([k, v]) => { v.active = s.labels.includes(k); });
+    setXrayMode(s.showXray);
+    setHeadTurn(s.headRel);
+    document.querySelectorAll('#director [data-shot]').forEach(b => b.classList.toggle('on', +b.dataset.shot === idx));
+  }
+
+  function setHeadTurn(deg) {
+    if (!O) return;
+    O.hd.userData.setTurn(deg, 0);
+    O.body.userData.setTurn(deg, 0);
+    $('uHead').value = Math.round(deg);
+    $('vHead').textContent = Math.round(deg) + '°';
+  }
+
+  // Smooth deterministic reel across the 3D watercolor world + rotating Da Vinci skull
+  function applyTimeline(t) {
+    if (!O) return;
+    t = clamp(t, 0, DURATION);
+    curT = t;
+    $('scrub').value = t.toFixed(2);
+    $('timeRead').textContent = t.toFixed(1) + 's';
+
+    const lerpShot = (a, b, f) => {
+      const k = ease(f);
+      cam.position.copy(a.pos).lerp(b.pos, k);
+      ctl.target.copy(a.tgt).lerp(b.tgt, k);
+      cam.fov = a.fov + (b.fov - a.fov) * k;
+      cam.updateProjectionMatrix();
+    };
+
+    if (t < 4.5) {
+      // Gentle aerial orbit drift across the 139m fairgrounds
+      const k = t / 4.5;
+      const p0 = V(-94, 68, 40), p1 = V(-76, 58, 22);
+      cam.position.copy(p0).lerp(p1, ease(k));
+      ctl.target.copy(V(18, 2, -56));
+      cam.fov = 32;
+      cam.updateProjectionMatrix();
+      setXrayMode(false);
+      setHeadTurn(10);
+      $('stampK').textContent = SHOTS[0].kicker;
+      $('stampTitle').textContent = SHOTS[0].title;
+      Object.entries(LBL).forEach(([k2, v]) => { v.active = SHOTS[0].labels.includes(k2); });
+    } else if (t < 8.5) {
+      lerpShot(SHOTS[0], SHOTS[1], (t - 4.5) / 4.0);
+      setXrayMode(false);
+      setHeadTurn(10);
+      $('stampK').textContent = SHOTS[1].kicker;
+      $('stampTitle').textContent = SHOTS[1].title;
+      Object.entries(LBL).forEach(([k2, v]) => { v.active = SHOTS[1].labels.includes(k2); });
+    } else if (t < 15.0) {
+      // Da Vinci Skull close-up: smoothly turn the live 3D skull from 10° (ear-only) to 82° (crowd-facing fatal)!
+      const s2 = SHOTS[2];
+      const orbitAngle = ((t - 8.5) / 6.5) * 0.28;
+      const offset = s2.pos.clone().sub(ARRIVAL).applyAxisAngle(V(0, 1, 0), orbitAngle);
+      cam.position.copy(ARRIVAL).add(offset);
+      ctl.target.copy(s2.tgt);
+      cam.fov = s2.fov;
+      cam.updateProjectionMatrix();
+      setXrayMode(true);
+      const turnDeg = t < 10.5 ? 10 : 10 + 72 * ease((t - 10.5) / 3.8);
+      setHeadTurn(turnDeg);
+      $('stampK').textContent = s2.kicker;
+      $('stampTitle').textContent = turnDeg < 28 ? 'At 10°: bullet clears the skull by 6.1 mm' : 'Facing the crowd: the same path enters the cranium';
+      Object.entries(LBL).forEach(([k2, v]) => { v.active = k2 === 'margin' && turnDeg < 28; });
+    } else {
+      // Top-down Da Vinci Margin Plate!
+      const s3 = SHOTS[3];
+      cam.position.copy(s3.pos);
+      ctl.target.copy(s3.tgt);
+      cam.fov = s3.fov;
+      cam.updateProjectionMatrix();
+      setXrayMode(true);
+      const turnDeg = 10 + 35 * Math.sin(((t - 15.0) / 3.0) * Math.PI);
+      setHeadTurn(turnDeg);
+      $('stampK').textContent = s3.kicker;
+      $('stampTitle').textContent = s3.title;
+      Object.entries(LBL).forEach(([k2, v]) => { v.active = k2 === 'margin'; });
+    }
+  }
+
+  function resize() {
+    const r = vp.getBoundingClientRect();
+    const pr = Math.min(2, window.devicePixelRatio || 1);
+    renderer.setPixelRatio(pr);
+    renderer.setSize(r.width, r.height, false);
+    cam.aspect = r.width / r.height;
+    cam.updateProjectionMatrix();
+    wc.setSize(r.width, r.height, pr);
+  }
+  addEventListener('resize', resize);
+  resize();
+
+  function renderFrame(boilFrame = 0) {
+    if (!O) return;
+    const r = vp.getBoundingClientRect();
+    const H = r.height;
+    cam.near = Math.min(2.0, Math.max(0.03, cam.position.distanceTo(ctl.target) * 0.008));
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
+
+    O.shot.userData.near = 0.08;
+    O.shot.userData.update(cam, H, 2.8, 0.0032, 1.0);
+
+    const far = screenSize(cam, ARRIVAL, 1, H) > 0.035;
+    if (O.pinTrump && O.hd.visible === false) O.pinTrump.visible = far;
+    if (O.pinTrump) O.pinTrump.scale.setScalar(screenSize(cam, ARRIVAL, 6, H));
+    if (O.pinCrooks) O.pinCrooks.scale.setScalar(screenSize(cam, M, 6, H));
+
+    wc.render(scene, cam, { boilFrame });
+
+    // Project 3D editorial labels
+    const p = V();
+    Object.values(LBL).forEach(o => {
+      if (!o.active) { o.el.style.opacity = '0'; return; }
+      p.copy(o.p).project(cam);
+      const on = p.z < 1 && Math.abs(p.x) < 0.94 && Math.abs(p.y) < 0.92;
+      o.el.style.opacity = on ? '1' : '0';
+      if (on) {
+        o.el.style.transform = `translate(${((p.x + 1) * 0.5 * r.width).toFixed(1)}px, ${((1 - p.y) * 0.5 * r.height).toFixed(1)}px) translate(-50%, -125%)`;
+      }
+    });
+  }
+
+  // Wire UI
+  function bindSlider(id, valId, cb, fmt = v => v.toFixed(2)) {
+    const inp = $(id), out = $(valId);
+    inp.addEventListener('input', () => {
+      const v = parseFloat(inp.value);
+      out.textContent = fmt(v);
+      cb(v);
+      if (VIDEO_MODE || !playing) renderFrame(0);
+    });
+  }
+  bindSlider('uInk', 'vInk', v => { wc.uniforms.uInkWeight.value = v; });
+  bindSlider('uWash', 'vWash', v => { wc.uniforms.uWashAmt.value = v; });
+  bindSlider('uHatch', 'vHatch', v => { wc.uniforms.uHatchAmt.value = v; });
+  bindSlider('uPaper', 'vPaper', v => { wc.uniforms.uPaperAmt.value = v; });
+  bindSlider('uHead', 'vHead', v => { userOrbit = true; playing = false; setHeadTurn(v); }, v => Math.round(v) + '°');
+  $('uFrame').addEventListener('change', e => { wc.uniforms.uFrameBorder.value = e.target.checked ? 1.0 : 0.0; renderFrame(0); });
+
+  $('btnPlay').addEventListener('click', () => {
+    playing = !playing;
+    userOrbit = false;
+    $('btnPlay').textContent = playing ? 'Pause' : 'Play Reel';
+    lastNow = performance.now();
+  });
+  $('scrub').addEventListener('input', () => {
+    playing = false;
+    userOrbit = false;
+    $('btnPlay').textContent = 'Play Reel';
+    applyTimeline(parseFloat($('scrub').value));
+    renderFrame(Math.floor(curT * 10) % 4);
+  });
+  document.querySelectorAll('#director [data-shot]').forEach(b => {
+    b.addEventListener('click', () => {
+      playing = false;
+      userOrbit = true;
+      $('btnPlay').textContent = 'Play Reel';
+      applyShot(+b.dataset.shot);
+      renderFrame(0);
+    });
+  });
+  ctl.addEventListener('start', () => { playing = false; userOrbit = true; $('btnPlay').textContent = 'Play Reel'; });
+
+  window.__seek = function (t) {
+    playing = false;
+    userOrbit = false;
+    applyTimeline(t);
+    const boil = Math.floor(t * 10) % 4;
+    renderFrame(boil);
+    return t;
+  };
+  window.__shot = function (idx, headDeg) {
+    playing = false;
+    userOrbit = true;
+    applyShot(idx);
+    if (headDeg != null) setHeadTurn(headDeg);
+    renderFrame(0);
+    return idx;
+  };
+
+  function loop(now) {
+    const dt = Math.min(0.1, (now - lastNow) / 1000);
+    lastNow = now;
+    if (O) {
+      if (playing) {
+        curT = (curT + dt) % DURATION;
+        applyTimeline(curT);
+      } else if (userOrbit) {
+        ctl.update();
+      }
+      const boil = $('uBoil').checked ? (Math.floor((playing ? curT : now / 1000) * 10) % 4) : 0;
+      renderFrame(boil);
+    }
+    if (!VIDEO_MODE) requestAnimationFrame(loop);
+  }
+
+  window.__ready = Grounds.build({ world: scene, overlay: scene, shadows: 2048 }).then(o => {
+    O = o;
+    WatercolorPass.styleScene(scene, scene, O);
+    skyBg = scene.background;
+    // Track background fairgrounds meshes (excluding lights, Da Vinci skull, and bullet trajectory)
+    const keepInXray = new Set([O.hd, O.shot]);
+    bgObjects = scene.children.filter(c => !c.isLight && !keepInXray.has(c));
+    $('status').remove();
+
+    if (params.has('shot')) {
+      applyShot(parseInt(params.get('shot'), 10) || 0);
+      if (params.has('head')) setHeadTurn(parseFloat(params.get('head')));
+    } else if (params.has('t')) {
+      applyTimeline(parseFloat(params.get('t')));
+    } else {
+      applyShot(0);
+    }
+    const initBoil = Math.floor(curT * 10) % 4;
+    renderFrame(initBoil);
+    if (VIDEO_MODE) {
+      requestAnimationFrame(() => renderFrame(initBoil));
+    } else {
+      requestAnimationFrame(loop);
+    }
+    return true;
+  }).catch(e => {
+    console.error(e);
+    $('status').textContent = 'Error loading 3D model: ' + e.message;
+  });
+})();
+</script>
+</body>
+</html>

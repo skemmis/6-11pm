@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Bump — Watercolor Motion Plate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --paper: #f4efe4;
+  --paper-edge: #e8decb;
+  --night-wash: #141a24;
+  --ink: #26201b;
+  --ink-soft: #685e53;
+  --ink-hairline: rgba(38, 32, 27, 0.22);
+  --vermilion: #b83422;
+  --prussian: #1e6091;
+  --verdigris: #3a7563;
+  --paynes: #3c4b5e;
+  --ochre: #c48f3f;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--night-wash);
+  font-family: var(--font-serif);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+}
+
+body.video-mode {
+  background: var(--paper);
+}
+
+#viewport {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+}
+
+body.video-mode #viewport {
+  width: 100vw;
+  height: 100vh;
+  box-shadow: none;
+}
+
+#stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+}
+
+#paperCanvas { z-index: 1; }
+#vignetteLayer {
+  z-index: 2;
+  mix-blend-mode: multiply;
+}
+#vignetteImg {
+  position: absolute;
+  right: 74px;
+  top: 42px;
+  width: 560px;
+  height: auto;
+  opacity: 0;
+  transform-origin: 65% 50%;
+  filter: saturate(0.95) contrast(1.03);
+}
+#washCanvas {
+  z-index: 3;
+  mix-blend-mode: multiply;
+}
+#inkSvg {
+  z-index: 4;
+  overflow: visible;
+}
+
+/* Subtle painted deckle vignette over the paper edges */
+#edgeVignette {
+  z-index: 5;
+  background:
+    radial-gradient(ellipse 92% 90% at 50% 48%, rgba(244, 239, 228, 0) 64%, rgba(214, 200, 174, 0.34) 100%);
+  mix-blend-mode: multiply;
+}
+
+/* Plate Header & Telemetry (normal flow so title/subtitle/telemetry never collide) */
+#hud {
+  z-index: 6;
+}
+#headerBlock {
+  position: absolute;
+  left: 120px;
+  top: 52px;
+  width: 1180px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.plate-kicker {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.plate-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 47px;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.plate-sub {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 25px;
+  line-height: 1.25;
+  color: var(--ink-soft);
+}
+
+#telemetry {
+  margin-top: 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 28px;
+}
+#telemetry .pct {
+  font-family: var(--font-serif);
+  font-size: 58px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--vermilion);
+}
+#telemetry .delta {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+#telemetry .clock {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+
+#sourceStamp {
+  position: absolute;
+  left: 122px;
+  bottom: 42px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 19px;
+  color: rgba(104, 94, 83, 0.78);
+}
+
+/* Director Preview Bar — completely absent in ?mode=video */
+#director {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: rgba(244, 239, 228, 0.94);
+  border: 1px solid rgba(38, 32, 27, 0.22);
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink);
+  transition: opacity 0.25s ease;
+}
+body.video-mode #director { display: none !important; }
+#director button {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 5px 10px;
+  border: 1px solid rgba(38, 32, 27, 0.24);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+#director button:hover { background: rgba(38, 32, 27, 0.08); }
+#director button.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+#director input[type="range"] {
+  width: 240px;
+  accent-color: var(--vermilion);
+}
+#director label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+#timeRead { min-width: 78px; text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <canvas id="paperCanvas" class="layer" width="1920" height="1080"></canvas>
+    <div id="vignetteLayer" class="layer">
+      <img id="vignetteImg" src="vignette-bleachers.png" alt="">
+    </div>
+    <canvas id="washCanvas" class="layer" width="1920" height="1080"></canvas>
+    <svg id="inkSvg" class="layer" viewBox="0 0 1920 1080" width="1920" height="1080">
+      <defs>
+        <!-- Subtle organic fountain-pen paper-tooth roughness (userSpaceOnUse so vertical/horizontal lines never clip to 0 width) -->
+        <filter id="ink-tooth" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="11" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.25" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="ink-soft" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.75" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </defs>
+      <g id="gAct1"></g>
+      <g id="gAct2"></g>
+    </svg>
+    <div id="edgeVignette" class="layer"></div>
+    <div id="hud" class="layer">
+      <div id="headerBlock">
+        <div class="plate-kicker" id="kicker">Plate IV · Polymarket 2024 Presidential Market</div>
+        <h1 class="plate-title" id="title">The shooting lifted Trump’s odds 10 points in five hours</h1>
+        <p class="plate-sub" id="sub">“Trump wins” price, July 13–14, Eastern time</p>
+        <div id="telemetry">
+          <span class="pct" id="telPct">59.5%</span>
+          <span class="delta" id="telDelta">before the shot</span>
+          <span class="clock" id="telClock">6:11 p.m. · July 13</span>
+        </div>
+      </div>
+      <div id="sourceStamp">Source: Polymarket minute-by-minute market history, smoothed over 15 minutes (stopped at each event).</div>
+    </div>
+  </div>
+</div>
+
+<div id="director">
+  <button id="btnPlay" type="button">Pause</button>
+  <input id="scrub" type="range" min="0" max="16" step="0.02" value="0">
+  <span id="timeRead">0.00 / 16.0s</span>
+  <button data-jump="2.5" type="button">1. Wait</button>
+  <button data-jump="7.8" type="button">2. +10 pts</button>
+  <button data-jump="15.2" type="button">3. Compare</button>
+  <label><input id="boilChk" type="checkbox" checked>Boil</label>
+</div>
+
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const VIDEO_MODE = params.get('mode') === 'video';
+  if (VIDEO_MODE) document.body.classList.add('video-mode');
+
+  const DURATION = 16.0;
+  const W = 1920, H = 1080;
+
+  window.__meta = {
+    id: '04-the-bump',
+    title: 'The Bump',
+    duration: DURATION,
+    fps: 30,
+    width: W,
+    height: H,
+    beats: [
+      { t: 0.0, label: 'Axes & 6:11 p.m. mark' },
+      { t: 2.5, label: '25 minutes of waiting' },
+      { t: 7.8, label: '+10 pts in 5 hours' },
+      { t: 10.0, label: 'Aligned comparison: Butler' },
+      { t: 12.6, label: 'The debate spike' },
+      { t: 15.2, label: 'Biden exits — final tableau' }
+    ]
+  };
+
+  // Responsive 1920x1080 stage scaling
+  const stageEl = document.getElementById('stage');
+  const vpEl = document.getElementById('viewport');
+  function fitStage() {
+    const r = vpEl.getBoundingClientRect();
+    stageEl.style.transform = `scale(${r.width / W})`;
+  }
+  addEventListener('resize', fitStage);
+  fitStage();
+
+  // Deterministic math & value noise (so every frame at time t is 100% reproducible)
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+  const easeInOutCubic = t => {
+    t = clamp(t);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+  const smoothstep = (a, b, x) => {
+    const t = clamp((x - a) / (b - a));
+    return t * t * (3 - 2 * t);
+  };
+
+  function hash2(ix, iy, seed = 1337) {
+    let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041);
+    n = (n ^ (n >>> 13)) * 1274126177;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+  }
+  function vnoise(x, y, seed = 1337) {
+    const ix = Math.floor(x), iy = Math.floor(y);
+    const fx = x - ix, fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const a = hash2(ix, iy, seed), b = hash2(ix + 1, iy, seed);
+    const c = hash2(ix, iy + 1, seed), d = hash2(ix + 1, iy + 1, seed);
+    return lerp(lerp(a, b, ux), lerp(c, d, ux), uy);
+  }
+  function fbm(x, y, seed = 1337, oct = 4) {
+    let v = 0, amp = 0.5, freq = 1, norm = 0;
+    for (let i = 0; i < oct; i++) {
+      v += amp * vnoise(x * freq, y * freq, seed + i * 71);
+      norm += amp;
+      amp *= 0.5;
+      freq *= 2.04;
+    }
+    return v / norm;
+  }
+
+  // ---- 1. Procedural 300gsm Cold-Press Cotton Paper (4 frames for 10fps boil) ----
+  const paperCanvas = document.getElementById('paperCanvas');
+  const paperCtx = paperCanvas.getContext('2d');
+  const PAPER_FRAMES = [];
+  const PAPER_TILE = 512;
+
+  function buildPaperFrames() {
+    for (let f = 0; f < 4; f++) {
+      const c = document.createElement('canvas');
+      c.width = PAPER_TILE;
+      c.height = PAPER_TILE;
+      const ctx = c.getContext('2d');
+      const img = ctx.createImageData(PAPER_TILE, PAPER_TILE);
+      const d = img.data;
+      const ox = f * 19.3, oy = f * 31.7;
+      for (let y = 0; y < PAPER_TILE; y++) {
+        for (let x = 0; x < PAPER_TILE; x++) {
+          // Cold-press cotton tooth + subtle warm rag mottling
+          const tooth = vnoise((x + ox) * 0.24, (y + oy) * 0.24, 101 + f * 3);
+          const fiberH = vnoise((x + ox) * 0.07, (y + oy) * 0.35, 303 + f * 5);
+          const mottle = fbm((x + ox) * 0.015, (y + oy) * 0.015, 707, 3);
+          const fine = hash2(x + f * 17, y + f * 29, 911);
+          const g = (tooth - 0.5) * 11 + (fiberH - 0.5) * 6 + (mottle - 0.5) * 13 + (fine - 0.5) * 5;
+          const idx = (y * PAPER_TILE + x) * 4;
+          d[idx]     = clamp(Math.round(244 + g), 0, 255);
+          d[idx + 1] = clamp(Math.round(239 + g * 0.96), 0, 255);
+          d[idx + 2] = clamp(Math.round(228 + g * 0.90), 0, 255);
+          d[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      PAPER_FRAMES.push(c);
+    }
+  }
+  buildPaperFrames();
+
+  let lastPaperIdx = -1;
+  function renderPaper(frameIdx) {
+    if (frameIdx === lastPaperIdx) return;
+    lastPaperIdx = frameIdx;
+    const pat = paperCtx.createPattern(PAPER_FRAMES[frameIdx], 'repeat');
+    paperCtx.fillStyle = pat;
+    paperCtx.fillRect(0, 0, W, H);
+  }
+
+  // ---- 2. Reusable Watercolor Wash Painter (multi-glaze + granulation + wet-edge pooling) ----
+  // Generates a cached high-craft watercolor wash canvas for a curve so runtime animation is silky 60fps!
+  function bakeWatercolorBand({ pts, xMap, yMap, depthFn, palette, seed, yClampMax = 960 }) {
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d');
+
+    // Resample points at ~6px intervals for smooth organic edges
+    const sampled = [];
+    for (let i = 0; i < pts.length; i++) {
+      const px = xMap(pts[i][0]), py = yMap(pts[i][1]);
+      if (!sampled.length || px - sampled[sampled.length - 1].x >= 5 || i === pts.length - 1) {
+        sampled.push({ x: px, y: py, rawX: pts[i][0], rawY: pts[i][1] });
+      }
+    }
+    if (sampled.length < 2) return c;
+
+    // Helper: trace an organic feathered polygon hanging below the data curve
+    function traceWashPath(depthScale, jitterAmp, phaseSeed, topOffset = 0) {
+      ctx.beginPath();
+      sampled.forEach((p, i) => {
+        const ty = p.y + topOffset + (vnoise(p.x * 0.035, phaseSeed, seed) - 0.5) * 2.2;
+        if (i === 0) ctx.moveTo(p.x, ty);
+        else ctx.lineTo(p.x, ty);
+      });
+      // Soft slightly irregular right edge
+      const last = sampled[sampled.length - 1];
+      const baseDepthLast = depthFn(last) * depthScale;
+      const stepsR = 10;
+      for (let s = 1; s <= stepsR; s++) {
+        const f = s / stepsR;
+        const rx = last.x + (vnoise(f * 5, phaseSeed + 12, seed) - 0.5) * 14 * Math.sin(f * Math.PI);
+        const ry = Math.min(yClampMax, last.y + baseDepthLast * f);
+        ctx.lineTo(rx, ry);
+      }
+      // Undulating wet-edge skirt returning right-to-left
+      for (let i = sampled.length - 1; i >= 0; i--) {
+        const p = sampled[i];
+        const n1 = fbm(p.x * 0.0045, phaseSeed * 0.7, seed + 19, 4);
+        const n2 = vnoise(p.x * 0.022, phaseSeed * 1.9, seed + 53);
+        const d = depthFn(p) * depthScale * (0.58 + n1 * 0.78) + (n2 - 0.5) * jitterAmp;
+        const by = Math.min(yClampMax, p.y + Math.max(14, d));
+        ctx.lineTo(p.x, by);
+      }
+      ctx.closePath();
+    }
+
+    // Pass 1: Wide dilute outer wash (warm bloom)
+    ctx.save();
+    ctx.filter = 'blur(9px)';
+    traceWashPath(1.18, 28, 1.1, 2);
+    const g1 = ctx.createLinearGradient(0, 320, 0, 920);
+    g1.addColorStop(0, palette.lightTop);
+    g1.addColorStop(0.55, palette.lightMid);
+    g1.addColorStop(1, palette.lightBot);
+    ctx.fillStyle = g1;
+    ctx.fill();
+    ctx.restore();
+
+    // Pass 2: Primary saturated pigment wash
+    ctx.save();
+    ctx.filter = 'blur(3.5px)';
+    traceWashPath(0.95, 22, 4.3, 1);
+    const g2 = ctx.createLinearGradient(0, 300, 0, 880);
+    g2.addColorStop(0, palette.midTop);
+    g2.addColorStop(0.55, palette.midMid);
+    g2.addColorStop(1, palette.midBot);
+    ctx.fillStyle = g2;
+    ctx.fill();
+    ctx.restore();
+
+    // Pass 3: Secondary warm-shift pigment bloom (gives Schaller dual-pigment alizarin + burnt sienna richness!)
+    if (palette.bloom) {
+      ctx.save();
+      ctx.filter = 'blur(6px)';
+      traceWashPath(0.76, 36, 9.7, 3);
+      ctx.fillStyle = palette.bloom;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Pass 4: Rich pigment pooling immediately below the top ink ridge (wet capillary edge)
+    ctx.save();
+    ctx.filter = 'blur(1.8px)';
+    traceWashPath(0.22, 10, 14.2, 0.5);
+    ctx.fillStyle = palette.ridge;
+    ctx.fill();
+    ctx.restore();
+
+    // Pass 5: Subtle dried backrun cauliflower edge along bottom skirt
+    ctx.save();
+    ctx.filter = 'blur(1.2px)';
+    traceWashPath(0.95, 22, 4.3, 1);
+    ctx.strokeStyle = palette.edgeRim;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+    ctx.restore();
+
+    // Pass 6: Pigment granulation & watercolor cloud mottling (modulate alpha directly on pixels)
+    // Clip to bounding box of wash for fast per-pixel granulation
+    let minX = W, maxX = 0, minY = H, maxY = 0;
+    sampled.forEach(p => {
+      minX = Math.min(minX, p.x - 24);
+      maxX = Math.max(maxX, p.x + 24);
+      minY = Math.min(minY, p.y - 16);
+      maxY = Math.max(maxY, Math.min(yClampMax + 20, p.y + depthFn(p) * 1.45 + 30));
+    });
+    minX = Math.max(0, Math.floor(minX));
+    maxX = Math.min(W, Math.ceil(maxX));
+    minY = Math.max(0, Math.floor(minY));
+    maxY = Math.min(H, Math.ceil(maxY));
+    const bw = maxX - minX, bh = maxY - minY;
+    if (bw > 0 && bh > 0) {
+      const id = ctx.getImageData(minX, minY, bw, bh);
+      const data = id.data;
+      for (let y = 0; y < bh; y++) {
+        const wy = y + minY;
+        for (let x = 0; x < bw; x++) {
+          const idx = (y * bw + x) * 4;
+          const a = data[idx + 3];
+          if (a === 0) continue;
+          const wx = x + minX;
+          // Macro wet-in-wet blooms + fine cold-press paper-valley granulation
+          const cloud = fbm(wx * 0.0085, wy * 0.0085, seed + 211, 3);
+          const grain = vnoise(wx * 0.21, wy * 0.21, seed + 409);
+          // Enhance organic pooling & let cotton paper breathe through highlights
+          const mod = clamp(0.62 + cloud * 0.62 + (grain - 0.5) * 0.28, 0.22, 1.18);
+          data[idx + 3] = clamp(Math.round(a * mod), 0, 255);
+          // Slight warm-to-cool shift inside dense pools
+          if (cloud > 0.58) {
+            const k = (cloud - 0.58) * 0.42;
+            data[idx]     = clamp(Math.round(data[idx] * (1 - k * 0.18)), 0, 255);
+            data[idx + 1] = clamp(Math.round(data[idx + 1] * (1 - k * 0.30)), 0, 255);
+            data[idx + 2] = clamp(Math.round(data[idx + 2] * (1 - k * 0.24)), 0, 255);
+          }
+        }
+      }
+      ctx.putImageData(id, minX, minY);
+    }
+
+    return c;
+  }
+
+  // ---- 3. SVG Helpers ----
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs = {}, parent = null) {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function smoothPathD(pts, xMap, yMap) {
+    if (!pts.length) return '';
+    // Subsample gently for graceful hand-inked flow while preserving every spike
+    const out = [];
+    for (let i = 0; i < pts.length; i++) {
+      const x = xMap(pts[i][0]), y = yMap(pts[i][1]);
+      if (!out.length || Math.hypot(x - out[out.length - 1][0], y - out[out.length - 1][1]) >= 2.2 || i === pts.length - 1) {
+        out.push([x, y]);
+      }
+    }
+    let d = `M${out[0][0].toFixed(1)},${out[0][1].toFixed(1)}`;
+    for (let i = 1; i < out.length - 1; i++) {
+      const mx = (out[i][0] + out[i + 1][0]) * 0.5;
+      const my = (out[i][1] + out[i + 1][1]) * 0.5;
+      d += ` Q${out[i][0].toFixed(1)},${out[i][1].toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)}`;
+    }
+    const last = out[out.length - 1];
+    d += ` L${last[0].toFixed(1)},${last[1].toFixed(1)}`;
+    return d;
+  }
+
+  // ---- 4. Load Real Polymarket Data & Build Both Acts ----
+  const washCanvas = document.getElementById('washCanvas');
+  const washCtx = washCanvas.getContext('2d');
+  const vigImg = document.getElementById('vignetteImg');
+
+  let state = null;
+
+  async function init() {
+    const D = await (await fetch('data.json')).json();
+    const ETOFF = -4 * 3600;
+    function clockFromMin(m) {
+      const d = new Date((D.shot_utc + m * 60 + ETOFF) * 1000);
+      let h = d.getUTCHours(), mi = d.getUTCMinutes();
+      const ap = h >= 12 ? 'p.m.' : 'a.m.';
+      h = h % 12 || 12;
+      return { t: `${h}:${String(mi).padStart(2, '0')} ${ap}`, day: d.getUTCDate() === 13 ? 'July 13' : 'July 14' };
+    }
+
+    // ---- ACT I GEOMETRY: July 13 evening minute-by-minute (trimmed cleanly to Noon -> 10 a.m.) ----
+    const dayPts = D.day.filter(d => d[0] >= -371 && d[0] <= 960);
+    const M1 = { l: 176, r: 150, t: 386, b: 144 };
+    const x1 = v => M1.l + ((v - (-371)) / (960 - (-371))) * (W - M1.l - M1.r);
+    const y1 = v => (H - M1.b) - ((v - 54) / (75 - 54)) * (H - M1.b - M1.t);
+
+    // Bake Act I Alizarin-Crimson & Burnt-Sienna watercolor wash
+    const washAct1 = bakeWatercolorBand({
+      pts: dayPts,
+      xMap: x1,
+      yMap: y1,
+      depthFn: p => p.rawX < 18 ? 72 : 120 + Math.max(0, p.rawY - 59.5) * 21,
+      palette: {
+        lightTop: 'rgba(214, 118, 84, 0.24)',
+        lightMid: 'rgba(196, 86, 62, 0.16)',
+        lightBot: 'rgba(218, 152, 112, 0.02)',
+        midTop:   'rgba(184, 52, 34, 0.44)',
+        midMid:   'rgba(194, 78, 48, 0.30)',
+        midBot:   'rgba(214, 134, 88, 0.04)',
+        bloom:    'rgba(198, 108, 46, 0.22)',
+        ridge:    'rgba(148, 30, 22, 0.42)',
+        edgeRim:  'rgba(142, 42, 30, 0.20)'
+      },
+      seed: 42,
+      yClampMax: H - M1.b - 6
+    });
+
+    // Build Act I SVG ink layer
+    const g1 = document.getElementById('gAct1');
+    const g1Axes = el('g', { filter: 'url(#ink-tooth)' }, g1);
+    // Y-axis & X-axis in iron-gall sepia ink
+    el('line', { x1: M1.l, y1: M1.t, x2: M1.l, y2: H - M1.b, stroke: '#26201b', 'stroke-width': 2.0, 'stroke-linecap': 'round' }, g1Axes);
+    el('line', { x1: M1.l, y1: H - M1.b, x2: W - M1.r, y2: H - M1.b, stroke: '#26201b', 'stroke-width': 2.0, 'stroke-linecap': 'round' }, g1Axes);
+
+    // Y ticks (55, 60, 65, 70, 75%)
+    [55, 60, 65, 70, 75].forEach(v => {
+      const yy = y1(v);
+      el('line', { x1: M1.l - 12, y1: yy, x2: M1.l, y2: yy, stroke: '#26201b', 'stroke-width': 1.7 }, g1Axes);
+      // Very faint dry-ink reference hairlines
+      el('line', { x1: M1.l + 4, y1: yy, x2: W - M1.r, y2: yy, stroke: 'rgba(38,32,27,0.09)', 'stroke-width': 1.1 }, g1Axes);
+      const tx = el('text', { x: M1.l - 22, y: yy + 8, 'text-anchor': 'end', fill: '#3d342c', 'font-size': 25, 'font-family': 'Newsreader, Georgia, serif' }, g1);
+      tx.textContent = v + '%';
+    });
+
+    // X ticks
+    const ticks1 = [[-371, 'Noon'], [-191, '3 p.m.'], [-11, '6 p.m.'], [169, '9 p.m.'], [349, 'Midnight'], [529, '3 a.m.'], [709, '6 a.m.'], [889, '9 a.m.']];
+    ticks1.forEach(([v, lab]) => {
+      const xx = x1(v);
+      el('line', { x1: xx, y1: H - M1.b, x2: xx, y2: H - M1.b + 12, stroke: '#26201b', 'stroke-width': 1.6 }, g1Axes);
+      const tx = el('text', { x: xx, y: H - M1.b + 42, 'text-anchor': 'middle', fill: '#5c5247', 'font-size': 24, 'font-family': 'Newsreader, Georgia, serif' }, g1);
+      tx.textContent = lab;
+    });
+
+    // Dashed vertical 6:11 p.m. shot line
+    const xShot = x1(0);
+    el('line', {
+      x1: xShot, y1: M1.t - 10, x2: xShot, y2: H - M1.b,
+      stroke: '#26201b', 'stroke-width': 2.0, 'stroke-dasharray': '9 7', filter: 'url(#ink-tooth)'
+    }, g1);
+    const shotLbl1 = el('text', {
+      x: xShot - 14, y: M1.t + 16, 'text-anchor': 'end',
+      fill: '#b83422', 'font-size': 26, 'font-weight': 500, 'font-family': 'Newsreader, Georgia, serif'
+    }, g1);
+    shotLbl1.textContent = 'First shot · 6:11 p.m.';
+
+    // Main Act I iron-gall data stroke (clipped smoothly by x via clipPath)
+    const clip1 = el('clipPath', { id: 'clipAct1' }, g1);
+    const clipRect1 = el('rect', { x: M1.l - 10, y: 0, width: 0, height: H }, clip1);
+    const path1D = smoothPathD(dayPts, x1, y1);
+    // Underlying slightly wider warm sepia ink bleed
+    el('path', {
+      d: path1D, fill: 'none', stroke: 'rgba(130, 32, 22, 0.28)', 'stroke-width': 7.5,
+      'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'clip-path': 'url(#clipAct1)', filter: 'url(#ink-soft)'
+    }, g1);
+    // Crisp primary iron-gall sepia ink line
+    el('path', {
+      d: path1D, fill: 'none', stroke: '#2c1e18', 'stroke-width': 3.6,
+      'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'clip-path': 'url(#clipAct1)', filter: 'url(#ink-tooth)'
+    }, g1);
+
+    // Live pen-tip ink dot
+    const penDot1 = el('circle', { cx: x1(-371), cy: y1(59.5), r: 6.5, fill: '#b83422', stroke: '#f4efe4', 'stroke-width': 2.2 }, g1);
+
+    // Callout 1: "25 minutes of waiting"
+    const gWait = el('g', { opacity: 0 }, g1);
+    const wx = x1(16), wy = y1(59.5);
+    el('path', {
+      d: `M${wx + 6},${wy + 12} Q${wx + 32},${wy + 54} ${wx + 76},${wy + 62}`,
+      fill: 'none', stroke: '#4d4339', 'stroke-width': 1.8, filter: 'url(#ink-tooth)'
+    }, gWait);
+    const waitTx = el('text', { x: wx + 86, y: wy + 69, fill: '#4d4339', 'font-size': 25, 'font-style': 'italic', 'font-family': 'Newsreader, Georgia, serif' }, gWait);
+    waitTx.textContent = '25 minutes of waiting for news, then the climb';
+
+    // Callout 2: Curved calligraphic arrow "+10 pts in 5 hours" floating cleanly above the climb
+    const gClimb = el('g', { opacity: 0 }, g1);
+    const ax0 = x1(34), ay0 = y1(67.2), ax1 = x1(296), ay1 = y1(72.0);
+    el('path', {
+      d: `M${ax0},${ay0} Q${(ax0 + ax1) * 0.45},${ay1 - 44} ${ax1 - 10},${ay1}`,
+      fill: 'none', stroke: '#26201b', 'stroke-width': 2.1, 'stroke-linecap': 'round', filter: 'url(#ink-tooth)'
+    }, gClimb);
+    el('path', {
+      d: `M${ax1 - 24},${ay1 - 12} L${ax1 - 8},${ay1 + 1} L${ax1 - 26},${ay1 + 10}`,
+      fill: 'none', stroke: '#26201b', 'stroke-width': 2.1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+    }, gClimb);
+    const climbTx = el('text', {
+      x: (ax0 + ax1) * 0.47, y: ay1 - 38, 'text-anchor': 'middle',
+      fill: '#26201b', 'font-size': 31, 'font-style': 'italic', 'font-weight': 500, 'font-family': 'Newsreader, Georgia, serif'
+    }, gClimb);
+    climbTx.textContent = '+10 pts in 5 hours';
+
+    // Key endpoint stamps: 59.5% at shot, 69.5% at +5h
+    const stamp59 = el('text', { x: xShot - 16, y: y1(59.5) - 18, 'text-anchor': 'end', fill: '#26201b', 'font-size': 27, 'font-family': 'Newsreader, Georgia, serif', opacity: 0 }, g1);
+    stamp59.textContent = '59.5%';
+    const stamp69 = el('text', { x: x1(300) + 18, y: y1(69.5) - 18, 'text-anchor': 'start', fill: '#b83422', 'font-size': 30, 'font-weight': 500, 'font-family': 'Newsreader, Georgia, serif', opacity: 0 }, g1);
+    stamp69.textContent = '69.5%';
+    const dot5h = el('circle', { cx: x1(300), cy: y1(69.5), r: 6.5, fill: '#b83422', stroke: '#f4efe4', 'stroke-width': 2.2, opacity: 0 }, g1);
+
+    // ---- ACT II GEOMETRY: Three Events Aligned (-3h to +30h, -6 to +14 pts) ----
+    const M2 = { l: 176, r: 230, t: 318, b: 144 };
+    const x2 = v => M2.l + ((v - (-3)) / (30 - (-3))) * (W - M2.l - M2.r);
+    const y2 = v => (H - M2.b) - ((v - (-6)) / (14 - (-6))) * (H - M2.b - M2.t);
+
+    const ptsButler = D.aligned.butler.pts;
+    const ptsDebate = D.aligned.debate.pts;
+    const ptsExit   = D.aligned.exit.pts;
+
+    const washButler2 = bakeWatercolorBand({
+      pts: ptsButler, xMap: x2, yMap: y2,
+      depthFn: p => p.rawX < 0 ? 28 : 42 + Math.max(0, p.rawY) * 14,
+      palette: {
+        lightTop: 'rgba(214, 118, 84, 0.24)', lightMid: 'rgba(196, 86, 62, 0.16)', lightBot: 'rgba(218, 152, 112, 0.02)',
+        midTop:   'rgba(184, 52, 34, 0.44)',  midMid:   'rgba(194, 78, 48, 0.28)', midBot:   'rgba(214, 134, 88, 0.03)',
+        bloom:    'rgba(198, 108, 46, 0.20)', ridge:    'rgba(148, 30, 22, 0.38)', edgeRim:  'rgba(142, 42, 30, 0.18)'
+      },
+      seed: 108, yClampMax: y2(-0.2)
+    });
+
+    const washDebate2 = bakeWatercolorBand({
+      pts: ptsDebate, xMap: x2, yMap: y2,
+      depthFn: p => 26 + Math.max(0, p.rawY) * 9,
+      palette: {
+        lightTop: 'rgba(98, 115, 135, 0.20)', lightMid: 'rgba(72, 88, 108, 0.12)', lightBot: 'rgba(98, 115, 135, 0.02)',
+        midTop:   'rgba(60, 75, 94, 0.34)',   midMid:   'rgba(82, 98, 118, 0.20)', midBot:   'rgba(110, 124, 140, 0.03)',
+        bloom:    null,                       ridge:    'rgba(45, 58, 74, 0.32)',  edgeRim:  'rgba(54, 68, 86, 0.16)'
+      },
+      seed: 214, yClampMax: y2(-1.4)
+    });
+
+    const washExit2 = bakeWatercolorBand({
+      pts: ptsExit, xMap: x2, yMap: y2,
+      depthFn: p => 28 + Math.abs(p.rawY) * 8,
+      palette: {
+        lightTop: 'rgba(91, 150, 132, 0.20)', lightMid: 'rgba(72, 128, 112, 0.13)', lightBot: 'rgba(91, 150, 132, 0.02)',
+        midTop:   'rgba(58, 117, 99, 0.32)',  midMid:   'rgba(78, 134, 116, 0.19)', midBot:   'rgba(112, 162, 145, 0.03)',
+        bloom:    null,                       ridge:    'rgba(42, 92, 76, 0.28)',   edgeRim:  'rgba(48, 98, 82, 0.16)'
+      },
+      seed: 319, yClampMax: H - M2.b - 4
+    });
+
+    // Build Act II SVG
+    const g2 = document.getElementById('gAct2');
+    g2.setAttribute('opacity', '0');
+    const g2Axes = el('g', { filter: 'url(#ink-tooth)' }, g2);
+    el('line', { x1: M2.l, y1: M2.t, x2: M2.l, y2: H - M2.b, stroke: '#26201b', 'stroke-width': 2.0, 'stroke-linecap': 'round' }, g2Axes);
+    el('line', { x1: M2.l, y1: H - M2.b, x2: W - M2.r, y2: H - M2.b, stroke: '#26201b', 'stroke-width': 2.0, 'stroke-linecap': 'round' }, g2Axes);
+    // Zero reference line
+    el('line', { x1: M2.l, y1: y2(0), x2: W - M2.r, y2: y2(0), stroke: 'rgba(38,32,27,0.34)', 'stroke-width': 1.5 }, g2Axes);
+
+    [-4, 0, 4, 8, 12].forEach(v => {
+      const yy = y2(v);
+      el('line', { x1: M2.l - 12, y1: yy, x2: M2.l, y2: yy, stroke: '#26201b', 'stroke-width': 1.6 }, g2Axes);
+      if (v !== 0) el('line', { x1: M2.l + 4, y1: yy, x2: W - M2.r, y2: yy, stroke: 'rgba(38,32,27,0.08)', 'stroke-width': 1.0 }, g2Axes);
+      const tx = el('text', { x: M2.l - 22, y: yy + 8, 'text-anchor': 'end', fill: '#3d342c', 'font-size': 25, 'font-family': 'Newsreader, Georgia, serif' }, g2);
+      tx.textContent = v === 0 ? '0' : (v > 0 ? '+' + v + ' pts' : '−' + Math.abs(v) + ' pts');
+    });
+
+    [0, 6, 12, 18, 24, 30].forEach(v => {
+      const xx = x2(v);
+      el('line', { x1: xx, y1: H - M2.b, x2: xx, y2: H - M2.b + 12, stroke: '#26201b', 'stroke-width': 1.6 }, g2Axes);
+      const tx = el('text', { x: xx, y: H - M2.b + 42, 'text-anchor': 'middle', fill: '#5c5247', 'font-size': 24, 'font-family': 'Newsreader, Georgia, serif' }, g2);
+      tx.textContent = v === 0 ? 'Event' : v + ' hours';
+    });
+
+    // Dashed vertical Event line
+    el('line', { x1: x2(0), y1: M2.t - 10, x2: x2(0), y2: H - M2.b, stroke: '#26201b', 'stroke-width': 1.9, 'stroke-dasharray': '8 7', filter: 'url(#ink-tooth)' }, g2);
+
+    // Three animated series clips
+    const mkClip = id => {
+      const cp = el('clipPath', { id }, g2);
+      return el('rect', { x: M2.l - 10, y: 0, width: 0, height: H }, cp);
+    };
+    const clipB2 = mkClip('clipB2'), clipD2 = mkClip('clipD2'), clipE2 = mkClip('clipE2');
+
+    // Biden exits line (Verdigris)
+    el('path', {
+      d: smoothPathD(ptsExit, x2, y2), fill: 'none', stroke: '#3a7563', 'stroke-width': 3.0,
+      'stroke-dasharray': '8 5', 'stroke-linecap': 'round', 'clip-path': 'url(#clipE2)', filter: 'url(#ink-tooth)'
+    }, g2);
+    // Debate line (Payne's Grey)
+    el('path', {
+      d: smoothPathD(ptsDebate, x2, y2), fill: 'none', stroke: '#3c4b5e', 'stroke-width': 3.1,
+      'stroke-linecap': 'round', 'clip-path': 'url(#clipD2)', filter: 'url(#ink-tooth)'
+    }, g2);
+    // Butler line (Alizarin bleed + iron-gall ink)
+    const pB2 = smoothPathD(ptsButler, x2, y2);
+    el('path', { d: pB2, fill: 'none', stroke: 'rgba(184, 52, 34, 0.30)', 'stroke-width': 7.2, 'stroke-linecap': 'round', 'clip-path': 'url(#clipB2)', filter: 'url(#ink-soft)' }, g2);
+    el('path', { d: pB2, fill: 'none', stroke: '#2c1e18', 'stroke-width': 3.8, 'stroke-linecap': 'round', 'clip-path': 'url(#clipB2)', filter: 'url(#ink-tooth)' }, g2);
+
+    // Right-end series labels
+    const lastB = ptsButler[ptsButler.length - 1], lastD = ptsDebate[ptsDebate.length - 1], lastE = ptsExit[ptsExit.length - 1];
+    const lblB2 = el('text', { x: W - M2.r + 18, y: y2(lastB[1]) + 8, fill: '#b83422', 'font-size': 31, 'font-weight': 500, 'font-family': 'Newsreader, Georgia, serif', opacity: 0 }, g2);
+    lblB2.textContent = 'Butler (+10 pts)';
+    const lblD2 = el('text', { x: W - M2.r + 18, y: y2(lastD[1]) + 8, fill: '#3c4b5e', 'font-size': 28, 'font-family': 'Newsreader, Georgia, serif', opacity: 0 }, g2);
+    lblD2.textContent = 'Debate';
+    const lblE2 = el('text', { x: W - M2.r + 18, y: y2(lastE[1]) + 8, fill: '#3a7563', 'font-size': 28, 'font-family': 'Newsreader, Georgia, serif', opacity: 0 }, g2);
+    lblE2.textContent = 'Biden exits';
+
+    // Callout: "The debate spike"
+    const gDebNote = el('g', { opacity: 0 }, g2);
+    const dpx = x2(1.07), dpy = y2(6.5);
+    el('path', { d: `M${dpx + 8},${dpy + 4} Q${dpx + 42},${dpy + 28} ${dpx + 78},${dpy + 30}`, fill: 'none', stroke: '#3c4b5e', 'stroke-width': 1.8, filter: 'url(#ink-tooth)' }, gDebNote);
+    const debTx = el('text', { x: dpx + 86, y: dpy + 38, fill: '#3c4b5e', 'font-size': 26, 'font-style': 'italic', 'font-family': 'Newsreader, Georgia, serif' }, gDebNote);
+    debTx.textContent = 'Debate spike fades by morning';
+
+    state = {
+      D, dayPts, clockFromMin,
+      M1, x1, y1, washAct1, clipRect1, penDot1, gWait, gClimb, stamp59, stamp69, dot5h,
+      M2, x2, y2, washButler2, washDebate2, washExit2, clipB2, clipD2, clipE2, lblB2, lblD2, lblE2, gDebNote,
+      g1, g2
+    };
+  }
+
+  // Scratch canvas for seamless single-pass gradient-feathered wash reveal (zero banding)
+  const revealScratch = document.createElement('canvas');
+  revealScratch.width = W; revealScratch.height = H;
+  const revealCtx = revealScratch.getContext('2d');
+
+  function drawRevealedWash(srcCanvas, revealX, alpha) {
+    if (alpha <= 0.002 || revealX <= 0) return;
+    if (revealX >= W - 8) {
+      washCtx.save();
+      washCtx.globalAlpha = alpha;
+      washCtx.drawImage(srcCanvas, 0, 0);
+      washCtx.restore();
+      return;
+    }
+    const feather = 110;
+    const x0 = Math.max(0, revealX - feather);
+    revealCtx.clearRect(0, 0, W, H);
+    revealCtx.globalCompositeOperation = 'source-over';
+    revealCtx.drawImage(srcCanvas, 0, 0);
+    revealCtx.globalCompositeOperation = 'destination-in';
+    const g = revealCtx.createLinearGradient(0, 0, revealX, 0);
+    g.addColorStop(0, 'rgba(0,0,0,1)');
+    g.addColorStop(clamp(x0 / Math.max(1, revealX), 0, 0.999), 'rgba(0,0,0,1)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    revealCtx.fillStyle = g;
+    revealCtx.fillRect(0, 0, revealX, H);
+    revealCtx.globalCompositeOperation = 'source-over';
+
+    washCtx.save();
+    washCtx.globalAlpha = alpha;
+    washCtx.drawImage(revealScratch, 0, 0);
+    washCtx.restore();
+  }
+
+  // ---- 5. Deterministic Render Function: window.__seek(t) ----
+  const titleEl = document.getElementById('title');
+  const subEl = document.getElementById('sub');
+  const telEl = document.getElementById('telemetry');
+  const telPct = document.getElementById('telPct');
+  const telDelta = document.getElementById('telDelta');
+  const telClock = document.getElementById('telClock');
+  const boilChk = document.getElementById('boilChk');
+
+  function renderAt(t) {
+    if (!state) return;
+    t = clamp(t, 0, DURATION);
+
+    // 10 fps deterministic paper boil
+    const boilOn = VIDEO_MODE ? true : boilChk.checked;
+    const paperIdx = boilOn ? (Math.floor(t * 10) % 4) : 0;
+    renderPaper(paperIdx);
+
+    const {
+      dayPts, clockFromMin,
+      M1, x1, y1, washAct1, clipRect1, penDot1, gWait, gClimb, stamp59, stamp69, dot5h,
+      M2, x2, y2, washButler2, washDebate2, washExit2, clipB2, clipD2, clipE2, lblB2, lblD2, lblE2, gDebNote,
+      g1, g2
+    } = state;
+
+    // Crossfade weights between Act I (0..9.2s) and Act II (8.6..16s)
+    const a1 = 1 - smoothstep(8.5, 9.5, t);
+    const a2 = smoothstep(9.0, 10.0, t);
+
+    g1.setAttribute('opacity', a1.toFixed(3));
+    g2.setAttribute('opacity', a2.toFixed(3));
+
+    // Title & telemetry copy switch cleanly mid-dissolve
+    if (t < 9.25) {
+      const headAlpha = smoothstep(0.0, 0.7, t) * (1 - smoothstep(8.6, 9.25, t));
+      titleEl.textContent = 'The shooting lifted Trump’s odds 10 points in five hours';
+      subEl.textContent = '“Trump wins” price on Polymarket, July 13–14, Eastern time';
+      titleEl.style.opacity = headAlpha;
+      subEl.style.opacity = headAlpha;
+      telEl.style.opacity = headAlpha;
+    } else {
+      const headAlpha = smoothstep(9.25, 10.0, t);
+      titleEl.textContent = 'The debate was a flash; Butler was a jump that held';
+      subEl.textContent = 'Change in Trump’s chance of winning, aligned to the moment each event began';
+      titleEl.style.opacity = headAlpha;
+      subEl.style.opacity = headAlpha;
+      telEl.style.opacity = 0;
+    }
+
+    // Clear wash canvas
+    washCtx.clearRect(0, 0, W, H);
+
+    // ---- ACT I ANIMATION ----
+    if (a1 > 0.002) {
+      // Piece-wise time mapping along the July 13 evening:
+      // 0.6 -> 2.1s: Noon (-371m) -> Shot (0m)
+      // 2.1 -> 3.0s: 25 minutes of waiting (0m -> 25m)
+      // 3.0 -> 6.8s: The Climb (25m -> 300m, +10 pts) & tail to 960m
+      let curMin = -371;
+      if (t < 0.6) curMin = -371;
+      else if (t < 2.1) curMin = lerp(-371, 0, easeInOutCubic((t - 0.6) / 1.5));
+      else if (t < 3.0) curMin = lerp(0, 25, (t - 2.1) / 0.9);
+      else if (t < 6.0) curMin = lerp(25, 300, easeInOutCubic((t - 3.0) / 3.0));
+      else curMin = lerp(300, 960, easeOutCubic((t - 6.0) / 1.8));
+
+      const curX = x1(curMin);
+      // Wash blooms ~0.18s behind the ink pen tip
+      const washT = Math.max(0, t - 0.22);
+      let washMin = -371;
+      if (washT < 0.6) washMin = -371;
+      else if (washT < 2.1) washMin = lerp(-371, 0, easeInOutCubic((washT - 0.6) / 1.5));
+      else if (washT < 3.0) washMin = lerp(0, 25, (washT - 2.1) / 0.9);
+      else if (washT < 6.0) washMin = lerp(25, 300, easeInOutCubic((washT - 3.0) / 3.0));
+      else washMin = lerp(300, 960, easeOutCubic((washT - 6.0) / 1.8));
+
+      clipRect1.setAttribute('width', Math.max(0, curX - (M1.l - 10)).toFixed(1));
+      drawRevealedWash(washAct1, x1(washMin) + 28, a1 * smoothstep(0.65, 1.4, t));
+
+      // Lookup nearest real data point for pen tip & telemetry
+      let best = dayPts[0];
+      for (let i = 0; i < dayPts.length; i++) {
+        if (dayPts[i][0] <= curMin) best = dayPts[i];
+        else break;
+      }
+      penDot1.setAttribute('cx', x1(best[0]).toFixed(1));
+      penDot1.setAttribute('cy', y1(best[1]).toFixed(1));
+      penDot1.setAttribute('opacity', (smoothstep(0.6, 0.85, t) * (1 - smoothstep(7.4, 7.9, t))).toFixed(3));
+
+      // Update live telemetry
+      const showPct = t >= 6.4 ? 69.5 : best[1];
+      const delta = Math.round((showPct - 59.5) * 10) / 10;
+      const clk = t >= 6.4 ? { t: '11:11 p.m.', day: 'July 13' } : clockFromMin(best[0]);
+      telPct.textContent = showPct.toFixed(1) + '%';
+      telDelta.textContent = best[0] < 0 ? 'before the shot' : (delta > 0 ? `+${delta.toFixed(delta % 1 ? 1 : 0)} pts since 6:11 p.m.` : '±0 pts since 6:11 p.m.');
+      telClock.textContent = `${clk.t} · ${clk.day}`;
+
+      // Callout reveals
+      stamp59.setAttribute('opacity', smoothstep(1.9, 2.35, t).toFixed(3));
+      gWait.setAttribute('opacity', smoothstep(2.2, 2.9, t).toFixed(3));
+      gClimb.setAttribute('opacity', smoothstep(5.4, 6.3, t).toFixed(3));
+      stamp69.setAttribute('opacity', smoothstep(5.8, 6.4, t).toFixed(3));
+      dot5h.setAttribute('opacity', smoothstep(5.8, 6.4, t).toFixed(3));
+
+      // Schaller bleachers vignette blooms softly in upper right during the climb!
+      const vigA = smoothstep(3.2, 5.2, t) * a1 * 0.90;
+      vigImg.style.opacity = vigA.toFixed(3);
+      vigImg.style.transform = `scale(${(0.95 + 0.05 * smoothstep(3.2, 6.5, t)).toFixed(4)})`;
+    } else {
+      // Softly retain a subtle ghost of the bleachers vignette in Act II
+      const vigA2 = a2 * 0.42;
+      vigImg.style.opacity = vigA2.toFixed(3);
+      vigImg.style.transform = 'scale(0.92) translate(22px, -14px)';
+    }
+
+    // ---- ACT II ANIMATION (Three Events Aligned) ----
+    if (a2 > 0.002) {
+      const pB = easeInOutCubic((t - 9.7) / 1.9);
+      const pD = easeInOutCubic((t - 11.4) / 2.0);
+      const pE = easeInOutCubic((t - 13.1) / 1.8);
+
+      const xb = lerp(M2.l, W - M2.r + 4, pB);
+      const xd = lerp(M2.l, W - M2.r + 4, pD);
+      const xe = lerp(M2.l, W - M2.r + 4, pE);
+
+      clipB2.setAttribute('width', Math.max(0, xb - (M2.l - 10)).toFixed(1));
+      clipD2.setAttribute('width', Math.max(0, xd - (M2.l - 10)).toFixed(1));
+      clipE2.setAttribute('width', Math.max(0, xe - (M2.l - 10)).toFixed(1));
+
+      // Washes bloom slightly behind each ink line
+      drawRevealedWash(washExit2,   lerp(M2.l, W - M2.r + 36, easeInOutCubic((t - 13.3) / 1.8)), a2 * smoothstep(13.1, 13.7, t));
+      drawRevealedWash(washDebate2, lerp(M2.l, W - M2.r + 36, easeInOutCubic((t - 11.6) / 2.0)), a2 * smoothstep(11.4, 12.0, t));
+      drawRevealedWash(washButler2, lerp(M2.l, W - M2.r + 36, easeInOutCubic((t - 9.9) / 1.9)),  a2 * smoothstep(9.7, 10.3, t));
+
+      lblB2.setAttribute('opacity', smoothstep(11.1, 11.7, t).toFixed(3));
+      lblD2.setAttribute('opacity', smoothstep(12.9, 13.5, t).toFixed(3));
+      lblE2.setAttribute('opacity', smoothstep(14.5, 15.1, t).toFixed(3));
+      gDebNote.setAttribute('opacity', smoothstep(12.1, 12.8, t).toFixed(3));
+    }
+  }
+
+  // ---- 6. Playback Loop & Editor Contract ----
+  let playing = !VIDEO_MODE;
+  let curT = parseFloat(params.get('t') || '0');
+  if (params.has('t')) playing = false;
+  let lastNow = performance.now();
+
+  const btnPlay = document.getElementById('btnPlay');
+  const scrub = document.getElementById('scrub');
+  const timeRead = document.getElementById('timeRead');
+
+  function syncUI() {
+    scrub.value = curT.toFixed(2);
+    timeRead.textContent = `${curT.toFixed(2)} / ${DURATION.toFixed(1)}s`;
+    btnPlay.textContent = playing ? 'Pause' : 'Play';
+  }
+
+  window.__seek = function (t) {
+    playing = false;
+    curT = clamp(t, 0, DURATION);
+    renderAt(curT);
+    syncUI();
+    return curT;
+  };
+
+  btnPlay.addEventListener('click', () => {
+    playing = !playing;
+    if (playing && curT >= DURATION - 0.05) curT = 0;
+    lastNow = performance.now();
+    syncUI();
+  });
+  scrub.addEventListener('input', () => {
+    playing = false;
+    curT = parseFloat(scrub.value);
+    renderAt(curT);
+    syncUI();
+  });
+  document.querySelectorAll('#director [data-jump]').forEach(b => {
+    b.addEventListener('click', () => {
+      window.__seek(parseFloat(b.dataset.jump));
+    });
+  });
+
+  function tick(now) {
+    const dt = Math.min(0.1, (now - lastNow) / 1000);
+    lastNow = now;
+    if (playing && state) {
+      curT += dt;
+      if (curT > DURATION) curT = 0;
+      renderAt(curT);
+      syncUI();
+    }
+    if (!VIDEO_MODE) requestAnimationFrame(tick);
+  }
+
+  window.__ready = (async () => {
+    await Promise.all([
+      document.fonts ? document.fonts.ready : Promise.resolve(),
+      new Promise(res => {
+        if (vigImg.complete) res();
+        else { vigImg.onload = res; vigImg.onerror = res; }
+      }),
+      init()
+    ]);
+    renderAt(curT);
+    syncUI();
+    if (!VIDEO_MODE) requestAnimationFrame(tick);
+    return true;
+  })();
+})();
+</script>
+</body>
+</html>
