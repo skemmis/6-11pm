@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Loops — Watercolor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  --paper: #f4efe4;
+  --ink: #26201b;
+  --ink-soft: #5f554a;
+  --rule: rgba(38, 32, 27, 0.22);
+  --vermilion: #b83422;
+  --cerulean: #1e6091;
+  --payne: #59687a;
+  --sienna: #c48f3f;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-serif); user-select: none; }
+
+#stage {
+  position: fixed; inset: 0; overflow: hidden;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 50% 48%, rgba(255, 252, 245, 0.48) 0%, rgba(238, 230, 214, 0.45) 70%, rgba(220, 208, 187, 0.62) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+}
+
+svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+#panels { position: absolute; inset: 0; pointer-events: none; }
+
+/* Brand-new watercolor illustrations blend organically right onto the cold-press cotton paper! */
+.wc-panel {
+  position: absolute; left: 0; top: 0;
+  background: center / contain no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+  -webkit-mask-image: radial-gradient(ellipse 48% 48% at 50% 50%, #000 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 48% 48% at 50% 50%, #000 72%, transparent 100%);
+}
+
+.lab { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; fill: var(--ink-soft); }
+.lab.ink { fill: var(--ink); font-weight: 600; }
+.lab.serif { font-family: var(--font-serif); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; text-transform: none; fill: var(--ink); }
+.lab.vermilion { fill: var(--vermilion); font-weight: 600; }
+
+/* Top-left minimal plate kicker */
+#plateHead {
+  position: absolute; z-index: 4;
+  left: clamp(28px, 4vw, 56px); top: clamp(22px, 3.2vh, 38px);
+  pointer-events: none;
+}
+#plateHead .k { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
+#plateHead h1 { margin: 4px 0 0; font-family: var(--font-serif); font-weight: 500; font-size: clamp(24px, 2.3vw, 34px); color: var(--ink); }
+
+/* Butler 690-day loop counter */
+#counter {
+  position: absolute; z-index: 5;
+  right: clamp(32px, 4.5vw, 68px); top: clamp(22px, 3.2vh, 38px);
+  text-align: right;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--vermilion);
+  opacity: 0; pointer-events: none;
+}
+#counter span {
+  display: block;
+  font-family: var(--font-serif); font-weight: 600;
+  font-size: clamp(44px, 5vw, 72px); line-height: 0.96;
+  color: var(--vermilion); letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+}
+
+/* Optional narration captions (off by default) */
+#capLine {
+  position: absolute; z-index: 6;
+  left: 50%; bottom: clamp(78px, 10vh, 102px);
+  transform: translateX(-50%);
+  width: min(640px, calc(100vw - 48px));
+  text-align: center;
+  font-family: var(--font-serif); font-size: clamp(18px, 1.8vw, 26px); line-height: 1.32;
+  color: var(--ink);
+  background: rgba(244, 239, 228, 0.86);
+  border-top: 1px solid var(--rule);
+  padding: 10px 18px;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.caps-off #capLine { display: none !important; }
+
+/* Collapsible bottom dock */
+#dock {
+  position: absolute; z-index: 10; left: 16px; right: 16px; bottom: 14px;
+  display: flex; flex-direction: column; gap: 7px; padding: 9px 14px 10px;
+  background: rgba(244, 239, 228, 0.92); border: 1px solid var(--rule); border-radius: 6px;
+  box-shadow: 0 8px 26px rgba(38, 32, 27, 0.14); backdrop-filter: blur(8px);
+  font-family: var(--font-mono); font-size: 11px; opacity: 0; transition: opacity 0.35s ease;
+}
+#dock:hover, #dock:focus-within, #dock.held, #dock.awake { opacity: 1; }
+.ui-hidden #dock, .video-mode #dock { display: none !important; }
+.dock-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+.dock-row.scrub-row { justify-content: flex-start; }
+#dock button {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--ink);
+  background: rgba(255, 252, 245, 0.8); border: 1px solid var(--rule); border-radius: 3px; padding: 4px 8px; cursor: pointer;
+}
+#dock button:hover { background: #fff; border-color: var(--ink); }
+#dock button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+#dock button.beat-btn { font-size: 10.5px; padding: 3px 7px; color: var(--ink-soft); }
+#dock button.beat-btn.cur { background: var(--vermilion); border-color: var(--vermilion); color: var(--paper); }
+#sPlay { width: 34px; text-align: center; font-weight: 600; }
+#sBar { flex: 1; min-width: 140px; accent-color: var(--vermilion); cursor: pointer; }
+#sTime { width: 8.6em; text-align: right; font-variant-numeric: tabular-nums; }
+.beats, .toggles { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+</style>
+</head>
+<body class="caps-off">
+<div id="stage">
+  <svg id="world">
+    <defs>
+      <filter id="inkWobble" filterUnits="userSpaceOnUse" x="-4000" y="-1000" width="12000" height="3000">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="7" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/>
+      </filter>
+    </defs>
+    <g id="cam"></g>
+  </svg>
+  <svg id="hud"></svg>
+  <div id="panels"></div>
+
+  <div id="plateHead">
+    <div class="k">The Loop Hypothesis · Two Timelines</div>
+    <h1>How the Loops Work</h1>
+  </div>
+  <div id="counter">BUTLER LOOP · DAY<span id="day">1</span></div>
+  <div id="capLine"></div>
+
+  <div id="dock" class="awake">
+    <div class="dock-row scrub-row">
+      <button id="sPlay" type="button" title="Play / Pause (Space)">❚❚</button>
+      <input id="sBar" type="range" min="0" max="24" step="0.01" value="0">
+      <span id="sTime">0.0 s / 24.0 s</span>
+    </div>
+    <div class="dock-row">
+      <div class="beats">
+        <button class="beat-btn" data-t="0.8">Straight Line</button>
+        <button class="beat-btn" data-t="4.8">2016 Loop</button>
+        <button class="beat-btn" data-t="10.0">2020 Loop</button>
+        <button class="beat-btn" data-t="16.2">Butler · 690 Days</button>
+        <button class="beat-btn" data-t="22.0">President</button>
+      </div>
+      <div class="toggles">
+        <button id="btnCaps" type="button" aria-pressed="false">Captions</button>
+        <button id="btnHideUI" type="button">Hide UI (H)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const PARAMS = new URLSearchParams(location.search);
+const VIDEO_MODE = PARAMS.get('mode') === 'video';
+if (VIDEO_MODE) document.body.classList.add('video-mode');
+if (PARAMS.get('captions') === '1') document.body.classList.remove('caps-off');
+
+const DURATION = 24.0;
+const DAYS = 690;
+const NS = 'http://www.w3.org/2000/svg';
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ramp = (p, [a, b]) => clamp((p - a) / (b - a));
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+
+const BEATS = {
+  seg0: [0.02, 0.10], coil1: [0.10, 0.22],
+  seg1: [0.25, 0.32], coil2: [0.32, 0.44],
+  seg2: [0.47, 0.54], coil3: [0.54, 0.72],
+  seg3: [0.75, 0.84], finale: [0.84, 0.92]
+};
+const CAPS = [
+  [0.00, 0.10, 'For most of us, time runs in a straight line.'],
+  [0.10, 0.32, 'For Trump, it loops — living the same stretch of time again and again, emerging stronger.'],
+  [0.32, 0.54, 'He lost in 2020. Just another loop.'],
+  [0.54, 0.78, 'July 13, 2024. Shot in the ear — random chance, or ~690 retries of loop-based practice?'],
+  [0.78, 1.01, 'Where the loops lead: President of the United States.']
+];
+
+const cam = $('cam'), hud = $('hud'), panelsEl = $('panels');
+const panels = [1, 2, 3, 4].map(n => {
+  const d = document.createElement('div');
+  d.className = 'wc-panel';
+  d.style.backgroundImage = `url(loop-wc-${n}.jpg)`;
+  panelsEl.appendChild(d);
+  return d;
+});
+
+let G = null;
+function build() {
+  const W = innerWidth, H = innerHeight;
+  cam.replaceChildren(); hud.replaceChildren();
+  const U = Math.min(W, H * 1.65);
+  const usY = H * 0.72, y0 = usY - 22;
+  const X = [U * 0.42, U * 1.38, U * 2.34];
+  const XE = X[2] + U * 0.92;
+  const rises = [H * 0.10, H * 0.13, H * 0.31];
+  const Y = [y0]; rises.forEach(r => Y.push(Y[Y.length - 1] - r));
+  const rc = U * 0.036, laps = [6, 9, 26], widths = [2.4, 3.4, 4.8, 6.8];
+
+  const inkStroke = (w, col = '#26201b', o = 0.92) => ({
+    fill: 'none', stroke: col, 'stroke-width': w, 'stroke-opacity': o, 'stroke-linecap': 'round', filter: 'url(#inkWobble)'
+  });
+
+  // "The rest of us": horizontal Payne's-grey baseline
+  el('line', { x1: -1e4, y1: usY, x2: 1e5, y2: usY, fill: 'none', stroke: '#59687a', 'stroke-width': 1.8, 'stroke-opacity': 0.40, 'stroke-dasharray': '6 5' }, cam);
+
+  const pieces = [];
+  const addPath = (d, w, beat, col = '#26201b', washCol = null) => {
+    if (washCol) {
+      const wg = el('path', { d, fill: 'none', stroke: washCol, 'stroke-width': w + 10, 'stroke-opacity': 0.18, 'stroke-linecap': 'round' }, cam);
+      pieces.push({ e: wg, beat, len: wg.getTotalLength() });
+    }
+    const p = el('path', { d, ...inkStroke(w, col) }, cam);
+    pieces.push({ e: p, beat, len: p.getTotalLength() });
+  };
+
+  const seg = (x1, y, x2, w, beat, wash) => addPath(`M${x1},${y} L${x2},${y}`, w, beat, '#26201b', wash);
+  const coil = (x, yb, yt, n, w, beat, col, wash) => {
+    let d = `M${x},${yb}`;
+    const N = n * 40;
+    for (let i = 1; i <= N; i++) {
+      const th = (i / 40) * 2 * Math.PI;
+      d += ` L${(x + rc * Math.sin(th)).toFixed(1)},${(yb - (yb - yt) * (i / N) - rc * 0.28 * (1 - Math.cos(th))).toFixed(1)}`;
+    }
+    addPath(d, w, beat, col, wash);
+  };
+
+  const ax = W * 0.28, x00 = X[0] - ax - 30;
+  seg(x00, Y[0], X[0], widths[0], 'seg0', null);
+  coil(X[0], Y[0], Y[1], laps[0], widths[0] + 0.4, 'coil1', '#26201b', '#c48f3f');
+  seg(X[0], Y[1], X[1], widths[1], 'seg1', '#c48f3f');
+  coil(X[1], Y[1], Y[2], laps[1], widths[1] + 0.5, 'coil2', '#1e6091', '#1e6091');
+  seg(X[1], Y[2], X[2], widths[2], 'seg2', '#c48f3f');
+  coil(X[2], Y[2], Y[3], laps[2], widths[2] + 0.6, 'coil3', '#b83422', '#b83422');
+  seg(X[2], Y[3], XE, widths[3], 'seg3', '#c48f3f');
+
+  pieces.forEach(p => { p.e.style.strokeDasharray = `${p.len} ${p.len}`; });
+
+  const endDot = el('circle', { cx: XE, cy: Y[3], r: 9.5, fill: '#b83422', stroke: '#f4efe4', 'stroke-width': 2.5, opacity: 0 }, cam);
+  const flat = [['seg0', x00, X[0]], ['coil1', X[0], X[0]], ['seg1', X[0], X[1]], ['coil2', X[1], X[1]], ['seg2', X[1], X[2]], ['coil3', X[2], X[2]], ['seg3', X[2], XE]];
+
+  // Position our 4 watercolor power-up illustrations generously beside each coil (right side of 16:9 frame!)
+  const panSize = Math.min(H * 0.56, W * 0.34);
+  const pan = [
+    { x: X[0] + rc + U * 0.08, y: Math.max(84, Y[1] - panSize * 0.46), w: panSize },
+    { x: X[1] + rc + U * 0.08, y: Math.max(84, Y[2] - panSize * 0.42), w: panSize },
+    { x: X[2] + rc + U * 0.08, y: Math.max(72, (Y[2] + Y[3]) * 0.5 - panSize * 0.50), w: panSize * 1.04 },
+    { x: XE + U * 0.06,        y: Math.max(76, Y[3] - panSize * 0.12), w: panSize * 1.04 }
+  ];
+
+  const keyAt = x => ({ tx: ax - x, ty: 0, s: 1 });
+  const keys = [
+    [0, keyAt(X[0])],
+    [BEATS.seg1[0], keyAt(X[0])], [BEATS.seg1[1], keyAt(X[1])],
+    [BEATS.seg2[0], keyAt(X[1])], [BEATS.seg2[1], keyAt(X[2])],
+    [BEATS.seg3[0], keyAt(X[2])], [BEATS.seg3[1], keyAt(XE - W * 0.04)],
+    [1, keyAt(XE - W * 0.04)]
+  ];
+
+  const time = {
+    run: el('path', { fill: 'none', stroke: '#3c4b5e', 'stroke-width': 2.6, 'stroke-opacity': 0.85 }, cam),
+    halo: el('circle', { r: 12, cy: usY, fill: '#1e6091', opacity: 0.16 }, cam),
+    dot: el('circle', { r: 5, cy: usY, fill: '#26201b' }, cam),
+    x00
+  };
+
+  const txt = (s, cls = '', anchor = 'start') => { const t = el('text', { class: 'lab ' + cls, 'text-anchor': anchor }, hud); t.textContent = s; return t; };
+  const lab = {
+    rest: txt('The rest of us', ''),
+    trump: txt('Trump', 'ink'),
+    ticks: ['2016', '2020', 'July 13, 2024', 'Jan. 20, 2025'].map((lbl, idx) => ({
+      t: txt(lbl, idx === 2 ? 'vermilion' : '', 'middle'),
+      m: el('line', { stroke: idx === 2 ? '#b83422' : '#5f554a', 'stroke-width': 1.8 }, hud)
+    })),
+    end: txt('President of the United States', 'serif', 'end')
+  };
+
+  G = { W, H, usY, X, XE, Y, rc, pieces, endDot, pan, flat, keys, time, lab };
+  drawAt(curT);
+}
+
+function camAt(p) {
+  const k = G.keys; let i = 0;
+  while (i < k.length - 2 && p > k[i + 1][0]) i++;
+  const [p0, a] = k[i], [p1, b] = k[i + 1], t = ease(clamp((p - p0) / ((p1 - p0) || 1)));
+  return { tx: lerp(a.tx, b.tx, t), ty: lerp(a.ty, b.ty, t), s: lerp(a.s, b.s, t) };
+}
+
+function drawAt(t) {
+  if (!G) return;
+  const p = clamp(t / DURATION, 0, 1);
+  const { W, usY, X, XE, Y, pieces, endDot, pan, time, lab } = G;
+  const c = camAt(p), sx = x => x * c.s + c.tx, sy = y => y * c.s + c.ty;
+  cam.setAttribute('transform', `translate(${c.tx.toFixed(1)},${c.ty.toFixed(1)}) scale(${c.s})`);
+
+  for (const pc of pieces) pc.e.style.strokeDashoffset = (pc.len * (1 - ramp(p, BEATS[pc.beat]))).toFixed(1);
+  endDot.setAttribute('opacity', ramp(p, [BEATS.seg3[1] - 0.01, BEATS.seg3[1] + 0.02]));
+
+  // Labels
+  lab.rest.setAttribute('x', 28); lab.rest.setAttribute('y', sy(usY) + 36);
+  lab.trump.setAttribute('x', 28); lab.trump.setAttribute('y', sy(Y[0]) - 14);
+  lab.trump.style.opacity = 1 - ramp(p, [BEATS.coil1[0], BEATS.coil1[0] + 0.03]);
+
+  [...X, XE].forEach((x, i) => {
+    const tk = lab.ticks[i], X0 = sx(x), y = sy(usY);
+    const on = ramp(p, i < 3 ? BEATS['coil' + (i + 1)] : BEATS.seg3) > 0 ? 1 : 0;
+    tk.t.setAttribute('x', X0); tk.t.setAttribute('y', y + 26);
+    tk.t.style.opacity = (X0 > W - 36 || X0 < 36) ? 0 : on;
+    tk.m.setAttribute('x1', X0); tk.m.setAttribute('x2', X0); tk.m.setAttribute('y1', y - 6); tk.m.setAttribute('y2', y + 6);
+    tk.m.style.opacity = on;
+  });
+
+  const ex = sx(XE), ey = sy(Y[3]);
+  lab.end.setAttribute('x', Math.min(ex + 220, W - 36));
+  lab.end.setAttribute('y', ey - 22);
+  lab.end.style.opacity = ramp(p, [BEATS.seg3[1] - 0.01, BEATS.seg3[1] + 0.03]);
+
+  // Watercolor power-up illustrations blooming onto the cotton paper beside each coil!
+  const fin = ease(ramp(p, BEATS.finale));
+  pan.forEach((q, i) => {
+    const b = i < 3 ? BEATS['coil' + (i + 1)] : BEATS.finale;
+    const next = i < 3 ? BEATS['seg' + (i + 1)] : null;
+    const o = i < 3
+      ? ease(ramp(p, [b[0] + (b[1] - b[0]) * 0.25, b[1] - 0.01])) * (1 - ramp(p, [next[0], next[0] + 0.05]))
+      : fin;
+    const d = panels[i];
+    d.style.opacity = o.toFixed(3);
+    d.style.width = d.style.height = q.w.toFixed(1) + 'px';
+    const lift = (1 - o) * 14;
+    d.style.transform = `translate(${sx(q.x).toFixed(1)}px, ${(sy(q.y) + lift).toFixed(1)}px)`;
+  });
+
+  // Butler 690-day loop counter
+  const dc = ramp(p, BEATS.coil3);
+  const cOn = ramp(p, [BEATS.coil3[0], BEATS.coil3[0] + 0.02]) * (1 - ramp(p, [BEATS.seg3[0], BEATS.seg3[0] + 0.04]));
+  $('counter').style.opacity = cOn.toFixed(3);
+  $('day').textContent = Math.max(1, Math.round(DAYS * dc));
+
+  // "The rest of us" progress indicator (pauses while Trump loops!)
+  let tx = time.x00;
+  for (const [b, a, z] of G.flat) { const r = ramp(p, BEATS[b]); if (r > 0) tx = lerp(a, z, r); }
+  time.run.setAttribute('d', `M${time.x00},${usY} L${tx.toFixed(1)},${usY}`);
+  time.halo.setAttribute('cx', tx); time.dot.setAttribute('cx', tx);
+
+  // Optional captions
+  let capText = '';
+  for (const [a, b, s] of CAPS) if (p >= a && p < b) capText = s;
+  $('capLine').textContent = capText;
+
+  // Beat highlight
+  const bbtns = document.querySelectorAll('.beat-btn');
+  let active = 0;
+  bbtns.forEach((b, i) => { if (t >= parseFloat(b.dataset.t) - 0.8) active = i; });
+  bbtns.forEach((b, i) => b.classList.toggle('cur', i === active));
+}
+
+// ---- Playback ----
+let playing = !VIDEO_MODE, curT = 0, lastNow = null;
+function setTime(t) {
+  curT = clamp(t, 0, DURATION);
+  $('sBar').value = curT.toFixed(2);
+  $('sTime').textContent = `${curT.toFixed(1)} s / ${DURATION.toFixed(1)} s`;
+  drawAt(curT);
+}
+function loop(now) {
+  if (lastNow === null) lastNow = now;
+  const dt = Math.max(0, Math.min(0.1, (now - lastNow) / 1000));
+  lastNow = now;
+  if (playing) {
+    curT += dt;
+    if (curT > DURATION) curT = 0;
+    setTime(curT);
+  }
+  if (!VIDEO_MODE) requestAnimationFrame(loop);
+}
+
+let wakeT = 0;
+['pointermove', 'pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => {
+  $('dock').classList.add('awake'); clearTimeout(wakeT);
+  wakeT = setTimeout(() => $('dock').classList.remove('awake'), 3000);
+}, { passive: true }));
+$('sPlay').addEventListener('click', () => { playing = !playing; $('sPlay').textContent = playing ? '❚❚' : '▶'; lastNow = performance.now(); });
+$('sBar').addEventListener('input', e => { playing = false; $('sPlay').textContent = '▶'; setTime(parseFloat(e.target.value)); });
+document.querySelectorAll('.beat-btn').forEach(b => b.addEventListener('click', () => { playing = false; $('sPlay').textContent = '▶'; setTime(parseFloat(b.dataset.t)); }));
+$('btnCaps').addEventListener('click', () => { const off = document.body.classList.toggle('caps-off'); $('btnCaps').setAttribute('aria-pressed', off ? 'false' : 'true'); });
+$('btnCaps').setAttribute('aria-pressed', document.body.classList.contains('caps-off') ? 'false' : 'true');
+$('btnHideUI').addEventListener('click', () => document.body.classList.toggle('ui-hidden'));
+addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); $('sPlay').click(); }
+  else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('ui-hidden');
+  else if (e.key === 'ArrowRight') { playing = false; $('sPlay').textContent = '▶'; setTime(curT + 0.5); }
+  else if (e.key === 'ArrowLeft') { playing = false; $('sPlay').textContent = '▶'; setTime(curT - 0.5); }
+});
+addEventListener('resize', build);
+
+window.__seek = t => { playing = false; $('sPlay').textContent = '▶'; setTime(t); return curT; };
+window.__ready = (async () => {
+  await Promise.all([1, 2, 3, 4].map(n => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = `loop-wc-${n}.jpg`; })));
+  build();
+  const initT = PARAMS.get('t');
+  if (initT !== null) { playing = false; $('sPlay').textContent = '▶'; setTime(parseFloat(initT)); }
+  else setTime(0);
+  if (!VIDEO_MODE) requestAnimationFrame(loop);
+  return true;
+})();
+</script>
+</body>
+</html>

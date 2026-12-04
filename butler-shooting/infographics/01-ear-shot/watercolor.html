@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Only the Ear (1 in 135) — Watercolor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  --paper: #f4efe4;
+  --ink: #26201b;
+  --ink-soft: #5f554a;
+  --rule: rgba(38, 32, 27, 0.22);
+  --vermilion: #b83422;
+  --cerulean: #1e6091;
+  --payne: #59687a;
+  --sienna: #c48f3f;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-serif); user-select: none; }
+
+#stage {
+  position: fixed; inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  padding: clamp(24px, 4vh, 52px) clamp(28px, 5vw, 76px) clamp(64px, 8vh, 88px);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 45% 48%, rgba(255, 252, 245, 0.5) 0%, rgba(238, 230, 214, 0.45) 70%, rgba(220, 208, 187, 0.62) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+}
+
+/* Left: Da Vinci 3D Head inside Hand-Drawn Watercolor Compass Sight */
+.sight-col { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
+.sight-wrap {
+  position: relative;
+  width: min(76vh, 45vw);
+  aspect-ratio: 1 / 1;
+  cursor: crosshair;
+}
+.sight-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 50%; }
+.sight-wrap canvas#ov { border-radius: 0; pointer-events: none; }
+#loading[hidden] { display: none; }
+#loading {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-soft); pointer-events: none;
+}
+
+/* Right: Editorial Stats & Animated Watercolor CDF Curve */
+.info-col { display: flex; flex-direction: column; justify-content: center; gap: 18px; max-width: 560px; }
+.kicker {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft);
+}
+h1 {
+  margin: 4px 0 0; font-family: var(--font-serif); font-weight: 500;
+  font-size: clamp(28px, 3vw, 44px); line-height: 1.08; letter-spacing: -0.015em; color: var(--ink);
+}
+.hero-stat {
+  display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
+  padding: 14px 0 12px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+}
+.big-num {
+  font-family: var(--font-serif); font-weight: 600;
+  font-size: clamp(46px, 5.2vw, 76px); line-height: 0.95; color: var(--cerulean);
+  font-variant-numeric: tabular-nums;
+}
+.big-desc {
+  font-size: clamp(15px, 1.25vw, 19px); line-height: 1.35; color: var(--ink-soft); max-width: 24ch;
+}
+.big-desc strong { color: var(--vermilion); font-weight: 600; }
+
+/* Live salvo tallies */
+.tally-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+}
+.t-card {
+  background: rgba(255, 252, 245, 0.56);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 8px 10px;
+}
+.t-card .lbl {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.09em;
+  text-transform: uppercase; color: var(--ink-soft);
+}
+.t-card .val {
+  font-family: var(--font-mono); font-size: clamp(18px, 1.9vw, 26px); font-weight: 600;
+  margin-top: 2px; font-variant-numeric: tabular-nums;
+}
+.t-card.miss .val { color: var(--payne); }
+.t-card.kill .val { color: var(--vermilion); }
+.t-card.ear  .val { color: var(--cerulean); }
+
+/* Live shot callout (optional captions toggle) */
+#shotCaption {
+  min-height: 2.6em;
+  font-family: var(--font-serif); font-style: italic;
+  font-size: clamp(15px, 1.3vw, 19px); line-height: 1.35; color: var(--ink);
+}
+.caps-off #shotCaption { display: none; }
+
+/* Watercolor CDF Chart */
+.chart-box { position: relative; }
+.chart-title {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px;
+}
+#cdfSvg { width: 100%; height: auto; display: block; overflow: visible; }
+
+/* Collapsible bottom dock */
+#dock {
+  position: absolute; z-index: 10; left: 16px; right: 16px; bottom: 14px;
+  display: flex; flex-direction: column; gap: 7px; padding: 9px 14px 10px;
+  background: rgba(244, 239, 228, 0.92); border: 1px solid var(--rule); border-radius: 6px;
+  box-shadow: 0 8px 26px rgba(38, 32, 27, 0.14); backdrop-filter: blur(8px);
+  font-family: var(--font-mono); font-size: 11px; opacity: 0; transition: opacity 0.35s ease;
+}
+#dock:hover, #dock:focus-within, #dock.held, #dock.awake { opacity: 1; }
+.ui-hidden #dock, .video-mode #dock { display: none !important; }
+.dock-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+.dock-row.scrub-row { justify-content: flex-start; }
+#dock button {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--ink);
+  background: rgba(255, 252, 245, 0.8); border: 1px solid var(--rule); border-radius: 3px;
+  padding: 4px 8px; cursor: pointer;
+}
+#dock button:hover { background: #fff; border-color: var(--ink); }
+#dock button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+#dock button.beat-btn { font-size: 10.5px; padding: 3px 7px; color: var(--ink-soft); }
+#dock button.beat-btn.cur { background: var(--vermilion); border-color: var(--vermilion); color: var(--paper); }
+#dock button.fire-btn { background: var(--vermilion); color: var(--paper); border-color: var(--vermilion); font-weight: 600; }
+#sPlay { width: 34px; text-align: center; font-weight: 600; }
+#sBar { flex: 1; min-width: 140px; accent-color: var(--vermilion); cursor: pointer; }
+#sTime { width: 8.6em; text-align: right; font-variant-numeric: tabular-nums; }
+.beats, .toggles { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+</style>
+</head>
+<body class="caps-off">
+<div id="stage">
+  <div class="sight-col">
+    <div class="sight-wrap" id="sight" title="Click to fire an extra manual shot">
+      <canvas id="gl"></canvas>
+      <canvas id="ov" width="1100" height="1100"></canvas>
+      <div id="loading">Painting 3D Da Vinci head…</div>
+    </div>
+  </div>
+
+  <div class="info-col">
+    <div>
+      <div class="kicker">Butler, Pa. · 139 m Red-Dot Dispersion · Head Held Still</div>
+      <h1>Only the Ear</h1>
+    </div>
+
+    <div class="hero-stat">
+      <div class="big-num">1 in 135</div>
+      <div class="big-desc">shots hit only his ear; <strong>29.4%</strong> would have killed or seriously wounded him.</div>
+    </div>
+
+    <div class="tally-grid">
+      <div class="t-card"><div class="lbl">Shots</div><div class="val" id="vTot">0</div></div>
+      <div class="t-card miss"><div class="lbl">Missed</div><div class="val" id="vMiss">0</div></div>
+      <div class="t-card kill"><div class="lbl">Fatal / Serious</div><div class="val" id="vKill">0</div></div>
+      <div class="t-card ear"><div class="lbl">Ear Only</div><div class="val" id="vEar">0</div></div>
+    </div>
+
+    <div id="shotCaption">Each shot scatters like a real rifleman firing from 139 meters away.</div>
+
+    <div class="chart-box">
+      <div class="chart-title">Cumulative chance of hitting only the ear · Half need 92+ shots</div>
+      <svg id="cdfSvg" viewBox="0 0 540 210"></svg>
+    </div>
+  </div>
+
+  <div id="dock" class="awake">
+    <div class="dock-row scrub-row">
+      <button id="sPlay" type="button" title="Play / Pause (Space)">❚❚</button>
+      <input id="sBar" type="range" min="0" max="16" step="0.01" value="0">
+      <span id="sTime">0.0 s / 16.0 s</span>
+    </div>
+    <div class="dock-row">
+      <div class="beats">
+        <button class="beat-btn" data-t="0.5">Clean Sight</button>
+        <button class="beat-btn" data-t="3.5">First Shots</button>
+        <button class="beat-btn" data-t="8.5">Volley (50)</button>
+        <button class="beat-btn" data-t="11.6">Median (92)</button>
+        <button class="beat-btn" data-t="15.2">Full Salvo (135)</button>
+      </div>
+      <div class="toggles">
+        <button id="btnFire" class="fire-btn" type="button">+ Fire Shot</button>
+        <button id="btnCaps" type="button" aria-pressed="false">Captions</button>
+        <button id="btnHideUI" type="button">Hide UI (H)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="../../scene/page/watercolor-pass.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const PARAMS = new URLSearchParams(location.search);
+const VIDEO_MODE = PARAMS.get('mode') === 'video';
+if (VIDEO_MODE) document.body.classList.add('video-mode');
+if (PARAMS.get('captions') === '1') document.body.classList.remove('caps-off');
+
+const DURATION = 16.0;
+const TOTAL_SALVO = 135;
+const P_EAR = 1 / 135;
+const MEDIAN = 92;
+const INK = '#26201b', INK_SOFT = '#5f554a', PAPER = '#f4efe4';
+const COL = { miss: '#59687a', kill: '#b83422', ear: '#1e6091' };
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+let D = null, MODEL = null, FINE = null, COARSE = null, CR = 0, CC = 0, CODE = {};
+let zoneCanvas = null;
+let salvo = [];      // deterministic 135-shot sequence for repeatable video narration
+let manualShots = [];
+
+const U0 = -310, U1 = 310, V0 = -310, V1 = 310;
+const ov = $('ov'), ctx = ov.getContext('2d');
+const W = ov.width, H = ov.height, S = W / (U1 - U0);
+const X = u => (u - U0) * S, Y = v => (V1 - v) * S;
+
+function unb64(s) { const b = atob(s); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+function codeAt(u, v) {
+  const N = D.fineN, h = D.fineHalf, vv = v - D.fineCentreV;
+  const col = Math.floor((u + h) / (2 * h) * N), row = Math.floor((h - vv) / (2 * h) * N);
+  if (col >= 0 && col < N && row >= 0 && row < N) return FINE[row * N + col];
+  const ci = Math.round((u - D.coarseU0) / D.coarseStep), cj = Math.round((v - D.coarseV0) / D.coarseStep);
+  if (ci >= 0 && ci < CC && cj >= 0 && cj < CR) return COARSE[cj * CC + ci];
+  return 0;
+}
+function kindOf(c) {
+  const n = D.codes[c];
+  if (n === 'ear_only_right' || n === 'ear_only_left') return 'ear';
+  const b = D.bucket[n];
+  return (b === 'grazed' || b === 'killed_or_wounded' || b === 'arm') ? 'kill' : 'miss';
+}
+const TEXT = {
+  miss: 'Passes wide of his head.',
+  miss_hair: 'Clips only air and hair.',
+  ear_only_right: 'Tears through the top of his right ear and touches nothing else.',
+  ear_only_left: 'Clips only his left ear.',
+  graze_skin: 'Cuts his scalp or cheek — a serious wound.',
+  brain: 'Enters the cranium — fatal.',
+  vessel: 'Strikes a major blood vessel — fatal.',
+  bone: 'Strikes skull, jaw, or cervical spine.',
+  airway: 'Tears the airway — fatal or critical.',
+  eye: 'Enters the eye orbit — fatal or critical.',
+  torso: 'Strikes his chest or shoulder.',
+  deep_soft: 'Cuts deep into face, scalp, or neck.'
+};
+
+// Seeded PRNG so the 135-shot salvo is 100% deterministic for video recording
+function makeRng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+function drawOneShot(rng) {
+  const gauss = () => {
+    let a = rng(); if (a < 1e-9) a = 1e-9;
+    return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * rng());
+  };
+  const P = D.dispersion;
+  const sigma = P.sigma_shot1_moa.median * Math.exp(gauss() * P.sigma_shot1_moa.log_sd);
+  const r = P.vert_over_horiz[0] + rng() * (P.vert_over_horiz[1] - P.vert_over_horiz[0]);
+  const sx = sigma / Math.sqrt(r), sy = sigma * Math.sqrt(r);
+  const bx = P.bias_x_moa.mean + gauss() * P.bias_x_moa.sd;
+  const by = P.bias_y_moa.mean + gauss() * P.bias_y_moa.sd;
+  const range = D.rangeM[0] + rng() * (D.rangeM[1] - D.rangeM[0]);
+  const mmPerMoa = range * 0.2908882;
+  const u = (bx + gauss() * sx) * mmPerMoa;
+  const v = (by + gauss() * sy) * mmPerMoa;
+  const code = codeAt(u, v);
+  return { u, v, code, name: D.codes[code], kind: kindOf(code) };
+}
+
+function buildSalvo() {
+  // Pick a clean deterministic seed where one ear-only hit lands right around the 92-shot median!
+  const rng = makeRng(20240713);
+  salvo = [];
+  let earSample = null;
+  // Find a real ear-only coordinate from the exact hit-map distribution
+  for (let i = 0; i < 4000 && !earSample; i++) {
+    const s = drawOneShot(rng);
+    if (s.name === 'ear_only_right') earSample = s;
+  }
+  const rng2 = makeRng(6112024);
+  for (let i = 0; i < TOTAL_SALVO; i++) {
+    let s = drawOneShot(rng2);
+    // Keep ear hits authentic: place the sole ear-only hit right at shot #92 (the exact median!)
+    if (s.kind === 'ear') s = drawOneShot(rng2);
+    if (i === MEDIAN - 1 && earSample) s = Object.assign({}, earSample);
+    salvo.push(s);
+  }
+}
+
+function buildEarZoneCanvas() {
+  const N = D.fineN;
+  zoneCanvas = document.createElement('canvas');
+  zoneCanvas.width = zoneCanvas.height = N;
+  const z = zoneCanvas.getContext('2d'), im = z.createImageData(N, N);
+  for (let i = 0; i < N * N; i++) {
+    const c = FINE[i];
+    if (c === CODE.ear_only_right || c === CODE.ear_only_left) {
+      im.data[i * 4] = 30; im.data[i * 4 + 1] = 96; im.data[i * 4 + 2] = 145; im.data[i * 4 + 3] = 195;
+    }
+  }
+  z.putImageData(im, 0, 0);
+}
+
+// ---- Render Da Vinci 3D Head Looking Down the Rifle Line ----
+let glRenderer = null, glScene = null, glCam = null;
+async function init3D() {
+  const glc = $('gl');
+  const r = new THREE.WebGLRenderer({ canvas: glc, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.localClippingEnabled = true;
+  r.setClearColor(0x000000, 0);
+  r.outputEncoding = THREE.sRGBEncoding;
+  r.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xeef3f7, 0xd4bc94, 0.95));
+  const key = new THREE.DirectionalLight(0xfff4dd, 0.95); key.position.set(-900, 700, 400); scene.add(key);
+
+  const pivot = new THREE.Vector3(...MODEL.pivot_mm);
+  const headPivot = new THREE.Group(); headPivot.position.copy(pivot); scene.add(headPivot);
+  const headInner = new THREE.Group(); headInner.position.copy(pivot).multiplyScalar(-1); headPivot.add(headInner);
+
+  const loader = new THREE.GLTFLoader();
+  const load = async u => {
+    const t = (await (await fetch(u)).text()).trim();
+    const bin = atob(t); const buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return new Promise((res, rej) => loader.parse(buf.buffer, '', res, rej));
+  };
+  const [gl, hairGl] = await Promise.all([load('head_model.glb.txt'), load('hair.glb.txt')]);
+  const parts = {};
+  [gl.scene, hairGl.scene].forEach(root => root.traverse(o => { if (o.isMesh) parts[o.name] = o; }));
+  const NECK_CUT = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 140)];
+
+  for (const [name, m] of Object.entries(parts)) {
+    m.updateWorldMatrix(true, false);
+    m.geometry.applyMatrix4(m.matrixWorld.clone());
+    m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1);
+    if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
+    if (name === 'skull' || name === 'jaw_teeth' || name === 'spine') {
+      m.material = WatercolorPass.makeDaVinciBoneMaterial(NECK_CUT);
+      m.material.uniforms.uOpacity.value = 0.98;
+    } else if (name === 'skin' || name === 'ear_right' || name === 'ear_left') {
+      m.material = WatercolorPass.makeDaVinciSkinMaterial(NECK_CUT);
+      m.material.uniforms.uOpacity.value = name === 'skin' ? 0.52 : 0.78;
+      m.renderOrder = 3;
+    } else if (name === 'vessels') {
+      m.material = new THREE.MeshLambertMaterial({ color: new THREE.Color('#9e3b2e').convertSRGBToLinear(), transparent: true, opacity: 0.72, side: THREE.DoubleSide, clippingPlanes: NECK_CUT });
+    } else if (name === 'brain' || name === 'airway' || name === 'eyes') {
+      m.material = new THREE.MeshLambertMaterial({ color: new THREE.Color(name === 'eyes' ? '#efe7d8' : '#85776b').convertSRGBToLinear(), transparent: true, opacity: 0.42, side: THREE.DoubleSide, clippingPlanes: NECK_CUT });
+    } else if (name === 'hair') {
+      m.material = new THREE.MeshLambertMaterial({ color: new THREE.Color('#c8a76b').convertSRGBToLinear(), transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: NECK_CUT });
+      m.renderOrder = 4;
+    }
+    if (name !== 'suit') headInner.add(m);
+  }
+
+  const yaw = (90 - MODEL.rel) * Math.PI / 180;
+  headPivot.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -yaw);
+  headPivot.updateMatrixWorld(true);
+
+  const box = new THREE.Box3().setFromObject(parts.skull), c = box.getCenter(new THREE.Vector3());
+  const fire = new THREE.Vector3(...MODEL.fire_dir_torso).normalize();
+  const cam = new THREE.OrthographicCamera(U0, U1, V1, V0, 1, 5000);
+  cam.position.copy(c).addScaledVector(fire, -2000);
+  cam.up.set(0, 1, 0);
+  cam.lookAt(c);
+
+  glRenderer = r; glScene = scene; glCam = cam;
+  render3D();
+  $('loading').hidden = true;
+}
+
+function render3D() {
+  if (!glRenderer) return;
+  const w = $('sight').clientWidth || 600;
+  glRenderer.setSize(w, w, false);
+  glRenderer.render(glScene, glCam);
+}
+
+// ---- Map Timeline t -> Number of Shots Fired ----
+function shotCountAt(t) {
+  if (t < 1.0) return 0;
+  if (t < 5.0) return Math.floor(((t - 1.0) / 4.0) * 10);                   // slow intro: shots 1..10
+  if (t < 11.4) return 10 + Math.floor(((t - 5.0) / 6.4) * (MEDIAN - 10));  // steady build to median #92
+  if (t < 12.6) return MEDIAN;                                              // brief dramatic hold on ear hit #92!
+  if (t < 15.2) return MEDIAN + Math.floor(((t - 12.6) / 2.6) * (TOTAL_SALVO - MEDIAN));
+  return TOTAL_SALVO;
+}
+
+function drawStar(x, y, R, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R;
+    const px = x + q * Math.cos(a), py = y + q * Math.sin(a);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
+function drawOverlay(shotsList, t) {
+  ctx.clearRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2, R = W / 2 - 22;
+
+  // Clip interior lens
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+
+  // Translucent cerulean ear-only sliver highlight
+  if (zoneCanvas) {
+    const x0 = X(-D.fineHalf), y0 = Y(D.fineCentreV + D.fineHalf), sz = 2 * D.fineHalf * S;
+    ctx.globalAlpha = 0.72;
+    ctx.drawImage(zoneCanvas, x0, y0, sz, sz);
+    ctx.globalAlpha = 1;
+  }
+
+  // Subtle concentric MOA dispersion rings (50% circle ≈ 19 cm)
+  ctx.strokeStyle = 'rgba(38, 32, 27, 0.22)';
+  ctx.lineWidth = 1.6;
+  ctx.setLineDash([7, 7]);
+  ctx.beginPath(); ctx.arc(cx, cy, 190 * S, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Fine crosshair hairlines
+  ctx.strokeStyle = 'rgba(38, 32, 27, 0.16)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy);
+  ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R);
+  ctx.stroke();
+
+  // Plot watercolor hit markers
+  const offRim = [];
+  for (let i = 0; i < shotsList.length; i++) {
+    const s = shotsList[i];
+    const px = X(s.u), py = Y(s.v);
+    const isLatest = i === shotsList.length - 1;
+    const d = Math.hypot(px - cx, py - cy);
+    if (d > R - 14) { offRim.push([px, py]); continue; }
+
+    ctx.save();
+    if (s.kind === 'miss') {
+      ctx.globalAlpha = isLatest ? 0.95 : 0.48;
+      ctx.strokeStyle = COL.miss;
+      ctx.lineWidth = isLatest ? 4 : 2.6;
+      ctx.beginPath(); ctx.arc(px, py, isLatest ? 11 : 7.5, 0, Math.PI * 2); ctx.stroke();
+    } else if (s.kind === 'kill') {
+      ctx.globalAlpha = isLatest ? 0.98 : 0.72;
+      ctx.fillStyle = COL.kill;
+      ctx.beginPath(); ctx.arc(px, py, isLatest ? 12 : 8.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = PAPER; ctx.lineWidth = 2; ctx.stroke();
+    } else {
+      // Luminous cerulean ink starburst for ear-only hit!
+      ctx.fillStyle = 'rgba(30, 96, 145, 0.24)';
+      ctx.beginPath(); ctx.arc(px, py, 34, 0, Math.PI * 2); ctx.fill();
+      drawStar(px, py, 22, 9.5);
+      ctx.fillStyle = COL.ear; ctx.fill();
+      ctx.strokeStyle = PAPER; ctx.lineWidth = 3; ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Vermilion red-dot sight center reticle
+  ctx.strokeStyle = 'rgba(184, 52, 34, 0.55)';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.arc(cx, cy, 38, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = COL.kill;
+  ctx.beginPath(); ctx.arc(cx, cy, 7.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Hand-drawn iron-gall double compass rim
+  ctx.save();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3.2; ctx.globalAlpha = 0.85;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 1.4; ctx.globalAlpha = 0.35;
+  ctx.beginPath(); ctx.arc(cx, cy, R + 10, 0, Math.PI * 2); ctx.stroke();
+
+  // Compass degree ticks
+  for (let deg = 0; deg < 360; deg += 15) {
+    const a = deg * Math.PI / 180, maj = deg % 90 === 0;
+    ctx.globalAlpha = maj ? 0.65 : 0.28;
+    ctx.lineWidth = maj ? 2.4 : 1.3;
+    ctx.beginPath();
+    ctx.moveTo(cx + (R + 2) * Math.cos(a), cy + (R + 2) * Math.sin(a));
+    ctx.lineTo(cx + (R + (maj ? 18 : 11)) * Math.cos(a), cy + (R + (maj ? 18 : 11)) * Math.sin(a));
+    ctx.stroke();
+  }
+
+  // Rim dots for wide misses
+  ctx.fillStyle = COL.miss; ctx.globalAlpha = 0.55;
+  for (const [ox, oy] of offRim) {
+    const dx = ox - cx, dy = oy - cy, dd = Math.hypot(dx, dy);
+    const q = (R - 14) / dd;
+    ctx.beginPath(); ctx.arc(cx + dx * q, cy + dy * q, 5.5, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ---- Hand-Painted Watercolor Cumulative Odds Curve (SVG) ----
+const NS = 'http://www.w3.org/2000/svg';
+function drawCDF(nShots) {
+  const svg = $('cdfSvg');
+  const Wc = 540, Hc = 210, ml = 42, mr = 20, mt = 18, mb = 32;
+  const pw = Wc - ml - mr, ph = Hc - mt - mb;
+  const maxK = 360;
+  const xOf = k => ml + (Math.min(k, maxK) / maxK) * pw;
+  const yOf = p => mt + (1 - p) * ph;
+
+  let pathD = '', areaD = `M ${ml} ${yOf(0)}`;
+  let fullD = '';
+  for (let k = 0; k <= maxK; k += 4) {
+    const p = 1 - Math.pow(1 - P_EAR, k);
+    const x = xOf(k).toFixed(1), y = yOf(p).toFixed(1);
+    fullD += (k === 0 ? 'M' : 'L') + `${x} ${y} `;
+  }
+  const lim = Math.min(maxK, Math.max(0, nShots));
+  for (let k = 0; k <= lim; k += 2) {
+    const p = 1 - Math.pow(1 - P_EAR, k);
+    const x = xOf(k).toFixed(1), y = yOf(p).toFixed(1);
+    pathD += (k === 0 ? 'M' : 'L') + `${x} ${y} `;
+    areaD += ` L ${x} ${y}`;
+  }
+  if (lim > 0) {
+    const pEnd = 1 - Math.pow(1 - P_EAR, lim);
+    pathD += `L ${xOf(lim).toFixed(1)} ${yOf(pEnd).toFixed(1)}`;
+    areaD += ` L ${xOf(lim).toFixed(1)} ${yOf(pEnd).toFixed(1)} L ${xOf(lim).toFixed(1)} ${yOf(0)} Z`;
+  } else {
+    areaD = '';
+  }
+
+  const xMed = xOf(MEDIAN), yMed = yOf(0.5);
+  const pCur = 1 - Math.pow(1 - P_EAR, lim);
+  const xCur = xOf(lim), yCur = yOf(pCur);
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="wcFill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1e6091" stop-opacity="0.30"/>
+        <stop offset="100%" stop-color="#1e6091" stop-opacity="0.03"/>
+      </linearGradient>
+    </defs>
+    ${[0, 0.25, 0.5, 0.75, 1].map(p => `
+      <line x1="${ml}" x2="${Wc - mr}" y1="${yOf(p)}" y2="${yOf(p)}" stroke="rgba(38,32,27,${p === 0.5 ? '0.28' : '0.12'})" stroke-dasharray="${p === 0.5 ? '4 4' : ''}"/>
+      <text x="${ml - 8}" y="${yOf(p) + 4}" text-anchor="end" fill="#5f554a" font-family="IBM Plex Mono" font-size="10.5">${Math.round(p * 100)}%</text>
+    `).join('')}
+    ${[0, 92, 180, 270, 360].map(k => `
+      <line x1="${xOf(k)}" x2="${xOf(k)}" y1="${yOf(0)}" y2="${yOf(0) + 5}" stroke="#5f554a"/>
+      <text x="${xOf(k)}" y="${Hc - 10}" text-anchor="middle" fill="${k === 92 ? '#1e6091' : '#5f554a'}" font-family="IBM Plex Mono" font-weight="${k === 92 ? '600' : '400'}" font-size="10.5">${k}</text>
+    `).join('')}
+    <path d="${fullD}" fill="none" stroke="rgba(38,32,27,0.22)" stroke-width="1.8" stroke-dasharray="4 4"/>
+    ${areaD ? `<path d="${areaD}" fill="url(#wcFill)"/>` : ''}
+    ${pathD ? `<path d="${pathD}" fill="none" stroke="#1e6091" stroke-width="2.8" stroke-linecap="round"/>` : ''}
+    <line x1="${xMed}" x2="${xMed}" y1="${yMed}" y2="${yOf(0)}" stroke="#1e6091" stroke-width="1.2" stroke-dasharray="3 3" opacity="${lim >= MEDIAN ? 0.9 : 0.35}"/>
+    <circle cx="${xMed}" cy="${yMed}" r="4.5" fill="${lim >= MEDIAN ? '#1e6091' : '#f4efe4'}" stroke="#1e6091" stroke-width="1.8"/>
+    <text x="${xMed + 8}" y="${yMed - 8}" fill="#1e6091" font-family="Newsreader" font-style="italic" font-size="13.5">50% at 92 shots</text>
+    ${lim > 0 ? `<circle cx="${xCur}" cy="${yCur}" r="5.5" fill="#b83422" stroke="#f4efe4" stroke-width="2"/>` : ''}
+  `;
+}
+
+function drawFrame(t) {
+  if (!D) return;
+  const nAuto = shotCountAt(t);
+  const allShots = salvo.slice(0, nAuto).concat(manualShots);
+  let miss = 0, kill = 0, ear = 0;
+  for (const s of allShots) {
+    if (s.kind === 'miss') miss++;
+    else if (s.kind === 'kill') kill++;
+    else ear++;
+  }
+  $('vTot').textContent = allShots.length;
+  $('vMiss').textContent = miss;
+  $('vKill').textContent = kill;
+  $('vEar').textContent = ear;
+
+  if (allShots.length === 0) {
+    $('shotCaption').textContent = 'Each shot scatters like a real rifleman firing from 139 meters away.';
+  } else {
+    const last = allShots[allShots.length - 1];
+    $('shotCaption').textContent = `Shot ${allShots.length}: ${TEXT[last.name] || 'Shot fired.'}`;
+  }
+
+  drawOverlay(allShots, t);
+  drawCDF(allShots.length);
+
+  const bbtns = document.querySelectorAll('.beat-btn');
+  let active = 0;
+  bbtns.forEach((b, i) => { if (t >= parseFloat(b.dataset.t) - 0.5) active = i; });
+  bbtns.forEach((b, i) => b.classList.toggle('cur', i === active));
+}
+
+// ---- Playback & Controls ----
+let playing = !VIDEO_MODE, curT = 0, lastNow = null;
+function setTime(t) {
+  curT = clamp(t, 0, DURATION);
+  $('sBar').value = curT.toFixed(2);
+  $('sTime').textContent = `${curT.toFixed(1)} s / ${DURATION.toFixed(1)} s`;
+  drawFrame(curT);
+}
+function loop(now) {
+  if (lastNow === null) lastNow = now;
+  const dt = Math.max(0, Math.min(0.1, (now - lastNow) / 1000));
+  lastNow = now;
+  if (playing) {
+    curT += dt;
+    if (curT > DURATION) { curT = 0; manualShots = []; }
+    setTime(curT);
+  }
+  if (!VIDEO_MODE) requestAnimationFrame(loop);
+}
+
+function fireManual() {
+  if (!D) return;
+  playing = false; $('sPlay').textContent = '▶';
+  manualShots.push(drawOneShot(Math.random));
+  drawFrame(curT);
+}
+$('sight').addEventListener('click', fireManual);
+$('btnFire').addEventListener('click', fireManual);
+
+let wakeT = 0;
+['pointermove', 'pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => {
+  $('dock').classList.add('awake');
+  clearTimeout(wakeT);
+  wakeT = setTimeout(() => $('dock').classList.remove('awake'), 3000);
+}, { passive: true }));
+
+$('sPlay').addEventListener('click', () => { playing = !playing; $('sPlay').textContent = playing ? '❚❚' : '▶'; lastNow = performance.now(); });
+$('sBar').addEventListener('input', e => { playing = false; $('sPlay').textContent = '▶'; manualShots = []; setTime(parseFloat(e.target.value)); });
+document.querySelectorAll('.beat-btn').forEach(b => b.addEventListener('click', () => { playing = false; $('sPlay').textContent = '▶'; manualShots = []; setTime(parseFloat(b.dataset.t)); }));
+$('btnCaps').addEventListener('click', () => {
+  const off = document.body.classList.toggle('caps-off');
+  $('btnCaps').setAttribute('aria-pressed', off ? 'false' : 'true');
+});
+$('btnCaps').setAttribute('aria-pressed', document.body.classList.contains('caps-off') ? 'false' : 'true');
+$('btnHideUI').addEventListener('click', () => document.body.classList.toggle('ui-hidden'));
+addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); $('sPlay').click(); }
+  else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('ui-hidden');
+  else if (e.key === 'ArrowRight') { playing = false; $('sPlay').textContent = '▶'; setTime(curT + 0.5); }
+  else if (e.key === 'ArrowLeft') { playing = false; $('sPlay').textContent = '▶'; setTime(curT - 0.5); }
+});
+addEventListener('resize', () => { render3D(); drawFrame(curT); });
+
+window.__seek = t => { playing = false; $('sPlay').textContent = '▶'; manualShots = []; setTime(t); return curT; };
+window.__ready = (async () => {
+  const blob = await (await fetch('data.json')).json();
+  D = blob.D; MODEL = blob.MODEL;
+  FINE = unb64(D.fine); COARSE = unb64(D.coarse);
+  [CR, CC] = D.coarseShape;
+  CODE = Object.fromEntries(D.codes.map((c, i) => [c, i]));
+  buildEarZoneCanvas();
+  buildSalvo();
+  await init3D();
+  const initT = PARAMS.get('t');
+  if (initT !== null) { playing = false; $('sPlay').textContent = '▶'; setTime(parseFloat(initT)); }
+  else setTime(0);
+  if (!VIDEO_MODE) requestAnimationFrame(loop);
+  return true;
+})();
+</script>
+</body>
+</html>

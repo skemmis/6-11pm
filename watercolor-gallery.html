@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6:11 p.m. — Watercolor Screening Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  --paper: #f4efe4;
+  --paper-card: #fbf8f0;
+  --ink: #26201b;
+  --ink-soft: #5f554a;
+  --rule: rgba(38, 32, 27, 0.22);
+  --vermilion: #b83422;
+  --cerulean: #1e6091;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: var(--font-serif); }
+body {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  overflow: hidden;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 60% 45%, rgba(255, 252, 245, 0.45) 0%, rgba(235, 226, 209, 0.5) 75%, rgba(218, 206, 185, 0.65) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+}
+
+aside {
+  border-right: 1px solid var(--rule);
+  background: rgba(251, 248, 240, 0.72);
+  display: flex; flex-direction: column;
+  padding: 22px 18px;
+  overflow-y: auto;
+}
+.brand-k {
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--vermilion);
+}
+aside h1 {
+  margin: 4px 0 4px; font-family: var(--font-serif); font-weight: 500;
+  font-size: 26px; line-height: 1.1; letter-spacing: -0.015em;
+}
+aside .dek {
+  margin: 0 0 18px; font-size: 14px; font-style: italic; color: var(--ink-soft); line-height: 1.4;
+}
+
+.nav-list { display: flex; flex-direction: column; gap: 6px; }
+.nav-item {
+  text-align: left;
+  background: rgba(255, 252, 245, 0.55);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.nav-item:hover { background: #fff; border-color: var(--rule); }
+.nav-item.active {
+  background: #fff;
+  border-color: var(--ink);
+  box-shadow: 0 4px 14px rgba(38, 32, 27, 0.08);
+}
+.nav-num {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft);
+}
+.nav-item.active .nav-num { color: var(--vermilion); }
+.nav-title {
+  font-family: var(--font-serif); font-size: 17px; font-weight: 600;
+  color: var(--ink); margin: 2px 0 2px;
+}
+.nav-desc {
+  font-family: var(--font-serif); font-size: 13px; color: var(--ink-soft); line-height: 1.32;
+}
+
+main {
+  display: flex; flex-direction: column; padding: 18px 24px 20px; gap: 12px;
+  min-width: 0; height: 100%;
+}
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.cur-meta .k { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
+.cur-meta h2 { margin: 2px 0 0; font-family: var(--font-serif); font-weight: 500; font-size: 24px; }
+.actions { display: flex; gap: 8px; align-items: center; }
+.btn {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+  color: var(--ink); background: rgba(255, 252, 245, 0.85);
+  border: 1px solid var(--rule); border-radius: 4px; padding: 7px 12px;
+  text-decoration: none; cursor: pointer;
+}
+.btn:hover { background: #fff; border-color: var(--ink); }
+.btn.primary { background: var(--vermilion); border-color: var(--vermilion); color: var(--paper); }
+
+.viewer-wrap {
+  flex: 1; min-height: 0;
+  display: grid; place-items: center;
+}
+.frame-16x9 {
+  position: relative;
+  width: 100%;
+  max-height: 100%;
+  aspect-ratio: 16 / 9;
+  background: #141a24;
+  border: 1px solid var(--ink);
+  box-shadow: 0 18px 48px rgba(38, 32, 27, 0.18);
+  overflow: hidden;
+}
+iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+@media (max-width: 900px) {
+  body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow: auto; }
+  aside { border-right: 0; border-bottom: 1px solid var(--rule); max-height: 240px; }
+}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand-k">6:11 p.m. · YouTube Edition</div>
+  <h1>Watercolor Screening Room</h1>
+  <p class="dek">All 8 visual sequences unified in cold-press cotton paper, iron-gall ink, and architectural watercolor.</p>
+  <div class="nav-list" id="navList"></div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <div class="cur-meta">
+      <div class="k" id="curK">Sequence 01 of 08</div>
+      <h2 id="curTitle">Butler Opening Flyover</h2>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnPrev" type="button">← Prev</button>
+      <button class="btn" id="btnNext" type="button">Next →</button>
+      <a class="btn primary" id="btnFull" href="#" target="_blank" rel="noopener">Open Full Screen ↗</a>
+    </div>
+  </div>
+  <div class="viewer-wrap">
+    <div class="frame-16x9">
+      <iframe id="viewer" allow="autoplay; fullscreen"></iframe>
+    </div>
+  </div>
+</main>
+
+<script>
+const ITEMS = [
+  { num: '01 · OPENING', title: 'Butler Opening Flyover', desc: '4-step outline & paper-isolation handoff into the 3D watercolor grounds and Da Vinci skull turn.', url: 'butler-shooting/scene/page/opening-watercolor.html' },
+  { num: '02 · SURFACE AREA', title: 'The Ear by Area', desc: 'Sepia portrait washed into hit zones that lift off as watercolor droplets into a pie chart (1.5%).', url: 'butler-shooting/infographics/00-face-map/watercolor.html' },
+  { num: '03 · STATIC ODDS', title: 'Only the Ear (1 in 135)', desc: 'Da Vinci 3D skull inside a hand-drawn sight with an auto-firing 135-shot salvo and odds curve.', url: 'butler-shooting/infographics/01-ear-shot/watercolor.html' },
+  { num: '04 · MOVING ODDS', title: 'Moving Target (1 in 990)', desc: 'Live turning 3D Da Vinci head, broadcast inset, dynamic ear corridor, and 690-shot median curve.', url: 'butler-shooting/infographics/03-fire-while-turning/watercolor.html' },
+  { num: '05 · FINAL MINUTE', title: 'The Chart Minute', desc: 'Final 65 seconds: overhead head-angle diagrams, zooming speech timeline, and broadcast clips.', url: 'butler-shooting/open-questions/final-turn/page/watercolor.html' },
+  { num: '06 · MARKETS', title: 'The Bump', desc: 'Animated Polymarket election-odds chart painted in layered watercolor washes.', url: 'butler-shooting/infographics/04-the-bump/watercolor.html' },
+  { num: '07 · EVIDENCE', title: 'Loop Hypothesis Exhibits', desc: 'Four side-by-side archival comparison plates pairing time-loop films with Trump footage.', url: 'time-loop/01-exhibits/watercolor.html' },
+  { num: '08 · EXPLAINER', title: 'The Loops Explainer', desc: 'Rising vertical time-loop coils paired with four brand-new watercolor power-up illustrations.', url: 'time-loop/03-loop-explainer/watercolor.html' }
+];
+
+const nav = document.getElementById('navList');
+const viewer = document.getElementById('viewer');
+let cur = 0;
+
+ITEMS.forEach((it, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'nav-item';
+  b.innerHTML = `<div class="nav-num">${it.num}</div><div class="nav-title">${it.title}</div><div class="nav-desc">${it.desc}</div>`;
+  b.addEventListener('click', () => select(i));
+  nav.appendChild(b);
+});
+
+function select(i) {
+  cur = (i + ITEMS.length) % ITEMS.length;
+  const it = ITEMS[cur];
+  document.getElementById('curK').textContent = `Sequence 0${cur + 1} of 0${ITEMS.length} · ${it.num}`;
+  document.getElementById('curTitle').textContent = it.title;
+  document.getElementById('btnFull').href = it.url;
+  viewer.src = it.url;
+  document.querySelectorAll('.nav-item').forEach((el, idx) => el.classList.toggle('active', idx === cur));
+  history.replaceState(null, '', '#s=' + (cur + 1));
+}
+
+document.getElementById('btnPrev').addEventListener('click', () => select(cur - 1));
+document.getElementById('btnNext').addEventListener('click', () => select(cur + 1));
+
+const m = location.hash.match(/s=(\d+)/);
+select(m ? Math.max(0, Math.min(ITEMS.length - 1, parseInt(m[1], 10) - 1)) : 0);
+</script>
+</body>
+</html>

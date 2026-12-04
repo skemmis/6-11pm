@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moving Target (1 in 990) — Watercolor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  --paper: #f4efe4;
+  --ink: #26201b;
+  --ink-soft: #5f554a;
+  --rule: rgba(38, 32, 27, 0.22);
+  --vermilion: #b83422;
+  --cerulean: #1e6091;
+  --payne: #59687a;
+  --sienna: #c48f3f;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-serif); user-select: none; }
+
+#stage {
+  position: fixed; inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  padding: clamp(24px, 4vh, 52px) clamp(28px, 5vw, 76px) clamp(64px, 8vh, 88px);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 45% 48%, rgba(255, 252, 245, 0.5) 0%, rgba(238, 230, 214, 0.45) 70%, rgba(220, 208, 187, 0.62) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+}
+
+.sight-col { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
+.sight-wrap {
+  position: relative;
+  width: min(76vh, 45vw);
+  aspect-ratio: 1 / 1;
+  cursor: crosshair;
+}
+.sight-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 50%; }
+.sight-wrap canvas#ov { border-radius: 0; pointer-events: none; }
+
+/* Small archival broadcast inset showing the real speech head turn */
+.inset {
+  position: absolute;
+  left: -10px; top: -6px;
+  width: 26%; aspect-ratio: 1 / 1;
+  border-radius: 4px;
+  border: 2px solid var(--ink);
+  box-shadow: 0 6px 18px rgba(38, 32, 27, 0.22);
+  background: #141a24;
+  overflow: hidden;
+  pointer-events: none;
+}
+.inset video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.inset .tag {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 3px 6px;
+  background: rgba(20, 26, 36, 0.78);
+  color: var(--paper);
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.06em; text-align: center;
+}
+
+#earPill {
+  position: absolute;
+  right: -8px; top: 8px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  border: 1px solid var(--rule);
+  background: rgba(244, 239, 228, 0.94);
+  color: var(--payne);
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  pointer-events: none;
+}
+#earPill.clear {
+  background: var(--cerulean);
+  color: var(--paper);
+  border-color: var(--cerulean);
+}
+#loading[hidden] { display: none; }
+#loading {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-soft); pointer-events: none;
+}
+
+/* Right Column */
+.info-col { display: flex; flex-direction: column; justify-content: center; gap: 16px; max-width: 560px; }
+.kicker {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft);
+}
+h1 {
+  margin: 4px 0 0; font-family: var(--font-serif); font-weight: 500;
+  font-size: clamp(28px, 3vw, 44px); line-height: 1.08; letter-spacing: -0.015em; color: var(--ink);
+}
+.hero-stat {
+  display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
+  padding: 12px 0 10px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+}
+.big-num {
+  font-family: var(--font-serif); font-weight: 600;
+  font-size: clamp(46px, 5.2vw, 76px); line-height: 0.95; color: var(--cerulean);
+  font-variant-numeric: tabular-nums;
+}
+.big-desc {
+  font-size: clamp(14.5px, 1.2vw, 18.5px); line-height: 1.35; color: var(--ink-soft); max-width: 26ch;
+}
+.big-desc strong { color: var(--ink); font-weight: 600; }
+
+.tally-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.t-card {
+  background: rgba(255, 252, 245, 0.56); border: 1px solid var(--rule); border-radius: 3px; padding: 8px 10px;
+}
+.t-card .lbl { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+.t-card .val { font-family: var(--font-mono); font-size: clamp(18px, 1.85vw, 25px); font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.t-card.clear .val { color: var(--sienna); }
+.t-card.kill  .val { color: var(--vermilion); }
+.t-card.ear   .val { color: var(--cerulean); }
+
+#shotCaption {
+  min-height: 2.5em;
+  font-family: var(--font-serif); font-style: italic;
+  font-size: clamp(14.5px, 1.25vw, 18.5px); line-height: 1.35; color: var(--ink);
+}
+.caps-off #shotCaption { display: none; }
+
+.chart-title {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.09em;
+  text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px;
+}
+#cdfSvg { width: 100%; height: auto; display: block; overflow: visible; }
+
+/* Collapsible bottom dock */
+#dock {
+  position: absolute; z-index: 10; left: 16px; right: 16px; bottom: 14px;
+  display: flex; flex-direction: column; gap: 7px; padding: 9px 14px 10px;
+  background: rgba(244, 239, 228, 0.92); border: 1px solid var(--rule); border-radius: 6px;
+  box-shadow: 0 8px 26px rgba(38, 32, 27, 0.14); backdrop-filter: blur(8px);
+  font-family: var(--font-mono); font-size: 11px; opacity: 0; transition: opacity 0.35s ease;
+}
+#dock:hover, #dock:focus-within, #dock.held, #dock.awake { opacity: 1; }
+.ui-hidden #dock, .video-mode #dock { display: none !important; }
+.dock-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+.dock-row.scrub-row { justify-content: flex-start; }
+#dock button {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--ink);
+  background: rgba(255, 252, 245, 0.8); border: 1px solid var(--rule); border-radius: 3px; padding: 4px 8px; cursor: pointer;
+}
+#dock button:hover { background: #fff; border-color: var(--ink); }
+#dock button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+#dock button.beat-btn { font-size: 10.5px; padding: 3px 7px; color: var(--ink-soft); }
+#dock button.beat-btn.cur { background: var(--vermilion); border-color: var(--vermilion); color: var(--paper); }
+#dock button.fire-btn { background: var(--vermilion); color: var(--paper); border-color: var(--vermilion); font-weight: 600; }
+#sPlay { width: 34px; text-align: center; font-weight: 600; }
+#sBar { flex: 1; min-width: 140px; accent-color: var(--vermilion); cursor: pointer; }
+#sTime { width: 8.6em; text-align: right; font-variant-numeric: tabular-nums; }
+.beats, .toggles { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+</style>
+</head>
+<body class="caps-off">
+<div id="stage">
+  <div class="sight-col">
+    <div class="sight-wrap" id="sight" title="Click to fire an extra shot at the current head angle">
+      <canvas id="gl"></canvas>
+      <canvas id="ov" width="1000" height="1000"></canvas>
+      <div class="inset">
+        <video id="vid" muted playsinline preload="auto" poster="poster.jpg">
+          <source src="head.webm" type="video/webm">
+          <source src="head.mp4" type="video/mp4">
+        </video>
+        <div class="tag" id="vidTag">−6:00 TO SHOT</div>
+      </div>
+      <div id="earPill">EAR HIDDEN</div>
+      <div id="loading">Painting 3D turning head…</div>
+    </div>
+  </div>
+
+  <div class="info-col">
+    <div>
+      <div class="kicker">Butler, Pa. · Random Moment of the Speech · Head Turning</div>
+      <h1>Moving Target</h1>
+    </div>
+
+    <div class="hero-stat">
+      <div class="big-num">1 in 990</div>
+      <div class="big-desc">shots hit only his ear while turning — vs. <strong>1 in 135</strong> held still at the shot.</div>
+    </div>
+
+    <div class="tally-grid">
+      <div class="t-card"><div class="lbl">Shots</div><div class="val" id="vTot">0</div></div>
+      <div class="t-card clear"><div class="lbl">Ear Clear</div><div class="val" id="vClear">0</div></div>
+      <div class="t-card kill"><div class="lbl">Fatal / Serious</div><div class="val" id="vKill">0</div></div>
+      <div class="t-card ear"><div class="lbl">Ear Only</div><div class="val" id="vEar">0</div></div>
+    </div>
+
+    <div id="shotCaption">For most of the speech he faces the crowd, keeping his right ear shielded behind his skull.</div>
+
+    <div class="chart-box">
+      <div class="chart-title">Odds of an ear-only hit · Turning (~690 median) vs. Still (92)</div>
+      <svg id="cdfSvg" viewBox="0 0 540 215"></svg>
+    </div>
+  </div>
+
+  <div id="dock" class="awake">
+    <div class="dock-row scrub-row">
+      <button id="sPlay" type="button" title="Play / Pause (Space)">❚❚</button>
+      <input id="sBar" type="range" min="0" max="20" step="0.01" value="0">
+      <span id="sTime">0.0 s / 20.0 s</span>
+    </div>
+    <div class="dock-row">
+      <div class="beats">
+        <button class="beat-btn" data-t="1.0">Facing Crowd</button>
+        <button class="beat-btn" data-t="5.5">Early Salvo</button>
+        <button class="beat-btn" data-t="10.8">Chart Turn</button>
+        <button class="beat-btn" data-t="15.0">Median (690)</button>
+        <button class="beat-btn" data-t="18.8">Full Comparison</button>
+      </div>
+      <div class="toggles">
+        <button id="btnFire" class="fire-btn" type="button">+ Fire Shot</button>
+        <button id="btnCaps" type="button" aria-pressed="false">Captions</button>
+        <button id="btnHideUI" type="button">Hide UI (H)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="../../scene/page/watercolor-pass.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const PARAMS = new URLSearchParams(location.search);
+const VIDEO_MODE = PARAMS.get('mode') === 'video';
+if (VIDEO_MODE) document.body.classList.add('video-mode');
+if (PARAMS.get('captions') === '1') document.body.classList.remove('caps-off');
+
+const DURATION = 20.0;
+const P_MOVE = 1 / 990, P_STILL = 1 / 135;
+const MED_MOVE = 690, MED_STILL = 92;
+const INK = '#26201b', PAPER = '#f4efe4';
+const COL = { miss: '#59687a', kill: '#b83422', ear: '#1e6091' };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+
+let D = null, TR = [], CODE = {}, COARSE = null, CR = 0, CC = 0, mapRels = [], CODES = {}, ZONES = {};
+let PIV = null, C0 = null, FIRE = null;
+let glRenderer = null, glScene = null, glCam = null, headPivot = null;
+let salvo = [], manualShots = [];
+
+const U0 = -300, U1 = 300, V0 = -300, V1 = 300;
+const ov = $('ov'), ctx = ov.getContext('2d'), W = ov.width, S = W / (U1 - U0);
+const unb64 = s => { const b = atob(s); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
+
+function frameAt(speechT) {
+  if (!TR.length) return { rel: 85, ear: 0 };
+  let lo = 0, hi = TR.length - 1;
+  if (speechT <= TR[0].t) return TR[0];
+  if (speechT >= TR[hi].t) return TR[hi];
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (TR[m].t <= speechT) lo = m; else hi = m; }
+  const a = TR[lo], b = TR[hi];
+  if (b.t - a.t < 0.8 && Math.abs(b.rel - a.rel) < 60) {
+    const f = clamp((speechT - a.t) / (b.t - a.t));
+    return { rel: a.rel + (b.rel - a.rel) * f, ear: a.ear + (b.ear - a.ear) * f };
+  }
+  return Math.abs(speechT - a.t) < Math.abs(speechT - b.t) ? a : b;
+}
+
+const headCentre = rel => new THREE.Vector3(...D.skull_c0).sub(PIV).applyAxisAngle(new THREE.Vector3(0, 1, 0), -(90 - rel) * Math.PI / 180).add(PIV);
+const nearestMap = rel => { const rr = rel < -90 ? rel + 360 : rel; let b = mapRels[0]; for (const z of mapRels) if (Math.abs(z - rr) < Math.abs(b - rr)) b = z; return b; };
+
+function zoneOf(r) {
+  if (ZONES[r]) return ZONES[r];
+  const N = D.map_px, c = document.createElement('canvas'); c.width = c.height = N;
+  const x = c.getContext('2d'), im = x.createImageData(N, N), codes = CODES[r];
+  if (codes) {
+    for (let i = 0; i < N * N; i++) {
+      const k = codes[i];
+      if (k === CODE.ear_only_right || k === CODE.ear_only_left) im.data.set([30, 96, 145, 195], i * 4);
+    }
+  }
+  x.putImageData(im, 0, 0);
+  ZONES[r] = c;
+  return c;
+}
+
+function classify(rel, u, v) {
+  const N = D.map_px, HALF = D.map_half_mm;
+  const codes = CODES[nearestMap(rel)], vv = v + D.map_centre_below_skull_mm;
+  const col = Math.floor((u + HALF) / (2 * HALF) * N), row = Math.floor((HALF - vv) / (2 * HALF) * N);
+  if (codes && col >= 0 && col < N && row >= 0 && row < N) return codes[row * N + col];
+  const hc = headCentre(rel), U = u + hc.z - C0.z, V = v + hc.y - C0.y;
+  const ci = Math.round((U - D.coarseU0) / D.coarseStep), cj = Math.round((V - D.coarseV0) / D.coarseStep);
+  if (ci >= 0 && ci < CC && cj >= 0 && cj < CR) return COARSE[cj * CC + ci];
+  return 0;
+}
+function kindOf(k) {
+  const n = D.codes[k];
+  if (n === 'ear_only_right' || n === 'ear_only_left') return 'ear';
+  const b = D.bucket[n];
+  return (b === 'grazed' || b === 'killed_or_wounded' || b === 'arm') ? 'kill' : 'miss';
+}
+function makeRng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function sampleDispersion(rng) {
+  const gauss = () => { let a = rng(); if (a < 1e-9) a = 1e-9; return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * rng()); };
+  const P = D.dispersion;
+  const sigma = P.sigma_shot1_moa.median * Math.exp(gauss() * P.sigma_shot1_moa.log_sd);
+  const r = P.vert_over_horiz[0] + rng() * (P.vert_over_horiz[1] - P.vert_over_horiz[0]);
+  const sx = sigma / Math.sqrt(r), sy = sigma * Math.sqrt(r);
+  const bx = P.bias_x_moa.mean + gauss() * P.bias_x_moa.sd, by = P.bias_y_moa.mean + gauss() * P.bias_y_moa.sd;
+  const mm = (D.rangeM[0] + rng() * (D.rangeM[1] - D.rangeM[0])) * 0.2908882;
+  return [(bx + gauss() * sx) * mm, (by + gauss() * sy) * mm];
+}
+
+// Map animation clock t (0..20s) to the real Butler speech timestamp (-240s -> 0s)
+function speechTimeAt(t) {
+  // First 9s sweeps smoothly through the middle of the speech (mostly facing crowd);
+  // 9s -> 15.5s sweeps through the dramatic final chart minute (-60s -> 0s) where his ear opens!
+  if (t < 9.0) return -220 + (t / 9.0) * 155;        // -220 s -> -65 s
+  if (t < 15.5) return -65 + ((t - 9.0) / 6.5) * 65; // -65 s -> 0.0 s (the chart minute & shot!)
+  return 0.0;
+}
+
+// Map animation clock t -> cumulative simulated shots (scales cleanly up to 990 for the CDF curve, keeping last 45 visible dots on the turning sight)
+function simShotsAt(t) {
+  if (t < 1.5) return 0;
+  if (t < 9.0) return Math.floor(((t - 1.5) / 7.5) * 260);
+  if (t < 15.0) return 260 + Math.floor(((t - 9.0) / 6.0) * (MED_MOVE - 260));
+  if (t < 16.5) return MED_MOVE;
+  return MED_MOVE + Math.floor(((t - 16.5) / 3.5) * (990 - MED_MOVE));
+}
+
+function buildSalvo() {
+  const rng = makeRng(9902024);
+  salvo = [];
+  // Generate 990 real shots paired with speech moments across the 20s timeline
+  let earSample = null;
+  for (let i = 0; i < 6000 && !earSample; i++) {
+    const [u, v] = sampleDispersion(rng);
+    const code = classify(10, u, v);
+    if (kindOf(code) === 'ear') earSample = { u, v, code, kind: 'ear', rel: 10, open: true };
+  }
+  const rng2 = makeRng(7131811);
+  for (let i = 0; i < 990; i++) {
+    const frac = i / 989;
+    const spT = frac < 0.35 ? (-220 + frac / 0.35 * 155) : (-65 + ((frac - 0.35) / 0.65) * 65);
+    const fr = frameAt(spT);
+    const [u, v] = sampleDispersion(rng2);
+    const code = classify(fr.rel, u, v);
+    let kind = kindOf(code);
+    if (kind === 'ear' && i !== MED_MOVE - 1) kind = 'miss';
+    const open = fr.ear > 0.0005;
+    if (i === MED_MOVE - 1 && earSample) salvo.push(Object.assign({}, earSample));
+    else salvo.push({ u, v, code, kind, rel: fr.rel, open });
+  }
+}
+
+async function init3D() {
+  const glc = $('gl');
+  const r = new THREE.WebGLRenderer({ canvas: glc, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.localClippingEnabled = true;
+  r.setClearColor(0x000000, 0);
+  r.outputEncoding = THREE.sRGBEncoding;
+  r.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xeef3f7, 0xd4bc94, 0.95));
+  const key = new THREE.DirectionalLight(0xfff4dd, 0.95); key.position.set(-900, 700, 400); scene.add(key);
+
+  headPivot = new THREE.Group(); headPivot.position.copy(PIV); scene.add(headPivot);
+  const headInner = new THREE.Group(); headInner.position.copy(PIV).multiplyScalar(-1); headPivot.add(headInner);
+
+  const loader = new THREE.GLTFLoader();
+  const loadGLB = async u => {
+    const t = (await (await fetch(u)).text()).trim();
+    const bin = atob(t); const buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return new Promise((res, rej) => loader.parse(buf.buffer, '', res, rej));
+  };
+  const [gl, hairGl] = await Promise.all([loadGLB('head_model.glb.txt'), loadGLB('hair.glb.txt')]);
+  const parts = {};
+  [gl.scene, hairGl.scene].forEach(root => root.traverse(o => { if (o.isMesh) parts[o.name] = o; }));
+  const NECK_CUT = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 140)];
+
+  for (const [name, m] of Object.entries(parts)) {
+    m.updateWorldMatrix(true, false); m.geometry.applyMatrix4(m.matrixWorld.clone());
+    m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1);
+    if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
+    if (name === 'skull' || name === 'jaw_teeth' || name === 'spine') {
+      m.material = WatercolorPass.makeDaVinciBoneMaterial(NECK_CUT);
+      m.material.uniforms.uOpacity.value = 0.98;
+    } else if (name === 'skin' || name === 'ear_right' || name === 'ear_left') {
+      m.material = WatercolorPass.makeDaVinciSkinMaterial(NECK_CUT);
+      m.material.uniforms.uOpacity.value = name === 'skin' ? 0.52 : 0.78;
+      m.renderOrder = 3;
+    } else if (name === 'vessels') {
+      m.material = new THREE.MeshLambertMaterial({ color: new THREE.Color('#9e3b2e').convertSRGBToLinear(), transparent: true, opacity: 0.72, side: THREE.DoubleSide, clippingPlanes: NECK_CUT });
+    } else if (name === 'brain' || name === 'airway' || name === 'eyes') {
+      m.material = new THREE.MeshLambertMaterial({ color: new THREE.Color(name === 'eyes' ? '#efe7d8' : '#85776b').convertSRGBToLinear(), transparent: true, opacity: 0.42, side: THREE.DoubleSide, clippingPlanes: NECK_CUT });
+    } else if (name === 'hair') {
+      m.material = new THREE.MeshLambertMaterial({ color: new THREE.Color('#c8a76b').convertSRGBToLinear(), transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: NECK_CUT });
+      m.renderOrder = 4;
+    }
+    if (name !== 'suit') headInner.add(m);
+  }
+
+  const cam = new THREE.OrthographicCamera(U0, U1, V1, V0, 1, 5000);
+  cam.position.copy(C0).addScaledVector(FIRE, -2000);
+  cam.up.set(0, 1, 0);
+  cam.lookAt(C0);
+
+  glRenderer = r; glScene = scene; glCam = cam;
+  $('loading').hidden = true;
+}
+
+function drawStar(x, y, R, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R;
+    const px = x + q * Math.cos(a), py = y + q * Math.sin(a);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
+function drawCDF(nShots) {
+  const svg = $('cdfSvg');
+  const Wc = 540, Hc = 215, ml = 42, mr = 22, mt = 20, mb = 32;
+  const pw = Wc - ml - mr, ph = Hc - mt - mb;
+  const maxK = 1000;
+  const xOf = k => ml + (Math.min(k, maxK) / maxK) * pw;
+  const yOf = p => mt + (1 - p) * ph;
+
+  let stillD = '', moveFullD = '', moveD = '', moveArea = `M ${ml} ${yOf(0)}`;
+  for (let k = 0; k <= maxK; k += 10) {
+    const ps = 1 - Math.pow(1 - P_STILL, k), pm = 1 - Math.pow(1 - P_MOVE, k);
+    stillD += (k === 0 ? 'M' : 'L') + `${xOf(k).toFixed(1)} ${yOf(ps).toFixed(1)} `;
+    moveFullD += (k === 0 ? 'M' : 'L') + `${xOf(k).toFixed(1)} ${yOf(pm).toFixed(1)} `;
+  }
+  const lim = Math.min(maxK, Math.max(0, nShots));
+  for (let k = 0; k <= lim; k += 8) {
+    const pm = 1 - Math.pow(1 - P_MOVE, k);
+    const x = xOf(k).toFixed(1), y = yOf(pm).toFixed(1);
+    moveD += (k === 0 ? 'M' : 'L') + `${x} ${y} `;
+    moveArea += ` L ${x} ${y}`;
+  }
+  if (lim > 0) {
+    const pmEnd = 1 - Math.pow(1 - P_MOVE, lim);
+    moveD += `L ${xOf(lim).toFixed(1)} ${yOf(pmEnd).toFixed(1)}`;
+    moveArea += ` L ${xOf(lim).toFixed(1)} ${yOf(pmEnd).toFixed(1)} L ${xOf(lim).toFixed(1)} ${yOf(0)} Z`;
+  } else moveArea = '';
+
+  const xM = xOf(MED_MOVE), yM = yOf(0.5), xS = xOf(MED_STILL);
+  const pCur = 1 - Math.pow(1 - P_MOVE, lim);
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="wcMove" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1e6091" stop-opacity="0.30"/>
+        <stop offset="100%" stop-color="#1e6091" stop-opacity="0.03"/>
+      </linearGradient>
+    </defs>
+    ${[0, 0.25, 0.5, 0.75, 1].map(p => `
+      <line x1="${ml}" x2="${Wc - mr}" y1="${yOf(p)}" y2="${yOf(p)}" stroke="rgba(38,32,27,${p === 0.5 ? '0.28' : '0.12'})" stroke-dasharray="${p === 0.5 ? '4 4' : ''}"/>
+      <text x="${ml - 8}" y="${yOf(p) + 4}" text-anchor="end" fill="#5f554a" font-family="IBM Plex Mono" font-size="10.5">${Math.round(p * 100)}%</text>
+    `).join('')}
+    ${[0, 92, 350, 690, 1000].map(k => `
+      <line x1="${xOf(k)}" x2="${xOf(k)}" y1="${yOf(0)}" y2="${yOf(0) + 5}" stroke="#5f554a"/>
+      <text x="${xOf(k)}" y="${Hc - 10}" text-anchor="middle" fill="${k === 690 ? '#1e6091' : '#5f554a'}" font-family="IBM Plex Mono" font-weight="${k === 690 ? '600' : '400'}" font-size="10.5">${k}</text>
+    `).join('')}
+    <path d="${stillD}" fill="none" stroke="rgba(38,32,27,0.42)" stroke-width="1.8" stroke-dasharray="5 4"/>
+    <text x="${xS + 14}" y="${yOf(0.82)}" fill="#5f554a" font-family="Newsreader" font-style="italic" font-size="13">Head still (50% at 92)</text>
+    <path d="${moveFullD}" fill="none" stroke="rgba(30,96,145,0.22)" stroke-width="1.8" stroke-dasharray="3 4"/>
+    ${moveArea ? `<path d="${moveArea}" fill="url(#wcMove)"/>` : ''}
+    ${moveD ? `<path d="${moveD}" fill="none" stroke="#1e6091" stroke-width="2.8" stroke-linecap="round"/>` : ''}
+    <line x1="${xM}" x2="${xM}" y1="${yM}" y2="${yOf(0)}" stroke="#1e6091" stroke-width="1.2" stroke-dasharray="3 3" opacity="${lim >= MED_MOVE ? 0.9 : 0.35}"/>
+    <circle cx="${xM}" cy="${yM}" r="4.5" fill="${lim >= MED_MOVE ? '#1e6091' : '#f4efe4'}" stroke="#1e6091" stroke-width="1.8"/>
+    <text x="${xM - 10}" y="${yM - 10}" text-anchor="end" fill="#1e6091" font-family="Newsreader" font-style="italic" font-size="13.5">Head turning (50% at ~690)</text>
+    ${lim > 0 ? `<circle cx="${xOf(lim)}" cy="${yOf(pCur)}" r="5.5" fill="#b83422" stroke="#f4efe4" stroke-width="2"/>` : ''}
+  `;
+}
+
+let lastVidSeek = -999;
+function drawFrame(t) {
+  if (!D) return;
+  const spT = speechTimeAt(t);
+  const fr = frameAt(spT);
+  const earClear = fr.ear > 0.0005;
+
+  // Update inset video frame (throttled smoothly)
+  const vid = $('vid');
+  const targetVT = Math.max(0, D.crack_in_clip_s + spT);
+  if (vid.readyState >= 1 && Math.abs(targetVT - lastVidSeek) > 0.12) {
+    lastVidSeek = targetVT;
+    try { vid.currentTime = targetVT; } catch (e) {}
+  }
+  const absS = Math.round(Math.abs(spT));
+  const mm = Math.floor(absS / 60), ssStr = String(absS % 60).padStart(2, '0');
+  $('vidTag').textContent = absS === 0 ? '6:11 P.M. · SHOT' : `−${mm}:${ssStr} TO SHOT`;
+
+  const pill = $('earPill');
+  pill.textContent = earClear ? `EAR CLEAR · ${Math.round(fr.rel)}°` : `EAR HIDDEN · ${Math.round(fr.rel)}°`;
+  pill.classList.toggle('clear', earClear);
+
+  // Rotate live 3D Da Vinci head to exact speech head angle!
+  const hc = headCentre(fr.rel);
+  const offU = hc.z - C0.z, offV = hc.y - C0.y;
+  if (glRenderer && headPivot) {
+    const w = $('sight').clientWidth || 560;
+    glRenderer.setSize(w, w, false);
+    headPivot.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -(90 - fr.rel) * Math.PI / 180);
+    glCam.left = U0 + offU; glCam.right = U1 + offU; glCam.top = V1 + offV; glCam.bottom = V0 + offV;
+    glCam.updateProjectionMatrix();
+    glRenderer.render(glScene, glCam);
+  }
+
+  // Gather active shots + tallies
+  const nSim = simShotsAt(t);
+  const activeSalvo = salvo.slice(0, nSim);
+  const allShots = activeSalvo.concat(manualShots);
+  let clearN = 0, killN = 0, earN = 0;
+  for (const s of allShots) {
+    if (s.open) clearN++;
+    if (s.kind === 'kill') killN++;
+    else if (s.kind === 'ear') earN++;
+  }
+  $('vTot').textContent = allShots.length;
+  $('vClear').textContent = clearN;
+  $('vKill').textContent = killN;
+  $('vEar').textContent = earN;
+
+  if (t < 9.0) $('shotCaption').textContent = 'For most of the speech he faces the crowd, shielding his right ear behind his skull.';
+  else if (t < 15.0) $('shotCaption').textContent = 'Only when he turns toward the border chart does the cerulean ear-only sliver appear.';
+  else $('shotCaption').textContent = 'Across the whole speech, half of shooters need ~690 tries for a single ear-only hit.';
+
+  // Draw compass reticle + dynamic ear sliver + recent shots on canvas
+  ctx.clearRect(0, 0, W, W);
+  const cx = W / 2, cy = W / 2, R = W / 2 - 20;
+  const X = u => (u - U0) * S, Y = v => (V1 - v) * S;
+
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+
+  // Dynamic cerulean ear-only zone for the CURRENT head angle!
+  const zc = zoneOf(nearestMap(fr.rel));
+  if (zc) {
+    const HALF = D.map_half_mm;
+    const x0 = X(-HALF), y0 = Y(-D.map_centre_below_skull_mm + HALF), sz = 2 * HALF * S;
+    ctx.globalAlpha = 0.78;
+    ctx.drawImage(zc, x0, y0, sz, sz);
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.strokeStyle = 'rgba(38, 32, 27, 0.20)';
+  ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.arc(cx, cy, 190 * S, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.strokeStyle = 'rgba(38, 32, 27, 0.14)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+
+  // Show the most recent 65 shots plus any ear-only hits so the lens stays clean & legible
+  const startIdx = Math.max(0, allShots.length - 65);
+  for (let i = 0; i < allShots.length; i++) {
+    const s = allShots[i];
+    if (i < startIdx && s.kind !== 'ear') continue;
+    const px = X(s.u), py = Y(s.v);
+    if (Math.hypot(px - cx, py - cy) > R - 14) continue;
+    const age = (i - startIdx) / 65;
+    ctx.save();
+    if (s.kind === 'miss') {
+      ctx.globalAlpha = 0.22 + 0.42 * clamp(age);
+      ctx.strokeStyle = COL.miss; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.stroke();
+    } else if (s.kind === 'kill') {
+      ctx.globalAlpha = 0.35 + 0.55 * clamp(age);
+      ctx.fillStyle = COL.kill;
+      ctx.beginPath(); ctx.arc(px, py, 7.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = PAPER; ctx.lineWidth = 1.8; ctx.stroke();
+    } else {
+      ctx.fillStyle = 'rgba(30, 96, 145, 0.25)';
+      ctx.beginPath(); ctx.arc(px, py, 32, 0, Math.PI * 2); ctx.fill();
+      drawStar(px, py, 20, 9);
+      ctx.fillStyle = COL.ear; ctx.fill();
+      ctx.strokeStyle = PAPER; ctx.lineWidth = 2.8; ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Vermilion center dot
+  ctx.strokeStyle = 'rgba(184, 52, 34, 0.55)'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = COL.kill;
+  ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Iron-gall compass rim
+  ctx.save();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.globalAlpha = 0.85;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 1.3; ctx.globalAlpha = 0.35;
+  ctx.beginPath(); ctx.arc(cx, cy, R + 9, 0, Math.PI * 2); ctx.stroke();
+  for (let deg = 0; deg < 360; deg += 15) {
+    const a = deg * Math.PI / 180, maj = deg % 90 === 0;
+    ctx.globalAlpha = maj ? 0.65 : 0.28; ctx.lineWidth = maj ? 2.2 : 1.2;
+    ctx.beginPath();
+    ctx.moveTo(cx + (R + 2) * Math.cos(a), cy + (R + 2) * Math.sin(a));
+    ctx.lineTo(cx + (R + (maj ? 16 : 10)) * Math.cos(a), cy + (R + (maj ? 16 : 10)) * Math.sin(a));
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  drawCDF(allShots.length);
+
+  const bbtns = document.querySelectorAll('.beat-btn');
+  let active = 0;
+  bbtns.forEach((b, i) => { if (t >= parseFloat(b.dataset.t) - 0.5) active = i; });
+  bbtns.forEach((b, i) => b.classList.toggle('cur', i === active));
+}
+
+// ---- Playback ----
+let playing = !VIDEO_MODE, curT = 0, lastNow = null;
+function setTime(t) {
+  curT = clamp(t, 0, DURATION);
+  $('sBar').value = curT.toFixed(2);
+  $('sTime').textContent = `${curT.toFixed(1)} s / ${DURATION.toFixed(1)} s`;
+  drawFrame(curT);
+}
+function loop(now) {
+  if (lastNow === null) lastNow = now;
+  const dt = Math.max(0, Math.min(0.1, (now - lastNow) / 1000));
+  lastNow = now;
+  if (playing) {
+    curT += dt;
+    if (curT > DURATION) { curT = 0; manualShots = []; }
+    setTime(curT);
+  }
+  if (!VIDEO_MODE) requestAnimationFrame(loop);
+}
+
+function fireManual() {
+  if (!D) return;
+  playing = false; $('sPlay').textContent = '▶';
+  const fr = frameAt(speechTimeAt(curT));
+  const [u, v] = sampleDispersion(Math.random);
+  const code = classify(fr.rel, u, v);
+  manualShots.push({ u, v, code, kind: kindOf(code), rel: fr.rel, open: fr.ear > 0.0005 });
+  drawFrame(curT);
+}
+$('sight').addEventListener('click', fireManual);
+$('btnFire').addEventListener('click', fireManual);
+
+let wakeT = 0;
+['pointermove', 'pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => {
+  $('dock').classList.add('awake'); clearTimeout(wakeT);
+  wakeT = setTimeout(() => $('dock').classList.remove('awake'), 3000);
+}, { passive: true }));
+$('sPlay').addEventListener('click', () => { playing = !playing; $('sPlay').textContent = playing ? '❚❚' : '▶'; lastNow = performance.now(); });
+$('sBar').addEventListener('input', e => { playing = false; $('sPlay').textContent = '▶'; manualShots = []; setTime(parseFloat(e.target.value)); });
+document.querySelectorAll('.beat-btn').forEach(b => b.addEventListener('click', () => { playing = false; $('sPlay').textContent = '▶'; manualShots = []; setTime(parseFloat(b.dataset.t)); }));
+$('btnCaps').addEventListener('click', () => { const off = document.body.classList.toggle('caps-off'); $('btnCaps').setAttribute('aria-pressed', off ? 'false' : 'true'); });
+$('btnCaps').setAttribute('aria-pressed', document.body.classList.contains('caps-off') ? 'false' : 'true');
+$('btnHideUI').addEventListener('click', () => document.body.classList.toggle('ui-hidden'));
+addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); $('sPlay').click(); }
+  else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('ui-hidden');
+  else if (e.key === 'ArrowRight') { playing = false; $('sPlay').textContent = '▶'; setTime(curT + 0.5); }
+  else if (e.key === 'ArrowLeft') { playing = false; $('sPlay').textContent = '▶'; setTime(curT - 0.5); }
+});
+addEventListener('resize', () => drawFrame(curT));
+
+window.__seek = t => { playing = false; $('sPlay').textContent = '▶'; manualShots = []; setTime(t); return curT; };
+window.__ready = (async () => {
+  D = await (await fetch('data.json')).json();
+  TR = D.track;
+  CODE = Object.fromEntries(D.codes.map((c, i) => [c, i]));
+  COARSE = unb64(D.coarse); [CR, CC] = D.coarseShape;
+  PIV = new THREE.Vector3(...D.pivot);
+  FIRE = new THREE.Vector3(...D.fire_dir_torso).normalize();
+  C0 = headCentre(0);
+  mapRels = Object.keys(D.maps).map(Number).sort((a, b) => a - b);
+  await Promise.all(mapRels.map(async r => {
+    const blob = await (await fetch('maps/' + D.maps[r])).blob();
+    const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    const c = document.createElement('canvas'); c.width = c.height = D.map_px;
+    const x = c.getContext('2d'); x.drawImage(bmp, 0, 0);
+    const px = x.getImageData(0, 0, D.map_px, D.map_px).data, arr = new Uint8Array(D.map_px * D.map_px);
+    for (let i = 0; i < arr.length; i++) arr[i] = px[i * 4];
+    CODES[r] = arr;
+  }));
+  buildSalvo();
+  await init3D();
+  const initT = PARAMS.get('t');
+  if (initT !== null) { playing = false; $('sPlay').textContent = '▶'; setTime(parseFloat(initT)); }
+  else setTime(0);
+  if (!VIDEO_MODE) requestAnimationFrame(loop);
+  return true;
+})();
+</script>
+</body>
+</html>

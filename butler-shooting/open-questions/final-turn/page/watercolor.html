@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Chart Minute — Watercolor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  --paper: #f4efe4;
+  --night: #141a24;
+  --ink: #26201b;
+  --ink-soft: #5f554a;
+  --rule: rgba(38, 32, 27, 0.22);
+  --vermilion: #b83422;
+  --cerulean: #1e6091;
+  --payne: #59687a;
+  --sienna: #c48f3f;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-serif); user-select: none; }
+
+#stage {
+  position: fixed; inset: 0;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 50% 48%, rgba(255, 252, 245, 0.48) 0%, rgba(238, 230, 214, 0.45) 70%, rgba(220, 208, 187, 0.62) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+}
+
+.layer {
+  position: absolute; inset: 0;
+  opacity: 0;
+  transition: opacity 0.45s cubic-bezier(.2, .8, .2, 1);
+  pointer-events: none;
+}
+.layer.on { opacity: 1; }
+.layer.pad {
+  display: flex; align-items: center; justify-content: center;
+  padding: clamp(90px, 13vh, 135px) clamp(36px, 6vw, 90px) clamp(76px, 10vh, 108px);
+}
+.layer svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+#vidL { background: var(--night); }
+#vidL video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 38%; }
+#vidL::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(20, 26, 36, 0.72) 0%, rgba(20, 26, 36, 0.15) 45%, rgba(20, 26, 36, 0.25) 100%);
+}
+
+/* Minimal Plate Header & Hero Figure */
+#plateHead {
+  position: absolute; z-index: 4;
+  left: clamp(32px, 5vw, 72px); top: clamp(24px, 3.6vh, 42px);
+  max-width: min(680px, 78vw);
+  pointer-events: none;
+  transition: color 0.35s ease;
+}
+#plateHead.dark { color: var(--paper); }
+#plateHead .k {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink-soft);
+}
+#plateHead.dark .k { color: rgba(244, 239, 228, 0.72); }
+#plateHead h1 {
+  margin: 4px 0 0; font-family: var(--font-serif); font-weight: 500;
+  font-size: clamp(24px, 2.4vw, 38px); line-height: 1.12; letter-spacing: -0.01em;
+}
+#bigStat {
+  position: absolute; z-index: 4;
+  right: clamp(32px, 5vw, 72px); top: clamp(22px, 3.2vh, 38px);
+  text-align: right; pointer-events: none;
+  opacity: 0; transition: opacity 0.35s ease;
+}
+#bigStat.on { opacity: 1; }
+#bigStat .num {
+  font-family: var(--font-serif); font-weight: 600;
+  font-size: clamp(44px, 5vw, 74px); line-height: 0.92; color: var(--cerulean);
+  font-variant-numeric: tabular-nums;
+}
+#bigStat .sub {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-soft); margin-top: 4px;
+}
+
+/* Optional narration captions (off by default) */
+#capLine {
+  position: absolute; z-index: 5;
+  left: clamp(32px, 5vw, 72px); bottom: clamp(78px, 10vh, 104px);
+  max-width: 58ch;
+  font-family: var(--font-serif); font-size: clamp(17px, 1.55vw, 23px); line-height: 1.38;
+  color: var(--ink); background: rgba(244, 239, 228, 0.88);
+  border-left: 3px solid var(--cerulean); padding: 10px 16px; border-radius: 0 3px 3px 0;
+  pointer-events: none; transition: opacity 0.3s ease;
+}
+#capLine.dark {
+  color: var(--paper); background: rgba(20, 26, 36, 0.74); border-left-color: var(--vermilion);
+}
+.caps-off #capLine { display: none !important; }
+
+/* SVG Typography */
+.lab { font-family: "IBM Plex Mono", monospace; font-size: 12px; fill: #5f554a; }
+.lab.serif { font-family: "Newsreader", Georgia, serif; font-size: 15px; font-style: italic; }
+.lab.zone { fill: #1e6091; font-weight: 600; }
+.lab.rifle { fill: #b83422; font-weight: 600; }
+.lab.ink { fill: #26201b; font-weight: 600; }
+
+/* Collapsible bottom dock */
+#dock {
+  position: absolute; z-index: 10; left: 16px; right: 16px; bottom: 14px;
+  display: flex; flex-direction: column; gap: 7px; padding: 9px 14px 10px;
+  background: rgba(244, 239, 228, 0.92); border: 1px solid var(--rule); border-radius: 6px;
+  box-shadow: 0 8px 26px rgba(38, 32, 27, 0.16); backdrop-filter: blur(8px);
+  font-family: var(--font-mono); font-size: 11px; opacity: 0; transition: opacity 0.35s ease;
+}
+#dock:hover, #dock:focus-within, #dock.held, #dock.awake { opacity: 1; }
+.ui-hidden #dock, .video-mode #dock { display: none !important; }
+.dock-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+.dock-row.scrub-row { justify-content: flex-start; }
+#dock button {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--ink);
+  background: rgba(255, 252, 245, 0.8); border: 1px solid var(--rule); border-radius: 3px; padding: 4px 8px; cursor: pointer;
+}
+#dock button:hover { background: #fff; border-color: var(--ink); }
+#dock button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+#dock button.beat-btn { font-size: 10.5px; padding: 3px 7px; color: var(--ink-soft); }
+#dock button.beat-btn.cur { background: var(--vermilion); border-color: var(--vermilion); color: var(--paper); }
+#sPlay { width: 34px; text-align: center; font-weight: 600; }
+#sBar { flex: 1; min-width: 140px; accent-color: var(--vermilion); cursor: pointer; }
+#sTime { width: 8.6em; text-align: right; font-variant-numeric: tabular-nums; }
+.beats, .toggles { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+</style>
+</head>
+<body class="caps-off">
+<div id="stage">
+  <div class="layer pad" id="headL"><svg id="setup" viewBox="-215 -130 310 260" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div class="layer pad" id="tlL"><svg id="tl" viewBox="0 0 1120 460" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div class="layer pad" id="mapL"><svg id="map" viewBox="-185 -105 310 220" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div class="layer" id="vidL">
+    <video id="vEnd" muted playsinline preload="auto">
+      <source src="speech_end.webm" type="video/webm">
+      <source src="speech_end.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <div id="plateHead">
+    <div class="k" id="headKicker">Butler, Pa. · July 13, 2024 · The Final 65 Seconds</div>
+    <h1 id="headTitle">The Chart Minute</h1>
+  </div>
+  <div id="bigStat">
+    <div class="num" id="bigNum">71%</div>
+    <div class="sub" id="bigSub">OF EAR-ONLY CHANCE IN LAST 51 S</div>
+  </div>
+  <div id="capLine"></div>
+
+  <div id="dock" class="awake">
+    <div class="dock-row scrub-row">
+      <button id="sPlay" type="button" title="Play / Pause (Space)">❚❚</button>
+      <input id="sBar" type="range" min="0" max="28" step="0.01" value="0">
+      <span id="sTime">0.0 s / 28.0 s</span>
+    </div>
+    <div class="dock-row">
+      <div class="beats">
+        <button class="beat-btn" data-t="1.5">Head Window</button>
+        <button class="beat-btn" data-t="5.5">10° at Shot</button>
+        <button class="beat-btn" data-t="9.2">Before Chart</button>
+        <button class="beat-btn" data-t="12.5">Asks for Chart</button>
+        <button class="beat-btn" data-t="17.0">Last 51 s (96%)</button>
+        <button class="beat-btn" data-t="20.8">Stage Map</button>
+        <button class="beat-btn" data-t="23.5">Final Turn</button>
+        <button class="beat-btn" data-t="26.5">71% Proof</button>
+      </div>
+      <div class="toggles">
+        <button id="btnSound" type="button" aria-pressed="false">Muted</button>
+        <button id="btnCaps" type="button" aria-pressed="false">Captions</button>
+        <button id="btnHideUI" type="button">Hide UI (H)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const PARAMS = new URLSearchParams(location.search);
+const VIDEO_MODE = PARAMS.get('mode') === 'video';
+if (VIDEO_MODE) document.body.classList.add('video-mode');
+if (PARAMS.get('captions') === '1') document.body.classList.remove('caps-off');
+
+const DURATION = 28.0;
+const CRACK_END = 80.0;
+const NS = 'http://www.w3.org/2000/svg';
+const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+let D = null, RAW = [], SM = [];
+
+const STEPS = [
+  { tA: 0.0,  tB: 4.0,  v: 'head',  r0: 90, r1: 10,
+    title: 'Ear-Only Window (±30°)',
+    cap: 'With his face within about 30 degrees of the rifle, his right ear stood clear of his skull.' },
+  { tA: 4.0,  tB: 7.5,  v: 'tl',    dom: [-385, 6, -45, 128], s0: 0, s1: 0, ask: false, hl: false,
+    title: 'At the Shot: 10° Short of the Rifle',
+    cap: 'Across 6½ minutes of speech, the cerulean band marks the narrow angle where an ear-only hit is possible.' },
+  { tA: 7.5,  tB: 11.0, v: 'tl',    dom: [-385, 6, -45, 128], s0: -380, s1: -66, ask: false, hl: false,
+    big: '10%', bigSub: 'WITHIN 35° BEFORE THE CHART',
+    title: 'Before the Chart: Rarely Toward the Roof',
+    cap: 'Before asking for the chart, he faced within 35° of the rifle only 10% of the time — and never within 10°.' },
+  { tA: 11.0, tB: 15.0, v: 'video', s0: -66, s1: -51,
+    title: '“Do you guys have access to that chart?”',
+    cap: '65 seconds before the shot, he went off script and asked his staff to put up the border chart.' },
+  { tA: 15.0, tB: 19.0, v: 'tl',    dom: [-72, 3, -45, 128], s0: -51, s1: -10, ask: true, hl: false,
+    big: '96%', bigSub: 'OF LAST 51 S WITHIN 35° OF RIFLE',
+    title: 'The Chart Minute: Locked on the Corridor',
+    cap: 'Because the chart screen stood beyond the roof, turning toward it kept his face inside the cerulean band.' },
+  { tA: 19.0, tB: 22.5, v: 'map',   s0: -10, s1: -2.4,
+    title: 'Overhead View: Turning Past the Rifle',
+    cap: 'In the final nine seconds he swung past the shooter’s bearing to look straight at the border chart.' },
+  { tA: 22.5, tB: 25.0, v: 'video', s0: -2.4, s1: 0.0,
+    title: '“Take a look at what happened”',
+    cap: 'The bullet struck right as he swung back to about 10 degrees short of the rifle.' },
+  { tA: 25.0, tB: 28.0, v: 'tl',    dom: [-385, 6, -45, 128], s0: 0, s1: 0, ask: true, hl: true,
+    big: '71%', bigSub: 'OF EAR-ONLY CHANCE IN LAST 51 S',
+    title: '13% of the Speech · 71% of the Chance',
+    cap: 'The final 51 seconds were just 13% of the speech, yet held 71% of its entire chance of an ear-only hit.' }
+];
+
+function sampleSmooth(t) {
+  if (!SM.length) return { rel: 10, gap: false };
+  let lo = 0, hi = SM.length - 1;
+  if (t <= SM[0][0]) return { rel: SM[0][1], gap: false };
+  if (t >= SM[hi][0]) return { rel: SM[hi][1], gap: false };
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (SM[m][0] <= t) lo = m; else hi = m; }
+  const a = SM[lo], b = SM[hi], span = b[0] - a[0], f = (t - a[0]) / span;
+  return { rel: a[1] + (b[1] - a[1]) * f, gap: span > 0.15 };
+}
+
+// ---- Build Overhead Head Setup Diagram (Watercolor & Iron-Gall Ink) ----
+let suHead, suWedge, suFace, suEarL;
+function buildSetupSVG() {
+  const SU = $('setup');
+  const sdir = (a, r) => [-Math.cos(a * Math.PI / 180) * r, -Math.sin(a * Math.PI / 180) * r];
+  const defs = mk('defs', {}, SU);
+  const wg = mk('radialGradient', { id: 'wedgeWash', cx: '0%', cy: '50%', r: '100%' }, defs);
+  mk('stop', { offset: '0%', 'stop-color': '#1e6091', 'stop-opacity': '0.32' }, wg);
+  mk('stop', { offset: '100%', 'stop-color': '#1e6091', 'stop-opacity': '0.07' }, wg);
+
+  // Compass arc guides
+  mk('circle', { cx: 0, cy: 0, r: 165, fill: 'none', stroke: 'rgba(38,32,27,0.16)', 'stroke-dasharray': '3 5' }, SU);
+  mk('circle', { cx: 0, cy: 0, r: 105, fill: 'none', stroke: 'rgba(38,32,27,0.12)', 'stroke-dasharray': '2 5' }, SU);
+
+  const p0 = sdir(-30, 175), p1 = sdir(30, 175);
+  suWedge = mk('path', { d: `M0 0 L${p0[0]} ${p0[1]} A175 175 0 0 1 ${p1[0]} ${p1[1]} Z`, fill: 'url(#wedgeWash)', stroke: 'rgba(30,96,145,0.45)', 'stroke-width': 1.1 }, SU);
+
+  const rf = sdir(0, 195);
+  mk('line', { x1: 0, y1: 0, x2: rf[0], y2: rf[1], stroke: '#b83422', 'stroke-width': 2.0, 'stroke-dasharray': '7 4' }, SU);
+  mk('text', { x: rf[0] + 4, y: -10, class: 'lab rifle' }, SU).textContent = 'TO THE SHOOTER · 139 M';
+  mk('text', { x: -165, y: -96, class: 'lab zone serif' }, SU).textContent = 'Ear-only hit possible (±30°)';
+
+  suHead = mk('g', {}, SU);
+  mk('line', { x1: 0, y1: 0, x2: -54, y2: 0, stroke: '#26201b', 'stroke-width': 1.0 }, suHead);
+  mk('path', { d: 'M-48 -3.5 L-55 0 L-48 3.5', fill: 'none', stroke: '#26201b', 'stroke-width': 1.0 }, suHead);
+  mk('ellipse', { cx: 0, cy: 0, rx: 14, ry: 11.5, fill: '#f0e6d2', stroke: '#26201b', 'stroke-width': 1.0 }, suHead);
+  mk('path', { d: 'M-13 -3 L-18 0 L-13 3', fill: '#f0e6d2', stroke: '#26201b', 'stroke-width': 0.9 }, suHead);
+  mk('ellipse', { cx: 1, cy: -12.2, rx: 4.5, ry: 2.3, fill: '#1e6091', stroke: '#26201b', 'stroke-width': 0.5 }, suHead);
+  mk('ellipse', { cx: 1, cy: 12.2, rx: 4.5, ry: 2.3, fill: '#5f554a', opacity: 0.45 }, suHead);
+
+  suFace = mk('text', { class: 'lab ink', 'text-anchor': 'middle' }, SU); suFace.textContent = 'HIS FACE';
+  suEarL = mk('text', { class: 'lab zone', 'text-anchor': 'middle' }, SU); suEarL.textContent = 'RIGHT EAR';
+}
+function setSetup(rel) {
+  const S = 2.35, rot = -rel, rr = rot * Math.PI / 180;
+  suHead.setAttribute('transform', `rotate(${rot}) scale(${S})`);
+  const rot2 = (x, y) => [(x * Math.cos(rr) - y * Math.sin(rr)) * S, (x * Math.sin(rr) + y * Math.cos(rr)) * S];
+  const tip = rot2(-42, 0), side = rot2(0, 18);
+  suFace.setAttribute('x', tip[0] + side[0] * 0.55); suFace.setAttribute('y', tip[1] + side[1] * 0.55 + 5);
+  const e = rot2(1, -12.2); suEarL.setAttribute('x', e[0]); suEarL.setAttribute('y', e[1] - 18);
+  suWedge.setAttribute('opacity', Math.abs(rel) <= 30 ? '1' : '0.45');
+}
+
+// ---- Build Overhead Stage & Chart Map (Architectural Watercolor Plan) ----
+const RIFLE_A = 88.3, SCREEN_SPAN = [31 - 290.5 + 360, 58 - 290.5 + 360];
+let mapHead;
+function buildMapSVG() {
+  const map = $('map');
+  const dir = (a, r) => [-Math.sin(a * Math.PI / 180) * r, Math.cos(a * Math.PI / 180) * r];
+  const defs = mk('defs', {}, map);
+  const mg = mk('radialGradient', { id: 'mapWedge', cx: '50%', cy: '50%', r: '75%' }, defs);
+  mk('stop', { offset: '0%', 'stop-color': '#1e6091', 'stop-opacity': '0.30' }, mg);
+  mk('stop', { offset: '100%', 'stop-color': '#1e6091', 'stop-opacity': '0.07' }, mg);
+
+  const p0 = dir(RIFLE_A - 30, 155), p1 = dir(RIFLE_A + 30, 155);
+  mk('path', { d: `M0 0 L${p0[0]} ${p0[1]} A155 155 0 0 0 ${p1[0]} ${p1[1]} Z`, fill: 'url(#mapWedge)', stroke: 'rgba(30,96,145,0.4)', 'stroke-width': 1 }, map);
+
+  // Payne's grey watercolor crowd dots in front
+  for (let a = -55; a <= 55; a += 7) {
+    for (let r = 64; r <= 92; r += 8) {
+      const p = dir(a + (r % 20 ? 3 : 0), r);
+      mk('circle', { cx: p[0], cy: p[1], r: 2.3, fill: '#59687a', opacity: 0.42 }, map);
+    }
+  }
+  mk('text', { x: 0, y: 105, class: 'lab serif', 'text-anchor': 'middle' }, map).textContent = 'Crowd';
+
+  // Bleachers & Chart screen
+  const b0 = dir(SCREEN_SPAN[0] - 4, 40), b1 = dir(SCREEN_SPAN[1] + 2, 40), b2 = dir(SCREEN_SPAN[1] + 2, 55), b3 = dir(SCREEN_SPAN[0] - 4, 55);
+  mk('path', { d: `M${b0} L${b1} L${b2} L${b3} Z`.replace(/,/g, ' '), fill: '#c48f3f', opacity: 0.28, stroke: '#5f554a', 'stroke-width': 0.8 }, map);
+
+  const s0 = dir(SCREEN_SPAN[0], 72), s1 = dir(SCREEN_SPAN[1], 72);
+  mk('line', { x1: s0[0], y1: s0[1], x2: s1[0], y2: s1[1], stroke: '#26201b', 'stroke-width': 5.5, 'stroke-linecap': 'round' }, map);
+  const sm = dir((SCREEN_SPAN[0] + SCREEN_SPAN[1]) / 2, 72);
+  mk('text', { x: sm[0] - 10, y: sm[1] + 4, class: 'lab ink', 'text-anchor': 'end' }, map).textContent = 'BORDER CHART SCREEN';
+
+  // Vermilion line to shooter
+  const rf = dir(RIFLE_A, 168);
+  mk('line', { x1: 0, y1: 0, x2: rf[0], y2: rf[1], stroke: '#b83422', 'stroke-width': 2.0, 'stroke-dasharray': '6 3.5' }, map);
+  mk('text', { x: rf[0] + 4, y: rf[1] - 9, class: 'lab rifle' }, map).textContent = 'SHOOTER · 139 M';
+  mk('text', { x: -168, y: 26, class: 'lab zone serif' }, map).textContent = 'Ear-only corridor';
+
+  mk('rect', { x: -10, y: -4.5, width: 20, height: 9, fill: '#3c4b5e', opacity: 0.45, transform: 'translate(0 17)' }, map);
+
+  mapHead = mk('g', {}, map);
+  mk('line', { x1: 0, y1: 0, x2: 0, y2: 60, stroke: '#26201b', 'stroke-width': 1.5 }, mapHead);
+  mk('path', { d: 'M-4.5 54 L0 62 L4.5 54', fill: 'none', stroke: '#26201b', 'stroke-width': 1.5 }, mapHead);
+  mk('ellipse', { cx: 0, cy: 0, rx: 11.5, ry: 13.5, fill: '#f0e6d2', stroke: '#26201b', 'stroke-width': 1.3 }, mapHead);
+  mk('path', { d: 'M-3.2 12.5 L0 17.5 L3.2 12.5', fill: '#f0e6d2', stroke: '#26201b', 'stroke-width': 1.2 }, mapHead);
+  mk('ellipse', { cx: 12, cy: 1, rx: 2.3, ry: 4.3, fill: '#5f554a', opacity: 0.5 }, mapHead);
+  mk('ellipse', { cx: -12, cy: 1, rx: 2.3, ry: 4.3, fill: '#1e6091' }, mapHead);
+}
+
+// ---- Build & Render Watercolor Speech Timeline (SVG) ----
+function drawTimeline(dom, curSpeechT, opts) {
+  const tl = $('tl');
+  const W = 1120, H = 460, ml = 58, mr = 28, mt = 44, mb = 44;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const xS = t => ml + (t - dom[0]) / (dom[1] - dom[0]) * pw;
+  const yS = v => mt + (dom[3] - v) / (dom[3] - dom[2]) * ph;
+  const span = dom[1] - dom[0], fine = span < 110;
+
+  // Build smoothed ink curve path when zoomed in (or faint throughout)
+  let pastD = '', aheadD = '';
+  if (fine) {
+    let prev = null;
+    for (const [tt, rr] of SM) {
+      if (tt < dom[0] || tt > dom[1]) continue;
+      const brk = prev === null || tt - prev > 0.25;
+      const pt = `${xS(tt).toFixed(1)} ${yS(rr).toFixed(1)}`;
+      if (tt <= curSpeechT) pastD += (brk ? 'M' : 'L') + pt + ' ';
+      else aheadD += (brk ? 'M' : 'L') + pt + ' ';
+      prev = tt;
+    }
+  }
+
+  let dotsSVG = '';
+  const rDot = fine ? 3.2 : 2.3;
+  for (let i = 0; i < RAW.length; i++) {
+    const [tt, rr] = RAW[i];
+    if (tt < dom[0] || tt > dom[1]) continue;
+    const active = tt <= curSpeechT + 0.01;
+    const inBand = Math.abs(rr) <= 30;
+    const fill = active ? (inBand ? '#1e6091' : '#26201b') : 'rgba(95,85,74,0.28)';
+    dotsSVG += `<circle cx="${xS(tt).toFixed(1)}" cy="${yS(rr).toFixed(1)}" r="${rDot}" fill="${fill}" opacity="${fine ? 0.58 : 0.88}"/>`;
+  }
+
+  const yBandTop = yS(30), yBandH = yS(-30) - yBandTop;
+  const xChart0 = Math.max(ml, xS(-51)), xChart1 = Math.min(W - mr, xS(0));
+  const xAsk = xS(-65), xShot = xS(0);
+
+  let ticks = '';
+  if (span > 200) {
+    for (const v of [-360, -300, -240, -180, -120, -60, 0]) {
+      const x = xS(v);
+      ticks += `<line x1="${x}" x2="${x}" y1="${H - mb}" y2="${H - mb + 6}" stroke="#5f554a"/>`;
+      ticks += `<text x="${x}" y="${H - mb + 22}" text-anchor="middle" class="lab">${v === 0 ? 'SHOT' : (Math.abs(v) / 60) + ' min'}</text>`;
+    }
+  } else {
+    for (const v of [-60, -45, -30, -15, 0]) {
+      const x = xS(v);
+      ticks += `<line x1="${x}" x2="${x}" y1="${H - mb}" y2="${H - mb + 6}" stroke="#5f554a"/>`;
+      ticks += `<text x="${x}" y="${H - mb + 22}" text-anchor="middle" class="lab">${v === 0 ? 'SHOT' : Math.abs(v) + ' s'}</text>`;
+    }
+  }
+
+  tl.innerHTML = `
+    <defs>
+      <clipPath id="tlClip"><rect x="${ml}" y="${mt}" width="${pw}" height="${ph}"/></clipPath>
+      <linearGradient id="bandWash" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1e6091" stop-opacity="0.22"/>
+        <stop offset="50%" stop-color="#1e6091" stop-opacity="0.14"/>
+        <stop offset="100%" stop-color="#1e6091" stop-opacity="0.22"/>
+      </linearGradient>
+    </defs>
+    ${[-30, 0, 30, 60, 90, 120].map(a => `
+      <line x1="${ml}" x2="${W - mr}" y1="${yS(a)}" y2="${yS(a)}" stroke="rgba(38,32,27,${a === 0 ? '0.32' : '0.11'})" stroke-dasharray="${a === 0 ? '4 4' : ''}"/>
+      <text x="${ml - 10}" y="${yS(a) + 4}" text-anchor="end" class="lab">${a}°</text>
+    `).join('')}
+    <g clip-path="url(#tlClip)">
+      <rect x="${ml}" y="${yBandTop}" width="${pw}" height="${yBandH}" fill="url(#bandWash)"/>
+      ${opts.hl ? `<rect x="${xChart0}" y="${mt}" width="${Math.max(0, xChart1 - xChart0)}" height="${ph}" fill="#c48f3f" opacity="0.20"/>` : ''}
+      ${dotsSVG}
+      ${aheadD ? `<path d="${aheadD}" fill="none" stroke="rgba(95,85,74,0.34)" stroke-width="2.2" stroke-linejoin="round"/>` : ''}
+      ${pastD ? `<path d="${pastD}" fill="none" stroke="#26201b" stroke-width="2.6" stroke-linejoin="round"/>` : ''}
+    </g>
+    <line x1="${ml}" x2="${W - mr}" y1="${H - mb}" y2="${H - mb}" stroke="#26201b" stroke-width="1.2"/>
+    ${ticks}
+    <text x="${ml + 12}" y="${yBandTop + yBandH - 10}" class="lab zone serif">Ear-only hit possible (±30° of rifle)</text>
+    ${opts.ask && xAsk >= ml && xAsk <= W - mr ? `
+      <line x1="${xAsk}" x2="${xAsk}" y1="${mt}" y2="${H - mb}" stroke="#5f554a" stroke-width="1.2" stroke-dasharray="4 4"/>
+      <text x="${xAsk + 6}" y="${mt - 10}" class="lab ink">ASKS FOR CHART (−65 s)</text>
+    ` : ''}
+    <line x1="${xShot}" x2="${xShot}" y1="${mt}" y2="${H - mb}" stroke="#b83422" stroke-width="2"/>
+    <text x="${xShot - 6}" y="${mt - 10}" text-anchor="end" class="lab rifle">SHOT (10°)</text>
+  `;
+}
+
+let lastStepIdx = -1, lastVidSeek = -999;
+function drawFrame(t) {
+  if (!D) return;
+  let idx = 0;
+  for (let i = 0; i < STEPS.length; i++) if (t >= STEPS[i].tA) idx = i;
+  const st = STEPS[idx];
+  const p = clamp((t - st.tA) / (st.tB - st.tA));
+
+  // Toggle active visual layer
+  for (const k of ['head', 'tl', 'map', 'video']) {
+    $(k === 'video' ? 'vidL' : k + 'L').classList.toggle('on', k === st.v);
+  }
+  $('plateHead').classList.toggle('dark', st.v === 'video');
+  $('capLine').classList.toggle('dark', st.v === 'video');
+  $('headTitle').textContent = st.title;
+  $('capLine').textContent = st.cap;
+
+  if (st.big) {
+    $('bigNum').textContent = st.big;
+    $('bigSub').textContent = st.bigSub;
+    $('bigStat').classList.add('on');
+  } else {
+    $('bigStat').classList.remove('on');
+  }
+
+  const vid = $('vEnd');
+  if (st.v === 'head') {
+    if (!vid.paused) vid.pause();
+    setSetup(st.r0 + (st.r1 - st.r0) * ease(clamp(p / 0.78)));
+  } else if (st.v === 'tl') {
+    if (!vid.paused) vid.pause();
+    const speechT = st.s0 + (st.s1 - st.s0) * clamp(p / 0.85);
+    drawTimeline(st.dom, speechT, st);
+  } else if (st.v === 'map') {
+    if (!vid.paused) vid.pause();
+    const speechT = st.s0 + (st.s1 - st.s0) * clamp(p / 0.85);
+    const sm = sampleSmooth(speechT);
+    mapHead.setAttribute('transform', `rotate(${RIFLE_A - sm.rel})`);
+    mapHead.setAttribute('opacity', sm.gap ? '0.55' : '1');
+  } else if (st.v === 'video') {
+    const speechT = st.s0 + (st.s1 - st.s0) * p;
+    const targetVT = Math.max(0, CRACK_END + speechT);
+    if (playing && !VIDEO_MODE) {
+      if (Math.abs(vid.currentTime - targetVT) > 0.45) {
+        try { vid.currentTime = targetVT; } catch (e) {}
+      }
+      if (vid.paused) vid.play().catch(() => {});
+    } else {
+      if (!vid.paused) vid.pause();
+      if (vid.readyState >= 1 && Math.abs(targetVT - lastVidSeek) > 0.04) {
+        lastVidSeek = targetVT;
+        try { vid.currentTime = targetVT; } catch (e) {}
+      }
+    }
+  }
+
+  lastStepIdx = idx;
+  const bbtns = document.querySelectorAll('.beat-btn');
+  bbtns.forEach((b, i) => b.classList.toggle('cur', i === idx));
+}
+
+// ---- Playback ----
+let playing = !VIDEO_MODE, curT = 0, lastNow = null;
+function setTime(t) {
+  curT = clamp(t, 0, DURATION);
+  $('sBar').value = curT.toFixed(2);
+  $('sTime').textContent = `${curT.toFixed(1)} s / ${DURATION.toFixed(1)} s`;
+  drawFrame(curT);
+}
+function loop(now) {
+  if (lastNow === null) lastNow = now;
+  const dt = Math.max(0, Math.min(0.1, (now - lastNow) / 1000));
+  lastNow = now;
+  if (playing) {
+    curT += dt;
+    if (curT > DURATION) curT = 0;
+    setTime(curT);
+  }
+  if (!VIDEO_MODE) requestAnimationFrame(loop);
+}
+
+let wakeT = 0;
+['pointermove', 'pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => {
+  $('dock').classList.add('awake'); clearTimeout(wakeT);
+  wakeT = setTimeout(() => $('dock').classList.remove('awake'), 3000);
+}, { passive: true }));
+$('sPlay').addEventListener('click', () => {
+  playing = !playing; $('sPlay').textContent = playing ? '❚❚' : '▶'; lastNow = performance.now();
+  if (!playing) $('vEnd').pause();
+});
+$('sBar').addEventListener('input', e => { playing = false; $('sPlay').textContent = '▶'; $('vEnd').pause(); setTime(parseFloat(e.target.value)); });
+document.querySelectorAll('.beat-btn').forEach(b => b.addEventListener('click', () => { playing = false; $('sPlay').textContent = '▶'; $('vEnd').pause(); setTime(parseFloat(b.dataset.t)); }));
+$('btnSound').addEventListener('click', () => {
+  const v = $('vEnd'); v.muted = !v.muted;
+  $('btnSound').setAttribute('aria-pressed', !v.muted ? 'true' : 'false');
+  $('btnSound').textContent = !v.muted ? 'Sound On' : 'Muted';
+});
+$('btnCaps').addEventListener('click', () => { const off = document.body.classList.toggle('caps-off'); $('btnCaps').setAttribute('aria-pressed', off ? 'false' : 'true'); });
+$('btnCaps').setAttribute('aria-pressed', document.body.classList.contains('caps-off') ? 'false' : 'true');
+$('btnHideUI').addEventListener('click', () => document.body.classList.toggle('ui-hidden'));
+addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); $('sPlay').click(); }
+  else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('ui-hidden');
+  else if (e.key === 'ArrowRight') { playing = false; $('sPlay').textContent = '▶'; setTime(curT + 0.5); }
+  else if (e.key === 'ArrowLeft') { playing = false; $('sPlay').textContent = '▶'; setTime(curT - 0.5); }
+});
+
+window.__seek = t => { playing = false; $('sPlay').textContent = '▶'; $('vEnd').pause(); setTime(t); return curT; };
+window.__ready = (async () => {
+  D = await (await fetch('data.json')).json();
+  RAW = D.raw; SM = D.smooth;
+  buildSetupSVG();
+  buildMapSVG();
+  const initT = PARAMS.get('t');
+  if (initT !== null) { playing = false; $('sPlay').textContent = '▶'; setTime(parseFloat(initT)); }
+  else setTime(0);
+  if (!VIDEO_MODE) requestAnimationFrame(loop);
+  return true;
+})();
+</script>
+</body>
+</html>

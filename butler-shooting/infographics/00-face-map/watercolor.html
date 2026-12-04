@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Ear by Area — Watercolor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  --paper: #f4efe4;
+  --ink: #26201b;
+  --ink-soft: #5f554a;
+  --rule: rgba(38, 32, 27, 0.24);
+  --vermilion: #b83422;
+  --cerulean: #1e6091;
+  --payne: #59687a;
+  --sienna: #c48f3f;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-serif); user-select: none; }
+
+#stage {
+  position: fixed;
+  inset: 0;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 50% 48%, rgba(255, 252, 245, 0.48) 0%, rgba(238, 230, 214, 0.45) 68%, rgba(220, 208, 187, 0.62) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+}
+canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Optional narration caption (hidden by default for YouTube narration; toggleable) */
+#capBox {
+  position: absolute;
+  left: max(40px, 5.5vw);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(400px, 32vw);
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.caps-off #capBox { display: none !important; }
+#capKicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+#capLine {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(24px, 2.5vw, 38px);
+  line-height: 1.24;
+  color: var(--ink);
+  text-wrap: balance;
+}
+#capSub {
+  margin: 14px 0 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(14px, 1.2vw, 18px);
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+/* Subtle top-left editorial plate header (always minimal & clean) */
+#plateHead {
+  position: absolute;
+  left: max(36px, 4vw);
+  top: max(26px, 3.6vh);
+  pointer-events: none;
+}
+#plateHead .k {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+#plateHead h1 {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(22px, 2.2vw, 34px);
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.caps-off #plateHead { opacity: 0.92; }
+
+/* Collapsible bottom dock */
+#dock {
+  position: absolute;
+  z-index: 10;
+  left: 16px; right: 16px; bottom: 14px;
+  display: flex; flex-direction: column; gap: 7px;
+  padding: 9px 14px 10px;
+  background: rgba(244, 239, 228, 0.92);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  box-shadow: 0 8px 26px rgba(38, 32, 27, 0.14);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+#dock:hover, #dock:focus-within, #dock.held, #dock.awake { opacity: 1; }
+.ui-hidden #dock, .video-mode #dock { display: none !important; }
+.dock-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+.dock-row.scrub-row { justify-content: flex-start; }
+#dock button {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+  color: var(--ink); background: rgba(255, 252, 245, 0.78);
+  border: 1px solid var(--rule); border-radius: 3px; padding: 4px 8px; cursor: pointer;
+}
+#dock button:hover { background: #fff; border-color: var(--ink); }
+#dock button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+#dock button.beat-btn { font-size: 10.5px; padding: 3px 7px; color: var(--ink-soft); }
+#dock button.beat-btn.cur { background: var(--vermilion); border-color: var(--vermilion); color: var(--paper); }
+#sPlay { width: 34px; text-align: center; font-weight: 600; }
+#sBar { flex: 1; min-width: 140px; accent-color: var(--vermilion); cursor: pointer; }
+#sTime { width: 8.6em; text-align: right; font-variant-numeric: tabular-nums; }
+.beats, .toggles { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+</style>
+</head>
+<body class="caps-off">
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="plateHead">
+    <div class="k">Butler, Pa. · Surface Area Within 19 cm of Aim</div>
+    <h1>The Ear by Area</h1>
+  </div>
+  <div id="capBox">
+    <div id="capKicker"></div>
+    <p id="capLine"></p>
+    <p id="capSub"></p>
+  </div>
+
+  <div id="dock" class="awake">
+    <div class="dock-row scrub-row">
+      <button id="sPlay" type="button" title="Play / Pause (Space)">❚❚</button>
+      <input id="sBar" type="range" min="0" max="18" step="0.01" value="0">
+      <span id="sTime">0.0 s / 18.0 s</span>
+    </div>
+    <div class="dock-row">
+      <div class="beats">
+        <button class="beat-btn" data-t="0.8">Sight View</button>
+        <button class="beat-btn" data-t="3.6">Miss (61.7%)</button>
+        <button class="beat-btn" data-t="6.6">Fatal / Serious (36.8%)</button>
+        <button class="beat-btn" data-t="9.6">Ear Only (1.5%)</button>
+        <button class="beat-btn" data-t="12.6">Swarm → Pie</button>
+        <button class="beat-btn" data-t="14.2">Pie Shares</button>
+        <button class="beat-btn" data-t="16.4">Outcome Labels</button>
+      </div>
+      <div class="toggles">
+        <button id="btnCaps" type="button" aria-pressed="false">Captions</button>
+        <button id="btnHideUI" type="button">Hide UI (H)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const PARAMS = new URLSearchParams(location.search);
+const VIDEO_MODE = PARAMS.get('mode') === 'video';
+if (VIDEO_MODE) document.body.classList.add('video-mode');
+if (PARAMS.get('captions') === '1') document.body.classList.remove('caps-off');
+
+const DURATION = 18.0;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+const COLORS = {
+  miss:    { hex: '#637385', rgb: [99, 115, 133] },   // Payne's Grey wash
+  serious: { hex: '#b83422', rgb: [184, 52, 34] },    // Vermilion wash
+  ear:     { hex: '#1e6091', rgb: [30, 96, 145] }     // Cerulean / Prussian wash
+};
+const INK = '#26201b';
+const INK_SOFT = '#5f554a';
+const PAPER = '#f4efe4';
+
+const cv = $('cv'), ctx = cv.getContext('2d');
+let D = null, faceImg = null, faceWash = null, layers = {}, particles = [], slices = [], cells = [];
+
+function buildSepiaPortrait(img) {
+  // Grade face.webp into a warm Renaissance sepia/graphite ink wash study
+  const w = img.naturalWidth, h = img.naturalHeight;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  x.drawImage(img, 0, 0);
+  const id = x.getImageData(0, 0, w, h), d = id.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const a = d[i + 3]; if (a === 0) continue;
+    const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
+    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    // Sepia ink & raw-sienna watercolor portrait ramp
+    const nr = Math.min(1, 0.22 + lum * 0.74);
+    const ng = Math.min(1, 0.17 + lum * 0.69);
+    const nb = Math.min(1, 0.13 + lum * 0.59);
+    d[i] = Math.round((nr * 0.72 + r * 0.28) * 255);
+    d[i + 1] = Math.round((ng * 0.72 + g * 0.28) * 255);
+    d[i + 2] = Math.round((nb * 0.72 + b * 0.28) * 255);
+  }
+  x.putImageData(id, 0, 0);
+  return c;
+}
+
+function buildWatercolorLayers(codesImg) {
+  const W = codesImg.naturalWidth;
+  const tmp = document.createElement('canvas'); tmp.width = tmp.height = W;
+  const tc = tmp.getContext('2d'); tc.drawImage(codesImg, 0, 0);
+  const src = tc.getImageData(0, 0, W, W).data;
+  const R = D.radiusMM / D.mmPerPx, c0 = (W - 1) / 2;
+  const CATS = ['miss', 'ear', 'graze', 'serious'];
+  const FOLD = k => k === 2 ? 3 : k; // skin graze folded into serious
+
+  for (const k of ['miss', 'serious', 'ear']) {
+    const ci = CATS.indexOf(k);
+    const c = document.createElement('canvas'); c.width = c.height = W;
+    const lc = c.getContext('2d'), im = lc.createImageData(W, W), rgb = COLORS[k].rgb;
+    for (let y = 0; y < W; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        const dx = x - c0, dy = y - c0;
+        if (dx * dx + dy * dy > R * R) continue;
+        if (FOLD(D.catOfCode[src[i * 4]]) !== ci) continue;
+        // Organic wet-watercolor pigment granulation
+        const gran = 0.86 + 0.14 * Math.sin(x * 0.09 + y * 0.07) * Math.cos(x * 0.04 - y * 0.11);
+        const edgeBoost = Math.hypot(dx, dy) / R;
+        const pool = 0.84 + 0.16 * Math.pow(edgeBoost, 2);
+        im.data[i * 4]     = Math.round(rgb[0] * gran);
+        im.data[i * 4 + 1] = Math.round(rgb[1] * gran);
+        im.data[i * 4 + 2] = Math.round(rgb[2] * gran);
+        im.data[i * 4 + 3] = Math.round((k === 'miss' ? 148 : k === 'serious' ? 178 : 225) * pool);
+      }
+    }
+    lc.putImageData(im, 0, 0);
+    layers[k] = c;
+  }
+}
+
+function buildParticles() {
+  const CATS = ['miss', 'ear', 'graze', 'serious'];
+  const FOLD = k => k === 2 ? 3 : k;
+  const grid = Uint8Array.from(atob(D.grid), c => c.charCodeAt(0));
+  const G = 2 * D.n + 1;
+  cells = [];
+  for (let r = 0; r < G; r++) {
+    for (let c = 0; c < G; c++) {
+      const k0 = grid[r * G + c];
+      if (k0 === 255) continue;
+      cells.push({ u: (c - D.n) * D.cellMM, v: (D.n - r) * D.cellMM, cat: FOLD(k0) });
+    }
+  }
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+
+  const SH = D.shares;
+  const ORDER = ['ear', 'serious', 'miss'];
+  const A0 = -(SH.ear / 100) * Math.PI;
+  slices = [];
+  let a = A0;
+  for (const k of ORDER) {
+    const s = (SH[k] / 100) * 2 * Math.PI;
+    slices.push({ k, a0: a, a1: a + s, mid: a + s / 2 });
+    a += s;
+  }
+  const N = cells.length, golden = Math.PI * (3 - Math.sqrt(5)), pts = [];
+  for (let i = 0; i < N; i++) {
+    const r = Math.sqrt((i + 0.5) / N), t = i * golden, x = r * Math.cos(t), y = r * Math.sin(t);
+    let ang = Math.atan2(x, -y) - A0;
+    ang = ((ang % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    pts.push({ x, y, a: ang });
+  }
+  pts.sort((p, q) => p.a - q.a);
+  const want = {}; let used = 0;
+  ORDER.forEach((k, i) => { want[k] = i === ORDER.length - 1 ? N - used : Math.round(N * SH[k] / 100); used += want[k]; });
+  let at = 0;
+  const DELAY = { miss: 0.0, serious: 0.12, ear: 0.30 };
+  particles = [];
+  for (const k of ORDER) {
+    const tg = pts.slice(at, at + want[k]); at += want[k];
+    const ci = CATS.indexOf(k);
+    const src = cells.filter(c => c.cat === ci);
+    src.forEach(c => { c.a = (Math.atan2(c.u, c.v) - A0 + 4 * Math.PI) % (2 * Math.PI); });
+    src.sort((p, q) => p.a - q.a);
+    const m = Math.max(src.length, tg.length);
+    for (let i = 0; i < m; i++) {
+      const s = src[Math.floor(i * src.length / m)], g = tg[Math.floor(i * tg.length / m)];
+      particles.push({ k, u: s.u, v: s.v, x: g.x, y: g.y, d: DELAY[k] + rnd() * 0.22, bend: (rnd() - 0.5) * 0.55, sz: 0.85 + rnd() * 0.35 });
+    }
+  }
+}
+
+// Hand-drawn slightly organic circle stroke (architectural ink nib feel)
+function inkCircle(x, y, r, lw = 1.6, alpha = 0.85, dash = null) {
+  ctx.save();
+  ctx.strokeStyle = INK;
+  ctx.globalAlpha = alpha;
+  ctx.lineWidth = lw;
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath();
+  const segs = 120;
+  for (let i = 0; i <= segs; i++) {
+    const a = (i / segs) * Math.PI * 2;
+    const wob = Math.sin(a * 7) * 0.45 + Math.cos(a * 13) * 0.3;
+    const px = x + (r + wob) * Math.cos(a);
+    const py = y + (r + wob) * Math.sin(a);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawReticle(S, dotAlpha) {
+  // Architectural compass sight ring on warm cotton paper
+  inkCircle(S.x, S.y, S.r, 2.2, 0.82);
+  inkCircle(S.x, S.y, S.r + 7, 0.9, 0.36);
+  inkCircle(S.x, S.y, S.r * 0.965, 0.7, 0.22, [3, 5]);
+
+  // Degree ticks around outer perimeter
+  ctx.save();
+  ctx.strokeStyle = INK;
+  for (let deg = 0; deg < 360; deg += 15) {
+    const a = deg * Math.PI / 180;
+    const major = deg % 90 === 0;
+    const r0 = S.r + (major ? 2 : 4);
+    const r1 = S.r + (major ? 16 : 10);
+    ctx.globalAlpha = major ? 0.68 : 0.30;
+    ctx.lineWidth = major ? 1.5 : 0.9;
+    ctx.beginPath();
+    ctx.moveTo(S.x + r0 * Math.cos(a), S.y + r0 * Math.sin(a));
+    ctx.lineTo(S.x + r1 * Math.cos(a), S.y + r1 * Math.sin(a));
+    ctx.stroke();
+  }
+  // Fine inner crosshair hairlines
+  ctx.globalAlpha = 0.20 * dotAlpha;
+  ctx.lineWidth = 0.9;
+  ctx.setLineDash([4, 6]);
+  ctx.beginPath();
+  ctx.moveTo(S.x - S.r * 0.92, S.y); ctx.lineTo(S.x + S.r * 0.92, S.y);
+  ctx.moveTo(S.x, S.y - S.r * 0.92); ctx.lineTo(S.x, S.y + S.r * 0.92);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Subtle vermilion red-dot sight reticle at center
+  if (dotAlpha > 0.01) {
+    ctx.globalAlpha = 0.65 * dotAlpha;
+    ctx.strokeStyle = COLORS.serious.hex;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(S.x, S.y, S.r * 0.085, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 0.95 * dotAlpha;
+    ctx.fillStyle = COLORS.serious.hex;
+    ctx.beginPath(); ctx.arc(S.x, S.y, 4.2, 0, Math.PI * 2); ctx.fill();
+  }
+  // Radius measurement tag
+  ctx.globalAlpha = 0.55;
+  ctx.fillStyle = INK_SOFT;
+  ctx.font = '500 12px "IBM Plex Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('19 CM RADIUS AROUND AIM POINT', S.x, S.y + S.r + 30);
+  ctx.restore();
+}
+
+function updateCaption(t) {
+  const showCaps = !document.body.classList.contains('caps-off');
+  if (!showCaps) return;
+  const beats = [
+    [0.0, 2.5, 'STEP 01 · LINE OF FIRE', 'The shooter’s view as he fired.', 'A 19 cm radius centered on Trump’s head, turned 10° short of the rifle.'],
+    [2.5, 5.5, 'STEP 02 · 61.7% OF AREA', 'In the slate wash, a bullet misses him completely.', ''],
+    [5.5, 8.5, 'STEP 03 · 36.8% OF AREA', 'In the vermilion wash, it kills or seriously wounds him.', 'Skin grazes and deep hits alike fall inside the lethal zone.'],
+    [8.5, 11.2, 'STEP 04 · 1.5% OF AREA', 'Only in this cerulean sliver does it hit just the ear.', 'A corridor barely six millimeters wide beside his skull.'],
+    [11.2, 14.8, 'STEP 05 · BY SURFACE AREA', 'By area, the ear-only zone is 1.5% of the circle.', 'Area is not yet the odds: real shots cluster toward the center of the head.'],
+    [14.8, 18.5, 'STEP 06 · WHAT IT MEANT', 'One narrow slice changed history.', '98.5% of the circle either missed or proved fatal.']
+  ];
+  let b = beats[0];
+  for (const cand of beats) if (t >= cand[0]) b = cand;
+  $('capKicker').textContent = b[2];
+  $('capLine').textContent = b[3];
+  $('capSub').textContent = b[4];
+}
+
+function drawFrame(t) {
+  if (!D) return;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  updateCaption(t);
+
+  // Center the sight cleanly (shift slightly right only if captions are toggled on)
+  const capsOn = !document.body.classList.contains('caps-off');
+  const cx = capsOn ? w * 0.64 : w * 0.50;
+  const cy = h * 0.51;
+  const R = Math.min(h * 0.39, w * (capsOn ? 0.28 : 0.34));
+  const S = { x: cx, y: cy, r: R };
+  const P = { x: cx, y: cy, r: R * 0.84 };
+  const k = S.r / D.radiusMM;
+
+  // Beat envelopes across 18.0 s timeline
+  const missA = Math.max(ss(2.3, 3.1, t) * (1 - ss(5.1, 5.8, t)), ss(10.5, 11.1, t));
+  const killA = Math.max(ss(5.3, 6.1, t) * (1 - ss(8.1, 8.8, t)), ss(10.5, 11.1, t));
+  const earA  = Math.max(ss(8.3, 9.1, t) * (1 - ss(11.1, 11.3, t)), ss(10.5, 11.1, t));
+  const fly   = ss(11.2, 13.7, t);
+  const gone  = ss(11.2, 12.2, t);
+  const crisp = ss(13.3, 14.0, t);
+  const relab = ss(15.2, 16.0, t);
+
+  // 1. Portrait & watercolor zone washes inside compass sight
+  if (gone < 0.999) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(S.x, S.y, S.r, 0, Math.PI * 2); ctx.clip();
+
+    // Soft warm parchment interior lens tint
+    ctx.globalAlpha = 1 - gone;
+    const lg = ctx.createRadialGradient(S.x, S.y, S.r * 0.1, S.x, S.y, S.r);
+    lg.addColorStop(0, 'rgba(255, 252, 245, 0.72)');
+    lg.addColorStop(1, 'rgba(227, 217, 198, 0.78)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(S.x - S.r, S.y - S.r, S.r * 2, S.r * 2);
+
+    const span = (D.halfMM + D.mmPerPx / 2) * k;
+    if (faceWash) {
+      ctx.globalAlpha = (1 - gone) * 0.94;
+      ctx.drawImage(faceWash, S.x - span, S.y - span, span * 2, span * 2);
+    }
+
+    // Paint watercolor zone washes over the portrait before swarm lifts off
+    if (fly < 0.01) {
+      const zoneList = [['miss', missA], ['serious', killA], ['ear', earA]];
+      for (const [key, a] of zoneList) {
+        if (a <= 0.005 || !layers[key]) continue;
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.globalAlpha = a * (1 - gone);
+        ctx.drawImage(layers[key], S.x - span, S.y - span, span * 2, span * 2);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = 1 - gone;
+    drawReticle(S, 1 - ss(2.3, 3.0, t));
+    ctx.restore();
+
+    // Clean floating callout tag for each highlighted zone (visible even when prose captions are off!)
+    if (fly < 0.01) {
+      const drawBadge = (alpha, label, val, colHex, tx, ty) => {
+        if (alpha < 0.02) return;
+        ctx.save();
+        ctx.globalAlpha = alpha * (1 - gone);
+        ctx.font = '600 13px "IBM Plex Mono", monospace';
+        const w1 = ctx.measureText(val).width;
+        ctx.font = '500 16px "Newsreader", serif';
+        const w2 = ctx.measureText(label).width;
+        const bw = Math.max(w1, w2) + 28, bh = 52;
+        const bx = tx - bw / 2, by = ty - bh / 2;
+        ctx.fillStyle = 'rgba(244, 239, 228, 0.92)';
+        ctx.strokeStyle = colHex;
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeRect(bx, by, bw, bh);
+        ctx.fillStyle = colHex;
+        ctx.font = '600 13px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(val, tx, ty - 5);
+        ctx.fillStyle = INK;
+        ctx.font = '500 16px "Newsreader", serif';
+        ctx.fillText(label, tx, ty + 16);
+        ctx.restore();
+      };
+      const alone = 1 - ss(10.4, 10.9, t);
+      drawBadge(missA * alone, 'Miss', '61.7% OF AREA', COLORS.miss.hex, S.x + S.r + 106, S.y - S.r * 0.45);
+      drawBadge(killA * alone, 'Fatal or serious wound', '36.8% OF AREA', COLORS.serious.hex, S.x + S.r + 114, S.y);
+      if (earA * alone > 0.02) {
+        const a = earA * alone;
+        // Crisp leader line straight to Trump's right ear sliver
+        const earPx = S.x - 86 * k, earPy = S.y - 4 * k;
+        const tagX = S.x - S.r - 115, tagY = S.y - 18;
+        ctx.save();
+        ctx.globalAlpha = a * (1 - gone);
+        ctx.strokeStyle = COLORS.ear.hex;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(earPx - 6, earPy); ctx.lineTo(tagX + 76, tagY); ctx.stroke();
+        ctx.fillStyle = COLORS.ear.hex;
+        ctx.beginPath(); ctx.arc(earPx - 4, earPy, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        drawBadge(a, 'Ear-only sliver', '1.5% OF AREA', COLORS.ear.hex, tagX, tagY);
+      }
+    }
+  }
+
+  // 2. Watercolor pigment swarm flying from face into pie chart
+  const earSlice = slices.find(s => s.k === 'ear');
+  const explodeDist = P.r * 0.12;
+  const ex = { x: Math.sin(earSlice.mid) * explodeDist, y: -Math.cos(earSlice.mid) * explodeDist };
+
+  if (fly > 0 && crisp < 0.995) {
+    const dotBase = P.r * Math.sqrt(Math.PI / cells.length) * 1.15;
+    ctx.save();
+    ctx.globalAlpha = (1 - crisp * 0.92);
+    for (const q of particles) {
+      const ft = ease(clamp((fly - q.d) / 0.48));
+      const x0 = S.x + q.u * k, y0 = S.y - q.v * k;
+      let x1 = P.x + q.x * P.r, y1 = P.y + q.y * P.r;
+      if (q.k === 'ear') { x1 += ex.x; y1 += ex.y; }
+      const dx = x1 - x0, dy = y1 - y0;
+      const b = Math.sin(Math.PI * ft) * q.bend;
+      const px = x0 + dx * ft - dy * b;
+      const py = y0 + dy * ft + dx * b;
+      ctx.fillStyle = COLORS[q.k].hex;
+      ctx.beginPath();
+      ctx.arc(px, py, dotBase * q.sz * (0.75 + 0.25 * ft), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 3. Hand-painted Watercolor Pie Chart with Iron-Gall Outlines & Editorial Labels
+  if (crisp > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = crisp;
+    for (const sl of slices) {
+      const ox = sl.k === 'ear' ? ex.x : 0;
+      const oy = sl.k === 'ear' ? ex.y : 0;
+      const a0 = sl.a0 - Math.PI / 2, a1 = sl.a1 - Math.PI / 2;
+
+      // Translucent multi-layered watercolor gradient wash inside wedge
+      const wg = ctx.createRadialGradient(P.x + ox, P.y + oy, P.r * 0.08, P.x + ox, P.y + oy, P.r);
+      const [r, g, b] = COLORS[sl.k].rgb;
+      wg.addColorStop(0, `rgba(${r},${g},${b},0.68)`);
+      wg.addColorStop(0.72, `rgba(${r},${g},${b},0.82)`);
+      wg.addColorStop(1, `rgba(${Math.max(0,r-22)},${Math.max(0,g-20)},${Math.max(0,b-18)},0.92)`);
+
+      ctx.beginPath();
+      ctx.moveTo(P.x + ox, P.y + oy);
+      ctx.arc(P.x + ox, P.y + oy, P.r, a0, a1);
+      ctx.closePath();
+      ctx.fillStyle = wg;
+      ctx.fill();
+      ctx.strokeStyle = PAPER;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Delicate iron-gall ink outer rim on each slice
+      ctx.beginPath();
+      ctx.arc(P.x + ox, P.y + oy, P.r, a0, a1);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+
+    // Crisp outer compass hairline ring
+    inkCircle(P.x, P.y, P.r + 12, 0.85, 0.26, [3, 6]);
+
+    // Slice Labels (crossfade from Area Labels -> Outcome Labels at relab!)
+    const drawSliceLabels = (alpha, mode) => {
+      if (alpha < 0.02) return;
+      ctx.save();
+      ctx.globalAlpha = crisp * alpha;
+
+      // Ear-only exploded callout at top (12 o'clock)
+      const earTopX = P.x + ex.x, earTopY = P.y + ex.y - P.r;
+      ctx.strokeStyle = COLORS.ear.hex;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(earTopX, earTopY - 4);
+      ctx.lineTo(earTopX + 26, earTopY - 38);
+      ctx.lineTo(earTopX + 96, earTopY - 38);
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = COLORS.ear.hex;
+      ctx.font = '600 15px "IBM Plex Mono", monospace';
+      ctx.fillText('1.5%', earTopX + 104, earTopY - 43);
+      ctx.fillStyle = INK;
+      ctx.font = '600 20px "Newsreader", serif';
+      ctx.fillText(mode === 'after' ? 'Benefits Trump' : 'Ear only', earTopX + 104, earTopY - 21);
+
+      // Fatal / Serious slice (right side)
+      const ser = slices.find(s => s.k === 'serious');
+      const sx = P.x + Math.sin(ser.mid) * P.r * 0.56;
+      const sy = P.y - Math.cos(ser.mid) * P.r * 0.56;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = PAPER;
+      ctx.font = '600 26px "IBM Plex Mono", monospace';
+      ctx.fillText('36.8%', sx, sy - 4);
+      ctx.font = '500 19px "Newsreader", serif';
+      if (mode === 'after') {
+        ctx.fillText('Kills Trump', sx, sy + 22);
+      } else {
+        ctx.fillText('Serious wound', sx, sy + 20);
+        ctx.fillText('or death', sx, sy + 42);
+      }
+
+      // Miss slice (left side)
+      const mis = slices.find(s => s.k === 'miss');
+      const mx = P.x + Math.sin(mis.mid) * P.r * 0.54;
+      const my = P.y - Math.cos(mis.mid) * P.r * 0.54;
+      ctx.fillStyle = PAPER;
+      ctx.font = '600 26px "IBM Plex Mono", monospace';
+      ctx.fillText('61.7%', mx, my - 4);
+      ctx.font = '500 19px "Newsreader", serif';
+      if (mode === 'after') {
+        ctx.fillText("Doesn't benefit", mx, my + 20);
+        ctx.fillText('Trump', mx, my + 42);
+      } else {
+        ctx.fillText('Miss', mx, my + 22);
+      }
+      ctx.restore();
+    };
+
+    drawSliceLabels(1 - relab, 'before');
+    drawSliceLabels(relab, 'after');
+    ctx.restore();
+  }
+
+  // Highlight active beat button
+  const bbtns = document.querySelectorAll('.beat-btn');
+  let active = 0;
+  bbtns.forEach((b, i) => { if (t >= parseFloat(b.dataset.t) - 0.5) active = i; });
+  bbtns.forEach((b, i) => b.classList.toggle('cur', i === active));
+}
+
+// ---- Playback & Scrubber ----
+let playing = !VIDEO_MODE, curT = 0, lastNow = null;
+function setTime(t) {
+  curT = clamp(t, 0, DURATION);
+  $('sBar').value = curT.toFixed(2);
+  $('sTime').textContent = `${curT.toFixed(1)} s / ${DURATION.toFixed(1)} s`;
+  drawFrame(curT);
+}
+function loop(now) {
+  if (lastNow === null) lastNow = now;
+  const dt = Math.max(0, Math.min(0.1, (now - lastNow) / 1000));
+  lastNow = now;
+  if (playing) {
+    curT += dt;
+    if (curT > DURATION) curT = 0;
+    setTime(curT);
+  }
+  if (!VIDEO_MODE) requestAnimationFrame(loop);
+}
+
+let wakeT = 0;
+['pointermove', 'pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => {
+  $('dock').classList.add('awake');
+  clearTimeout(wakeT);
+  wakeT = setTimeout(() => $('dock').classList.remove('awake'), 3000);
+}, { passive: true }));
+
+$('sPlay').addEventListener('click', () => {
+  playing = !playing;
+  $('sPlay').textContent = playing ? '❚❚' : '▶';
+  lastNow = performance.now();
+});
+$('sBar').addEventListener('input', e => {
+  playing = false; $('sPlay').textContent = '▶';
+  setTime(parseFloat(e.target.value));
+});
+document.querySelectorAll('.beat-btn').forEach(b => b.addEventListener('click', () => {
+  playing = false; $('sPlay').textContent = '▶';
+  setTime(parseFloat(b.dataset.t));
+}));
+$('btnCaps').addEventListener('click', () => {
+  const off = document.body.classList.toggle('caps-off');
+  $('btnCaps').setAttribute('aria-pressed', off ? 'false' : 'true');
+  drawFrame(curT);
+});
+$('btnCaps').setAttribute('aria-pressed', document.body.classList.contains('caps-off') ? 'false' : 'true');
+$('btnHideUI').addEventListener('click', () => document.body.classList.toggle('ui-hidden'));
+addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); $('sPlay').click(); }
+  else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('ui-hidden');
+  else if (e.key === 'ArrowRight') { playing = false; $('sPlay').textContent = '▶'; setTime(curT + 0.5); }
+  else if (e.key === 'ArrowLeft') { playing = false; $('sPlay').textContent = '▶'; setTime(curT - 0.5); }
+});
+addEventListener('resize', () => drawFrame(curT));
+
+window.__seek = t => { playing = false; $('sPlay').textContent = '▶'; setTime(t); return curT; };
+window.__ready = (async () => {
+  D = await (await fetch('data.json')).json();
+  buildParticles();
+  await Promise.all([
+    new Promise(res => { faceImg = new Image(); faceImg.onload = () => { faceWash = buildSepiaPortrait(faceImg); res(); }; faceImg.src = 'face.webp'; }),
+    new Promise(res => { const ci = new Image(); ci.onload = () => { buildWatercolorLayers(ci); res(); }; ci.src = D.codesPng; })
+  ]);
+  const initT = PARAMS.get('t');
+  if (initT !== null) { playing = false; $('sPlay').textContent = '▶'; setTime(parseFloat(initT)); }
+  else setTime(0);
+  if (!VIDEO_MODE) requestAnimationFrame(loop);
+  return true;
+})();
+</script>
+</body>
+</html>

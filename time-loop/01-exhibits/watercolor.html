@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Loop Hypothesis — Watercolor Exhibits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  --paper: #f4efe4;
+  --paper-card: #fbf8f0;
+  --night: #141a24;
+  --ink: #26201b;
+  --ink-soft: #5f554a;
+  --rule: rgba(38, 32, 27, 0.24);
+  --vermilion: #b83422;
+  --cerulean: #1e6091;
+  --sienna: #c48f3f;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-serif); user-select: none; }
+
+#stage {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(24px, 4vh, 46px) clamp(28px, 4.5vw, 72px) clamp(74px, 9vh, 96px);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 50% 45%, rgba(255, 252, 245, 0.5) 0%, rgba(238, 230, 214, 0.45) 70%, rgba(218, 206, 185, 0.65) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+}
+
+/* Header */
+.ex-head {
+  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  border-bottom: 1.5px solid var(--ink);
+  padding-bottom: 12px;
+  margin-bottom: clamp(18px, 3vh, 30px);
+}
+.ex-kicker {
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--vermilion);
+}
+.ex-title {
+  margin: 4px 0 0; font-family: var(--font-serif); font-weight: 500;
+  font-size: clamp(28px, 3.2vw, 48px); line-height: 1.06; letter-spacing: -0.015em; color: var(--ink);
+}
+.ex-sub {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* Two Archival Screening Plates Side-by-Side */
+.plates {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 3.8vw, 56px);
+  align-items: start;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Hand-drawn watercolor connector line between the two plates */
+.connector {
+  position: absolute;
+  left: 50%; top: 36%;
+  transform: translate(-50%, -50%);
+  width: clamp(28px, 4.2vw, 62px);
+  height: 40px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.plate {
+  display: flex; flex-direction: column; gap: 12px;
+  background: rgba(251, 248, 240, 0.78);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 12px 12px 16px;
+  box-shadow: 0 10px 30px rgba(38, 32, 27, 0.08);
+  transition: transform 0.45s cubic-bezier(.2, .8, .2, 1), border-color 0.35s ease, box-shadow 0.4s ease, opacity 0.4s ease;
+  cursor: pointer;
+}
+.plate.active {
+  border-color: var(--ink);
+  box-shadow: 0 14px 36px rgba(38, 32, 27, 0.15);
+  transform: translateY(-2px);
+}
+.plate.dimmed {
+  opacity: 0.62;
+}
+.plate-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.plate.active .plate-bar .side-tag { color: var(--vermilion); font-weight: 600; }
+.plate.b.active .plate-bar .side-tag { color: var(--cerulean); }
+
+.screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--night);
+  border: 1px solid rgba(38, 32, 27, 0.42);
+  overflow: hidden;
+}
+.screen video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover;
+  transition: filter 0.45s ease;
+}
+.plate.dimmed .screen video { filter: sepia(0.35) saturate(0.55) brightness(0.68); }
+
+/* Delicate corner ink registration marks */
+.screen::before, .screen::after {
+  content: ""; position: absolute; z-index: 2; pointer-events: none;
+  inset: 6px; border: 1px solid rgba(244, 239, 228, 0.20);
+}
+
+.plate-meta { min-height: 4.2em; }
+.caps-off .plate-meta .quote { display: none; }
+.quote {
+  margin: 0 0 6px;
+  font-family: var(--font-serif); font-style: italic;
+  font-size: clamp(16px, 1.45vw, 22px); line-height: 1.32; color: var(--ink);
+}
+.quote.desc { font-style: normal; }
+.att {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; color: var(--ink-soft);
+}
+
+/* Sound start overlay (clean editorial modal) */
+#gate[hidden] { display: none; }
+#gate {
+  position: absolute; inset: 0; z-index: 20;
+  display: grid; place-items: center; align-content: center; gap: 14px;
+  background: rgba(20, 26, 36, 0.78); backdrop-filter: blur(4px);
+  color: var(--paper); text-align: center; padding: 24px;
+}
+#gate .k { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(244, 239, 228, 0.72); }
+#gate h2 { margin: 0 0 6px; font-family: var(--font-serif); font-weight: 500; font-size: clamp(26px, 3vw, 40px); }
+#gate button { font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+#gateOn {
+  background: var(--vermilion); color: var(--paper); border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 999px; padding: 0.8em 1.7em; font-size: 14px;
+}
+#gateOff {
+  background: none; border: 0; color: rgba(244, 239, 228, 0.75); font-size: 12px; text-decoration: underline; text-underline-offset: 4px;
+}
+
+/* Collapsible bottom dock */
+#dock {
+  position: absolute; z-index: 10; left: 16px; right: 16px; bottom: 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 9px 14px;
+  background: rgba(244, 239, 228, 0.92); border: 1px solid var(--rule); border-radius: 6px;
+  box-shadow: 0 8px 26px rgba(38, 32, 27, 0.14); backdrop-filter: blur(8px);
+  font-family: var(--font-mono); font-size: 11px; opacity: 0; transition: opacity 0.35s ease;
+}
+#dock:hover, #dock:focus-within, #dock.awake { opacity: 1; }
+.ui-hidden #dock, .video-mode #dock { display: none !important; }
+#dock button {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--ink);
+  background: rgba(255, 252, 245, 0.8); border: 1px solid var(--rule); border-radius: 3px; padding: 4px 9px; cursor: pointer;
+}
+#dock button:hover { background: #fff; border-color: var(--ink); }
+#dock button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+#dock button.ex-btn.cur { background: var(--vermilion); border-color: var(--vermilion); color: var(--paper); }
+.group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body class="caps-off">
+<div id="stage">
+  <div class="ex-head">
+    <div>
+      <div class="ex-kicker" id="exKicker">Exhibit I of IV</div>
+      <h1 class="ex-title" id="exTitle">No consequences</h1>
+    </div>
+    <div class="ex-sub">The Loop Hypothesis · Archival Comparison Plates</div>
+  </div>
+
+  <div class="plates">
+    <div class="plate a active" id="plateA">
+      <div class="plate-bar"><span class="side-tag">A · Time-Loop Fiction</span><span id="durA">FILM CLIP</span></div>
+      <div class="screen"><video id="vidA" muted playsinline preload="auto"></video></div>
+      <div class="plate-meta">
+        <p class="quote" id="quoteA"></p>
+        <div class="att" id="attA"></div>
+      </div>
+    </div>
+
+    <svg class="connector" viewBox="0 0 60 40">
+      <path d="M 4 20 Q 30 6 56 20" fill="none" stroke="#b83422" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <circle cx="4" cy="20" r="3" fill="#b83422"/>
+      <circle cx="56" cy="20" r="3" fill="#1e6091"/>
+    </svg>
+
+    <div class="plate b dimmed" id="plateB">
+      <div class="plate-bar"><span class="side-tag">B · Archival Footage</span><span id="durB">NEWS CLIP</span></div>
+      <div class="screen"><video id="vidB" muted playsinline preload="auto"></video></div>
+      <div class="plate-meta">
+        <p class="quote" id="quoteB"></p>
+        <div class="att" id="attB"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="gate" hidden>
+    <div class="k">The Loop Hypothesis · Four Archival Comparisons</div>
+    <h2>Play Side-by-Side Exhibits</h2>
+    <button id="gateOn" type="button">Play with sound</button>
+    <button id="gateOff" type="button">Play without sound</button>
+  </div>
+
+  <div id="dock" class="awake">
+    <div class="group">
+      <button id="btnPlay" type="button" title="Play / Pause (Space)">❚❚</button>
+      <button class="ex-btn cur" data-ex="0">I · No consequences</button>
+      <button class="ex-btn" data-ex="1">II · Again. Again.</button>
+      <button class="ex-btn" data-ex="2">III · Social norms</button>
+      <button class="ex-btn" data-ex="3">IV · Ennui</button>
+    </div>
+    <div class="group">
+      <button id="btnSide" type="button">Switch Side (A ↔ B)</button>
+      <button id="btnSound" type="button" aria-pressed="false">Muted</button>
+      <button id="btnCaps" type="button" aria-pressed="false">Quotes</button>
+      <button id="btnHideUI" type="button">Hide UI (H)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const PARAMS = new URLSearchParams(location.search);
+const VIDEO_MODE = PARAMS.get('mode') === 'video';
+if (VIDEO_MODE) document.body.classList.add('video-mode');
+if (PARAMS.get('captions') === '1') document.body.classList.remove('caps-off');
+
+const EXHIBITS = [
+  {
+    kicker: 'Exhibit I of IV', title: 'No consequences',
+    a: { file: 'clips/consequences-film.mp4', poster: 'posters/consequences-film.jpg', quote: '“What if there were no tomorrow?”', att: 'Phil Connors · Groundhog Day (1993)' },
+    b: { file: 'clips/consequences-trump.mp4', poster: 'posters/consequences-trump.jpg', quote: '“I could stand in the middle of Fifth Avenue and shoot somebody, and I wouldn’t lose any voters.”', att: 'Donald Trump · Sioux Center, Iowa · Jan. 23, 2016' }
+  },
+  {
+    kicker: 'Exhibit II of IV', title: 'Again. Again. Again.',
+    a: { file: 'clips/butler-film.mp4', poster: 'posters/butler-film.jpg', desc: 'A soldier who wakes again each time he dies is shot in training and resets.', att: 'Cage · Edge of Tomorrow (2014)' },
+    b: { file: 'clips/reaction-trump-rnc.mp4', poster: 'posters/reaction-trump-rnc.jpg', pos: '50% 15%', quote: '“If I had not moved my head at that very last instant, the assassin’s bullet would have perfectly hit its mark.”', att: 'Donald Trump · Milwaukee · July 18, 2024' }
+  },
+  {
+    kicker: 'Exhibit III of IV', title: 'Bizarre disregard for social norms',
+    a: { file: 'clips/rules-film-ps.mp4', poster: 'posters/rules-film-ps.jpg', desc: 'Stuck in an endless wedding day, Nyles casually drinks from other guests’ glasses.', att: 'Nyles · Palm Springs (2020)' },
+    b: { file: 'clips/rules-trump.mp4', poster: 'posters/rules-trump.jpg', desc: 'Trump shoves past Montenegro’s prime minister to step to the front of the NATO photo.', att: 'NATO Summit · Brussels · May 25, 2017' }
+  },
+  {
+    kicker: 'Exhibit IV of IV', title: 'Ennui',
+    a: { file: 'clips/ennui-film.mp4', poster: 'posters/ennui-film.jpg', quote: '“It’s gonna last you for the rest of your life.”', att: 'Phil Connors · Groundhog Day (1993)' },
+    b: { file: 'clips/ennui-trump.mp4', poster: 'posters/ennui-trump.jpg', desc: 'Trump stops taking questions at a Pennsylvania town hall and sways to music for 39 minutes.', att: 'Town Hall · Oaks, Pa. · Oct. 14, 2024' }
+  }
+];
+
+const vidA = $('vidA'), vidB = $('vidB');
+let curEx = 0, activeSide = 'a', playing = !VIDEO_MODE, soundOn = false;
+
+function loadExhibit(idx, autoPlay = true) {
+  curEx = (idx + EXHIBITS.length) % EXHIBITS.length;
+  const ex = EXHIBITS[curEx];
+  $('exKicker').textContent = ex.kicker;
+  $('exTitle').textContent = ex.title;
+
+  vidA.pause(); vidB.pause();
+  vidA.src = ex.a.file; vidA.poster = ex.a.poster; vidA.style.objectPosition = ex.a.pos || 'center';
+  vidB.src = ex.b.file; vidB.poster = ex.b.poster; vidB.style.objectPosition = ex.b.pos || 'center';
+  vidA.load(); vidB.load();
+
+  $('quoteA').textContent = ex.a.quote || ex.a.desc || '';
+  $('quoteA').classList.toggle('desc', !ex.a.quote);
+  $('attA').textContent = ex.a.att;
+
+  $('quoteB').textContent = ex.b.quote || ex.b.desc || '';
+  $('quoteB').classList.toggle('desc', !ex.b.quote);
+  $('attB').textContent = ex.b.att;
+
+  document.querySelectorAll('.ex-btn').forEach((b, i) => b.classList.toggle('cur', i === curEx));
+  setSide('a', autoPlay);
+}
+
+function setSide(side, shouldPlay = playing) {
+  activeSide = side;
+  $('plateA').classList.toggle('active', side === 'a');
+  $('plateA').classList.toggle('dimmed', side !== 'a');
+  $('plateB').classList.toggle('active', side === 'b');
+  $('plateB').classList.toggle('dimmed', side !== 'b');
+
+  const act = side === 'a' ? vidA : vidB;
+  const oth = side === 'a' ? vidB : vidA;
+  oth.pause(); oth.muted = true;
+  act.muted = !soundOn;
+  try { act.currentTime = 0; } catch (e) {}
+  if (shouldPlay && !VIDEO_MODE) {
+    act.play().catch(() => { act.muted = true; act.play().catch(() => {}); });
+  }
+}
+
+vidA.addEventListener('ended', () => { if (playing && activeSide === 'a') setTimeout(() => { if (playing && activeSide === 'a') setSide('b', true); }, 700); });
+vidB.addEventListener('ended', () => { if (playing && activeSide === 'b') setTimeout(() => { if (playing && activeSide === 'b') loadExhibit(curEx + 1, true); }, 900); });
+
+$('plateA').addEventListener('click', () => { playing = true; $('btnPlay').textContent = '❚❚'; setSide('a', true); });
+$('plateB').addEventListener('click', () => { playing = true; $('btnPlay').textContent = '❚❚'; setSide('b', true); });
+
+$('btnPlay').addEventListener('click', () => {
+  playing = !playing;
+  $('btnPlay').textContent = playing ? '❚❚' : '▶';
+  const act = activeSide === 'a' ? vidA : vidB;
+  if (playing) act.play().catch(() => {}); else act.pause();
+});
+$('btnSide').addEventListener('click', () => setSide(activeSide === 'a' ? 'b' : 'a', playing));
+$('btnSound').addEventListener('click', () => {
+  soundOn = !soundOn;
+  $('btnSound').setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+  $('btnSound').textContent = soundOn ? 'Sound On' : 'Muted';
+  const act = activeSide === 'a' ? vidA : vidB;
+  act.muted = !soundOn;
+});
+$('btnCaps').addEventListener('click', () => {
+  const off = document.body.classList.toggle('caps-off');
+  $('btnCaps').setAttribute('aria-pressed', off ? 'false' : 'true');
+});
+$('btnCaps').setAttribute('aria-pressed', document.body.classList.contains('caps-off') ? 'false' : 'true');
+$('btnHideUI').addEventListener('click', () => document.body.classList.toggle('ui-hidden'));
+document.querySelectorAll('.ex-btn').forEach(b => b.addEventListener('click', () => loadExhibit(+b.dataset.ex, playing)));
+
+let wakeT = 0;
+['pointermove', 'pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => {
+  $('dock').classList.add('awake'); clearTimeout(wakeT);
+  wakeT = setTimeout(() => $('dock').classList.remove('awake'), 3200);
+}, { passive: true }));
+
+addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); $('btnPlay').click(); }
+  else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('ui-hidden');
+  else if (e.key === 'ArrowRight') loadExhibit(curEx + 1, playing);
+  else if (e.key === 'ArrowLeft') loadExhibit(curEx - 1, playing);
+});
+
+$('gateOn').addEventListener('click', () => {
+  $('gate').hidden = true; soundOn = true;
+  $('btnSound').setAttribute('aria-pressed', 'true'); $('btnSound').textContent = 'Sound On';
+  playing = true; $('btnPlay').textContent = '❚❚';
+  setSide('a', true);
+});
+$('gateOff').addEventListener('click', () => {
+  $('gate').hidden = true; playing = true; $('btnPlay').textContent = '❚❚';
+  setSide('a', true);
+});
+
+// Deterministic hook for video capture / preview
+window.__seek = exIdx => {
+  playing = false; $('btnPlay').textContent = '▶';
+  loadExhibit(Math.floor(exIdx) % EXHIBITS.length, false);
+  return curEx;
+};
+window.__ready = new Promise(res => {
+  const initEx = parseInt(PARAMS.get('ex') || '0', 10) || 0;
+  loadExhibit(initEx, false);
+  if (!VIDEO_MODE && !PARAMS.get('ex')) $('gate').hidden = false;
+  res(true);
+});
+</script>
+</body>
+</html>
